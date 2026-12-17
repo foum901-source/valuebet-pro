@@ -1,0 +1,32 @@
+# Abhängigkeiten
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Umgebungsvariablen – niemals einchecken
+.env
+.env.*
+!.env.example
+
+# Lokale Entwicklungsdaten (eingebettete Datenbank, Cache)
+.data/
+
+# Tests
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Vercel
+.vercel/
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

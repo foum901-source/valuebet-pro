@@ -1,0 +1,293 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/sofia-sans/wght.css';
+@import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
+
+/*
+ * ValueBet Pro – Designsystem
+ * ───────────────────────────
+ * Leitbild: Flutlicht über nächtlichem Rasen. Tiefes Nachtblau als Fläche, Smaragd
+ * als einziges Signal, Kreideweiß für Linien. Zahlen stehen in einer schmalen
+ * Anzeigetafel-Schrift, Text in einer ruhigen Grotesk derselben Schriftfamilie.
+ *
+ * Regeln:
+ *  - Smaragd (primary) bedeutet „aktiv/jetzt/Handlung“. Nie als Dekoration.
+ *  - Blau (secondary) kennzeichnet alles Berechnete (Modell, KI).
+ *  - Grün/Rot (pos/neg) sind ausschließlich Ergebnis- und Bilanzfarben.
+ *  - Listen sind Zeilen auf Haarlinien, keine Kartenstapel. Karten nur für
+ *    eigenständige Module.
+ *  - Radien folgen der Hierarchie: 4 (Marken) · 8 (Bedienelemente) · 12 (Module) · 20 (Bühne, Sheets).
+ */
+
+@theme {
+  --color-bg: #070a10;
+  --color-surface: #101621;
+  --color-raised: #161f2d;
+  --color-sunken: #0a0e16;
+  --color-line: rgb(148 163 184 / 0.13);
+  --color-line-strong: rgb(148 163 184 / 0.26);
+  --color-ink: #f5f7fa;
+  --color-muted: #94a3b8;
+  --color-faint: #7b8ba3;
+
+  --color-primary: #00e6a0;
+  --color-primary-strong: #19f0ae;
+  --color-primary-ink: #03130d;
+  --color-primary-dim: #0a3327;
+  --color-secondary: #4285ff;
+  --color-secondary-soft: #8fb5ff;
+  --color-secondary-dim: #12244a;
+  --color-pos: #22c55e;
+  --color-pos-dim: #0d2f1b;
+  --color-neg: #ff5268;
+  --color-neg-dim: #3a1420;
+  --color-warn: #ffb547;
+  --color-warn-dim: #3b2a0e;
+  --color-chalk: rgb(245 247 250 / 0.16);
+  --color-pitch: #0c2a22;
+
+  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Sofia Sans Variable', ui-sans-serif, sans-serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.5s var(--ease-out-expo) both;
+  --animate-score-flash: score-flash 1.4s var(--ease-out-expo);
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.8);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes score-flash {
+    0% {
+      color: var(--color-primary);
+      text-shadow: 0 0 24px rgb(0 230 160 / 0.7);
+    }
+    100% {
+      text-shadow: none;
+    }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --nav-h: 60px;
+  --top-h: 56px;
+  --rail-w: 244px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(1200px 480px at 50% -220px, rgb(66 133 255 / 0.1), transparent 70%),
+      var(--color-bg);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  ::selection {
+    background: rgb(0 230 160 / 0.3);
+  }
+
+  /* iOS zoomt bei Eingabefeldern unter 16 px hinein – deshalb nie kleiner. */
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: 16px;
+    color: inherit;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Zahlen: gleich breite Ziffern, damit Spalten und laufende Werte nicht springen. */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* Anzeigetafel-Schrift für Spielstände und große Kennzahlen. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0.005em;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .label {
+    font-size: var(--text-2xs);
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-muted);
+  }
+
+  .surface {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+  }
+
+  .hairline-b {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .scroll-x {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  .skeleton {
+    border-radius: var(--radius-xs);
+    background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-raised) 50%, var(--color-surface) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+
+  /* Rasen bei Nacht: Mähstreifen, Kreidelinien, Lichtkegel. Rein aus CSS, kein Foto. */
+  .pitch-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 90% at 12% -10%, rgb(210 230 255 / 0.16), transparent 60%),
+      radial-gradient(60% 90% at 88% -10%, rgb(210 230 255 / 0.13), transparent 60%),
+      radial-gradient(120% 80% at 50% 120%, rgb(0 230 160 / 0.14), transparent 60%),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.022) 0 9%, transparent 9% 18%),
+      linear-gradient(180deg, #0a1420 0%, #0b2019 58%, #0c2a22 100%);
+  }
+  .pitch-stage::before {
+    /* Mittellinie und Mittelkreis in Perspektive */
+    content: '';
+    position: absolute;
+    inset: auto 0 -46% 0;
+    height: 92%;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 50% 50%, transparent 0 22.6%, var(--color-chalk) 22.8% 23.4%, transparent 23.6%),
+      linear-gradient(90deg, transparent calc(50% - 0.75px), var(--color-chalk) calc(50% - 0.75px) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+    transform: perspective(520px) rotateX(58deg);
+    transform-origin: 50% 0;
+    opacity: 0.8;
+  }
+  .pitch-stage::after {
+    /* Abdunkelung nach unten, damit Text ruhig steht */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent 40%, rgb(7 10 16 / 0.55) 100%);
+  }
+}
+
+@utility pb-nav {
+  padding-bottom: calc(var(--nav-h) + var(--safe-b) + 1.5rem);
+}
+
+@utility pt-safe {
+  padding-top: var(--safe-t);
+}
+
+@utility tap {
+  min-height: 44px;
+  min-width: 44px;
+}
