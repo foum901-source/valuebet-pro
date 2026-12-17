@@ -1,0 +1,8 @@
+{
+  "name": "ValueBet Pro",
+  "short_name": "ValueBet",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#070b12"
+}
