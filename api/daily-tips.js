@@ -44,7 +44,9 @@ module.exports = async (req, res) => {
         games.push({
           league: mapLeague(sport),
           teams: `${game.home_team} vs ${game.away_team}`,
-          odds: outcomes.map(o => `${o.name} @ ${o.price.toFixed(2)}`).join(' | ')
+          odds: outcomes.map(o => `${o.name} @ ${o.price.toFixed(2)}`).join(' | '),
+          firstOdd: outcomes[0]?.price || 1.80,
+          firstPick: outcomes[0]?.name || 'Heim'
         });
       });
     }
@@ -68,7 +70,7 @@ Regeln:
 - Max 2% Bankroll-Einsatz pro Einzel-Tipp
 - Kombis: max 1% Bankroll
 
-Antworte NUR als JSON:
+Antworte AUSSCHLIESSLICH als gültiges JSON in exakt diesem Format:
 {
   "tips": [
     { "league": "...", "game": "...", "pick": "...", "odd": 1.85, "stake": "1.5%", "reason": "..." }
@@ -87,17 +89,71 @@ Antworte NUR als JSON:
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 1000 }
+          generationConfig: {
+            temperature: 0.3,
+            maxOutputTokens: 2048,
+            responseMimeType: "application/json"
+          }
         })
       }
     );
 
     const geminiData = await geminiRes.json();
-    const text = geminiData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const clean = text.replace(/```json|```/g, '').trim();
-    const result = JSON.parse(clean);
 
-    return res.status(200).json({ ...result, totalGames: games.length, updated: new Date().toISOString() });
+    let result = null;
+    let debugError = null;
+
+    if (geminiData.error) {
+      debugError = geminiData.error.message || JSON.stringify(geminiData.error);
+    } else {
+      const candidate = geminiData.candidates?.[0];
+      const finishReason = candidate?.finishReason;
+      const text = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
+
+      if (text) {
+        try {
+          result = JSON.parse(text);
+        } catch (e) {
+          debugError = 'JSON-Parse-Fehler: ' + e.message;
+        }
+      } else {
+        debugError = 'Keine KI-Antwort (finishReason: ' + (finishReason || 'unbekannt') + ')';
+      }
+    }
+
+    // Fallback, falls Gemini nichts Brauchbares geliefert hat
+    if (!result || !Array.isArray(result.tips) || result.tips.length === 0) {
+      const top = games.slice(0, 3);
+      result = {
+        tips: top.map(g => ({
+          league: g.league,
+          game: g.teams,
+          pick: g.firstPick,
+          odd: g.firstOdd,
+          stake: '1%',
+          reason: 'Automatisch aus den besten verfügbaren Quoten (KI-Fallback).'
+        })),
+        combos: [
+          {
+            name: '2er-Kombi (Fallback)',
+            legs: top.slice(0, 2).map(g => `${g.teams}: ${g.firstPick} @ ${g.firstOdd.toFixed(2)}`),
+            totalOdd: +(top.slice(0, 2).reduce((acc, g) => acc * g.firstOdd, 1)).toFixed(2),
+            stake: '1%',
+            reason: 'Fallback-Kombi, da KI keine Antwort lieferte.'
+          }
+        ],
+        summary: debugError
+          ? `KI-Hinweis: ${debugError}`
+          : (result?.summary || 'Tagesplan automatisch erstellt.')
+      };
+    }
+
+    return res.status(200).json({
+      ...result,
+      totalGames: games.length,
+      debug: debugError,
+      updated: new Date().toISOString()
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
