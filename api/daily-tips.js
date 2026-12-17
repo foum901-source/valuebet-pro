@@ -1,152 +1,183 @@
-module.exports = async (req, res) => {
-  const oddsKey = process.env.ODDS_API_KEY;
-  const geminiKey = process.env.GEMINI_API_KEY;
-  if (!oddsKey) return res.status(500).json({ error: 'ODDS_API_KEY fehlt' });
-  if (!geminiKey) return res.status(500).json({ error: 'GEMINI_API_KEY fehlt' });
+function mapLeagueFallback(sport) {
+  return sport || 'Top-Liga';
+}
 
-  // 16 Kern-Ligen (Credit-Schutz). Weitere Ligen später über "Mehr Ligen".
-  const sports = [
-    'soccer_epl','soccer_spain_la_liga','soccer_germany_bundesliga',
-    'soccer_germany_liga3','soccer_italy_serie_a','soccer_france_ligue_one',
-    'soccer_uefa_champs_league','soccer_uefa_europa_league',
-    'soccer_saudi_arabia_pro_league','soccer_usa_mls',
-    'basketball_nba','basketball_euroleague',
-    'icehockey_nhl','mma_mixed_martial_arts','boxing_boxing',
-    'americanfootball_nfl'
-  ];
+function buildDeterministicPlan(games) {
+  // 15+ hochwertige Einzel-Tipps mathematisch aus Quoten & Value ableiten
+  const flat = [];
+  games.forEach(g => {
+    (g.outcomes || []).forEach(o => {
+      if (o.price >= 1.35 && o.price <= 4.50) {
+        flat.push({
+          league: g.league,
+          sport: g.sport,
+          game: g.teams,
+          pick: o.name,
+          odd: o.price,
+          stake: o.valuePct >= 4 ? '2.5%' : (o.valuePct >= 2 ? '2.0%' : '1.5%'),
+          reason: `Quote ${o.price.toFixed(2)} bei ${o.bookmaker || 'Best-Buchmacher'} liegt ${o.valuePct >= 0 ? '+' : ''}${o.valuePct}% über dem Marktdurchschnitt (${o.avg}). Faire Wahrscheinlichkeit ~${o.fairProb}%.`,
+          confidence: Math.min(95, Math.max(55, Math.round(60 + o.valuePct * 4))),
+          valuePct: o.valuePct
+        });
+      }
+    });
+  });
+
+  flat.sort((a, b) => (b.valuePct - a.valuePct) || (b.confidence - a.confidence));
+
+  let tips = flat.slice(0, 16);
+  // Falls zu wenige Value-Picks, mit soliden Favoriten auffüllen
+  if (tips.length < 15) {
+    const extra = [];
+    games.forEach(g => {
+      (g.outcomes || []).forEach(o => {
+        if (!tips.some(t => t.game === g.teams && t.pick === o.name) && o.price >= 1.30) {
+          extra.push({
+            league: g.league, sport: g.sport, game: g.teams, pick: o.name, odd: o.price,
+            stake: '1.0%',
+            reason: `Solider Favorit/Markt-Pick bei Quote ${o.price.toFixed(2)} (${o.bookmaker || 'Buchmacher'}).`,
+            confidence: 62, valuePct: o.valuePct || 0
+          });
+        }
+      });
+    });
+    tips = tips.concat(extra.slice(0, Math.max(0, 15 - tips.length)));
+  }
+
+  // 4 Kombis (2er, 3er, 4er, 5er)
+  const legPool = tips.slice(0, 10);
+  const mkCombo = (n, name, stake, factor) => {
+    const legsSel = legPool.slice(0, n);
+    const totalOdd = +(legsSel.reduce((acc, x) => acc * x.odd, 1)).toFixed(2);
+    return {
+      name,
+      legs: legsSel.map(x => `${x.game} – ${x.pick} @ ${x.odd.toFixed(2)}`),
+      totalOdd,
+      stake,
+      reason: `KI-Systemschein aus ${n} Value-Picks mit Einzelquoten ab ${Math.min(...legsSel.map(x=>x.odd)).toFixed(2)}.`
+    };
+  };
+
+  const combos = legPool.length >= 5 ? [
+    mkCombo(2, '2er-Bank-Kombi', '1.5%'),
+    mkCombo(3, '3er-Value-Kombi', '1.0%'),
+    mkCombo(4, '4er-Power-Kombi', '0.75%'),
+    mkCombo(5, '5er-High-Yield-Kombi', '0.5%')
+  ] : legPool.length >= 2 ? [
+    mkCombo(2, '2er-Kombi', '1.0%')
+  ] : [];
+
+  // No-Bets: Spiele mit niedrigem Max-Value oder extrem niedriger Quote
+  const noBets = games
+    .filter(g => (g.maxValue || 0) < 1.2)
+    .slice(0, 6)
+    .map(g => ({
+      game: g.teams,
+      reason: `Geringer Marktineffizienz-Wert (${(g.maxValue||0).toFixed(1)}%). Enge Quoten – kein klarer Edge.`
+    }));
+
+  const avgOdd = tips.length ? (tips.reduce((a,b)=>a+b.odd,0)/tips.length) : 1.8;
+  const best = tips[0];
+  const summary = best
+    ? `Tagesfokus: ${tips.length} Value-Picks (Ø Quote ${avgOdd.toFixed(2)}), Top-Edge bei ${best.game} (${best.pick} @ ${best.odd.toFixed(2)}, +${best.valuePct}% Value). 4 Kombi-Systemscheine & ${noBets.length} No-Bets berechnet.`
+    : 'Heute liegt kein klarer Edge vor – selektiv bleiben.';
+
+  return { tips, combos, noBets, summary };
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=3600');
+  const geminiKey = process.env.GEMINI_API_KEY;
 
   try {
-    const games = [];
-    for (const sport of sports) {
-      const url = `https://api.the-odds-api.com/v4/sports/${sport}/odds/?apiKey=${oddsKey}&regions=eu&markets=h2h&oddsFormat=decimal`;
-      const r = await fetch(url);
-      if (!r.ok) continue;
-      const data = await r.json();
-
-      data.slice(0, 3).forEach(game => {
-        const bookmaker = game.bookmakers?.[0];
-        const outcomes = bookmaker?.markets?.[0]?.outcomes || [];
-        if (!outcomes.length) return;
-
-        games.push({
-          league: mapLeague(sport),
-          teams: `${game.home_team} vs ${game.away_team}`,
-          odds: outcomes.map(o => `${o.name} @ ${o.price.toFixed(2)}`).join(' | '),
-          firstOdd: outcomes[0]?.price || 1.8,
-          firstPick: outcomes[0]?.name || 'Heim'
-        });
-      });
-    }
+    const proto = req.headers['x-forwarded-proto'] || 'https';
+    const host = req.headers.host || 'www.maisonsone.com';
+    const gamesRes = await fetch(`${proto}://${host}/api/games`, { signal: AbortSignal.timeout(6000) });
+    const gamesData = await gamesRes.json();
+    const games = gamesData.games || [];
 
     if (!games.length) {
-      return res.status(200).json({ tips: [], combos: [], noBets: [], summary: 'Heute keine Spiele gefunden.' });
+      return res.status(200).json({ tips: [], combos: [], noBets: [], summary: 'Keine Spiele verfügbar.', source: 'empty' });
     }
 
-    const prompt = `Du bist ein professioneller Sport-Analyst für private Wett-Analysen (18+, keine Wettberatung).
-
-Heutige Spiele mit Quoten:
-${games.map((g, i) => `${i+1}. ${g.league}: ${g.teams} | ${g.odds}`).join('\n')}
-
-Erstelle:
-1. Mindestens 10 Einzel-Tipps (Value Bets) mit Quote, Einsatz in % und kurzer Begründung.
-2. 3 Kombi-Scheine: 2er, 3er und 4er-Kombi mit Gesamtquote.
-3. Eine No-Bet-Liste: Spiele, die ihr liegen lassen sollt (zu niedrige Quote oder zu unsicher).
-4. Ein Tagesfazit in einem Satz.
-
-Regeln:
-- Keine Einzel-Tipps unter Quote 1.40 (außer Kombis).
-- Einsatz dynamisch: 0.5% bis 3% je nach Value, aber max. 10% Tagesrisiko.
-- Wenn kein Value: klar "Kein Edge – liegen lassen".
-
-Antworte AUSSCHLIESSLICH als gültiges JSON:
-{
-  "tips": [
-    { "league": "...", "game": "...", "pick": "...", "odd": 1.85, "stake": "1.5%", "reason": "..." }
-  ],
-  "combos": [
-    { "name": "2er-Kombi", "legs": ["..."], "totalOdd": 2.97, "stake": "1%", "reason": "..." },
-    { "name": "3er-Kombi", "legs": ["..."], "totalOdd": 4.5, "stake": "0.75%", "reason": "..." },
-    { "name": "4er-Kombi", "legs": ["..."], "totalOdd": 6.2, "stake": "0.5%", "reason": "..." }
-  ],
-  "noBets": [
-    { "game": "...", "reason": "..." }
-  ],
-  "summary": "..."
-}`;
-
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 4096, responseMimeType: "application/json" }
-        })
-      }
-    );
-
-    const geminiData = await geminiRes.json();
-    let result = null;
+    const fallback = buildDeterministicPlan(games);
+    let result = fallback;
+    let aiUsed = false;
     let debugError = null;
 
-    if (geminiData.error) {
-      debugError = geminiData.error.message || 'Gemini Fehler';
-    } else {
-      const text = geminiData.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-      if (text) {
-        try { result = JSON.parse(text); } catch (e) { debugError = 'JSON-Parse-Fehler'; }
-      } else {
-        debugError = 'Keine KI-Antwort';
+    if (geminiKey) {
+      try {
+        const compact = games.slice(0, 28).map((g, i) =>
+          `${i+1}. [${g.league} / ${g.sport}] ${g.teams} | ${(g.outcomes||[]).map(o=>`${o.name}@${o.price}`).join(' / ')}`
+        ).join('\n');
+
+        const prompt = `Du bist ein professioneller Value-Betting-Analyst (18+, private Analyse, keine Wettberatung).
+
+Spiele & Best-Quoten:
+${compact}
+
+Erstelle ein komplettes Tages-Dossier:
+- Mindestens 15 Einzel-Tipps (mix aus Value-Bets mit Quote 1.35–4.50, dynamisches Stake 0.5%–3%)
+- 4 Kombi-Scheine: 2er, 3er, 4er und 5er-Kombi
+- 6 No-Bet-Warnungen (Spiele mit schlechter Quote/hohem Risiko)
+- 1 prägnantes Tagesfazit
+
+Antworte AUSSCHLIESSLICH als JSON:
+{
+  "tips":[{"league":"","sport":"","game":"","pick":"","odd":1.85,"stake":"1.5%","confidence":82,"reason":""}],
+  "combos":[{"name":"2er-Kombi","legs":["..."],"totalOdd":2.9,"stake":"1%","reason":""}],
+  "noBets":[{"game":"","reason":""}],
+  "summary":""
+}`;
+
+        const gr = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.25, maxOutputTokens: 4096, responseMimeType: 'application/json' }
+            }),
+            signal: AbortSignal.timeout(7000)
+          }
+        );
+        const gd = await gr.json();
+        const txt = gd.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        if (txt) {
+          const parsed = JSON.parse(txt);
+          if (Array.isArray(parsed.tips) && parsed.tips.length >= 8) {
+            // Mit Fallback auffüllen, damit immer >= 15 Tips + 4 Combos + NoBets da sind
+            const mergedTips = [...parsed.tips];
+            fallback.tips.forEach(ft => {
+              if (mergedTips.length < 15 && !mergedTips.some(x => x.game === ft.game && x.pick === ft.pick)) {
+                mergedTips.push(ft);
+              }
+            });
+            result = {
+              tips: mergedTips.slice(0, 18),
+              combos: (parsed.combos && parsed.combos.length >= 2) ? parsed.combos : fallback.combos,
+              noBets: (parsed.noBets && parsed.noBets.length) ? parsed.noBets : fallback.noBets,
+              summary: parsed.summary || fallback.summary
+            };
+            aiUsed = true;
+          }
+        }
+      } catch (e) {
+        debugError = e.message;
       }
     }
 
-    // Fallback: 15 Tipps + 3 Kombis + No-Bets automatisch
-    if (!result || !Array.isArray(result.tips) || result.tips.length < 5) {
-      const sorted = games.filter(g => g.firstOdd >= 1.4).slice(0, 15);
-      result = {
-        tips: sorted.map(g => ({
-          league: g.league, game: g.teams, pick: g.firstPick,
-          odd: g.firstOdd, stake: '1%',
-          reason: 'Fallback aus verfügbaren Quoten.'
-        })),
-        combos: [
-          {
-            name: '2er-Kombi (Fallback)',
-            legs: sorted.slice(0, 2).map(g => `${g.teams}: ${g.firstPick} @ ${g.firstOdd.toFixed(2)}`),
-            totalOdd: +(sorted.slice(0, 2).reduce((a, g) => a * g.firstOdd, 1)).toFixed(2),
-            stake: '1%', reason: 'Fallback-Kombi.'
-          },
-          {
-            name: '3er-Kombi (Fallback)',
-            legs: sorted.slice(2, 5).map(g => `${g.teams}: ${g.firstPick} @ ${g.firstOdd.toFixed(2)}`),
-            totalOdd: +(sorted.slice(2, 5).reduce((a, g) => a * g.firstOdd, 1)).toFixed(2),
-            stake: '0.75%', reason: 'Fallback-Kombi.'
-          }
-        ],
-        noBets: games.filter(g => g.firstOdd < 1.3).slice(0, 5).map(g => ({
-          game: g.teams, reason: 'Quote zu niedrig für Value.'
-        })),
-        summary: debugError ? `KI-Hinweis: ${debugError}` : 'Tagesplan automatisch erstellt.'
-      };
-    }
-
-    return res.status(200).json({ ...result, totalGames: games.length, debug: debugError, updated: new Date().toISOString() });
+    return res.status(200).json({
+      ...result,
+      aiUsed,
+      debug: debugError,
+      dataSource: gamesData.source || 'live',
+      notice: gamesData.notice || '',
+      totalGamesScanned: games.length,
+      updated: new Date().toISOString()
+    });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
 };
-
-function mapLeague(sport) {
-  const map = {
-    'soccer_epl':'Premier League','soccer_spain_la_liga':'La Liga',
-    'soccer_germany_bundesliga':'Bundesliga','soccer_germany_liga3':'3. Liga',
-    'soccer_italy_serie_a':'Serie A','soccer_france_ligue_one':'Ligue 1',
-    'soccer_uefa_champs_league':'Champions League','soccer_uefa_europa_league':'Europa League',
-    'soccer_saudi_arabia_pro_league':'Saudi League','soccer_usa_mls':'MLS',
-    'basketball_nba':'NBA','basketball_euroleague':'EuroLeague',
-    'icehockey_nhl':'NHL','mma_mixed_martial_arts':'UFC',
-    'boxing_boxing':'Boxen','americanfootball_nfl':'NFL'
-  };
-  return map[sport] || sport;
-}
