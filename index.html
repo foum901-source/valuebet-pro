@@ -164,19 +164,9 @@ const $ = id => document.getElementById(id);
 // ---- DATEN (später durch API ersetzbar) ----
 const LEAGUES = ["Alle","Premier League","La Liga","Bundesliga","3. Liga","Saudi League","NBA","NHL / Eishockey","UFC","Boxen","Beliebte Events"];
 
-const GAMES = [
-{id:1, league:"NBA", time:"Heute 01:00", teams:"76ers vs Mavericks", odd:1.42, note:"Dallas mit vielen Ausfällen", value:true},
-{id:2, league:"NBA", time:"Heute 01:00", teams:"Pacers vs Warriors", odd:1.85, note:"Curry questionable", value:false},
-{id:3, league:"Premier League", time:"Heute 21:00", teams:"Arsenal vs Chelsea", odd:1.75, note:"Form stark, Heimvorteil", value:true},
-{id:4, league:"La Liga", time:"Heute 21:00", teams:"Real Madrid vs Sevilla", odd:1.40, note:"Real auswärts unter Druck", value:false},
-{id:5, league:"Bundesliga", time:"Fr 20:30", teams:"Bayern vs Bremen", odd:1.35, note:"Bayern ohne Kane/Kimmich", value:false},
-{id:6, league:"3. Liga", time:"Sa 14:00", teams:"Dresden vs Rostock", odd:2.10, note:"Derby, hohe Intensität", value:true},
-{id:7, league:"Saudi League", time:"Heute 19:00", teams:"Al-Hilal vs Al-Nassr", odd:1.80, note:"Topspiel, viele Stars", value:true},
-{id:8, league:"NHL / Eishockey", time:"Heute 02:00", teams:"Oilers vs Rangers", odd:1.90, note:"McDavid in Topform", value:true},
-{id:9, league:"UFC", time:"Sa 04:00", teams:"Makhachev vs Oliveira", odd:1.65, note:"Titelkampf, Grappling-Vorteil", value:true},
-{id:10, league:"Boxen", time:"Sa 22:00", teams:"Usyk vs Fury III", odd:1.55, note:"Schwergewicht, Technik-Duell", value:false},
-{id:11, league:"Beliebte Events", time:"So 20:00", teams:"Darts WM Finale", odd:1.70, note:"Highscoring erwartet", value:true}
-];
+let GAMES = [];
+
+
 
 const NEWS = [
 {src:"YT", text:"NBA Analyst: 76ers Defense aktuell Top 5 – Mavs ohne Lively schwach unterm Korb."},
@@ -192,16 +182,30 @@ let currentNewsFilter = "all";
 let bets = JSON.parse(localStorage.getItem('vb_bets_v2') || '[]');
 const START_BANK = 100;
 
+
 // ---- INIT ----
+async function loadGames(){
+  try {
+    const r = await fetch('/api/games');
+    const data = await r.json();
+    GAMES = data.games || [];
+    renderGames();
+    renderTopPicks();
+  } catch(e){
+    console.error('Games laden fehlgeschlagen:', e);
+  }
+}
+
 function init(){
-$('today-date').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'long'});
-buildChips();
-renderTopPicks();
-renderGames();
-renderNews();
-buildAISelect();
-renderBets();
-updateStats();
+  loadGames();
+  $('today-date').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'long'});
+  buildChips();
+  renderTopPicks();
+  renderGames();
+  renderNews();
+  buildAISelect();
+  renderBets();
+  updateStats();
 }
 
 function buildChips(){
@@ -239,22 +243,24 @@ $('top-picks').innerHTML = picks.map(g => `
 }
 
 function renderGames(){
-const list = currentLeague === "Alle" ? GAMES : GAMES.filter(g => g.league === currentLeague);
-$('games-list').innerHTML = list.map(g => `
-<div class="row">
-<div>
-<div class="league">${g.league}</div>
-<div class="teams">${g.teams}</div>
-<div class="time">${g.time} · ${g.note}</div>
-</div>
-<div style="text-align:right">
-<div class="odd">${g.odd.toFixed(2)}</div>
-${g.value ? '<span class="badge" style="margin-top:4px;display:inline-block">KI VALUE</span>' : ''}
-</div>
-</div>
-`).join('') || '<p class="sub">Keine Spiele in dieser Liga.</p>';
+  const list = currentLeague === "Alle" ? GAMES : GAMES.filter(g => g.league === currentLeague);
+  if(list.length === 0){
+    $('games-list').innerHTML = '<p class="sub">Keine Spiele in dieser Liga gefunden.</p>';
+    return;
+  }
+  $('games-list').innerHTML = list.map(g => `
+    <div class="row">
+      <div>
+        <div class="league">${g.league}</div>
+        <div class="teams">${g.teams}</div>
+        <div class="time">${g.time}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="odd">${g.odds?.[0]?.price?.toFixed(2) || '-'}</div>
+      </div>
+    </div>
+  `).join('');
 }
-
 function renderNews(){
 const list = currentNewsFilter === 'all' ? NEWS : NEWS.filter(n => n.src === currentNewsFilter);
 $('news-feed').innerHTML = list.map(n => `
