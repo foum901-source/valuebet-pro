@@ -2,207 +2,390 @@
 <html lang="de" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>ValueBet Pro – KI Analyse Suite</title>
+<title>ValueBet Pro – Pro Terminal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f8fb">
+<meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
 <style>
 :root{
-  --bg:#f5f7fb; --card:#ffffff; --card2:#eef2f8; --tx:#0f172a; --mu:#64748b;
-  --bd:#e2e8f0; --ac:#10b981; --ac2:#059669; --warn:#f59e0b; --red:#ef4444; --in:#f1f5f9;
-  --shadow:0 2px 10px rgba(15,23,42,.06);
+  --bg:#f1f5f9; --panel:#ffffff; --panel2:#f8fafc; --tx:#0f172a; --mu:#64748b;
+  --bd:#e2e8f0; --ac:#059669; --ac-soft:#d1fae5; --ac-tx:#065f46;
+  --warn:#d97706; --warn-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
+  --blue:#2563eb; --blue-soft:#dbeafe;
+  --shadow:0 1px 3px rgba(15,23,42,.08),0 1px 2px rgba(15,23,42,.04);
 }
 [data-theme="dark"]{
-  --bg:#050811; --card:#0f172a; --card2:#131c31; --tx:#f8fafc; --mu:#94a3b8;
-  --bd:#1e293b; --ac:#10b981; --ac2:#059669; --warn:#f59e0b; --red:#ef4444; --in:#090d16;
+  --bg:#070b14; --panel:#0f172a; --panel2:#111c33; --tx:#f8fafc; --mu:#94a3b8;
+  --bd:#1e293b; --ac:#10b981; --ac-soft:#064e3b; --ac-tx:#6ee7b7;
+  --warn:#f59e0b; --warn-soft:#451a03; --red:#f87171; --red-soft:#450a0a;
+  --blue:#60a5fa; --blue-soft:#172554;
   --shadow:none;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:80px;transition:background .2s,color .2s}
-main{max-width:560px;margin:0 auto;padding:16px 14px 100px}
-h1{font-size:24px;font-weight:800;margin:0 0 4px;letter-spacing:-.03em}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:0 0 10px}
-.sub{color:var(--mu);font-size:13px;margin:0 0 14px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.theme-btn{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;box-shadow:var(--shadow)}
-.hero{background:linear-gradient(145deg,#ffffff,#eef6f3);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-[data-theme="dark"] .hero{background:linear-gradient(145deg,#0f172a,#0b1120)}
-.hero:after{content:"";position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:var(--ac);filter:blur(60px);opacity:.18}
-.hn{font-size:30px;font-weight:800;margin:4px 0}
-.c{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
-.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);gap:10px}
-.row:last-child{border-bottom:0}
-.league{font-size:11px;color:var(--ac2);font-weight:800;text-transform:uppercase}
-.teams{font-weight:700;font-size:15px;margin:2px 0}
-.time{font-size:11px;color:var(--mu)}
-.badge{background:#dcfce7;color:#047857;border:1px solid #86efac;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;display:inline-block}
-[data-theme="dark"] .badge{background:#064e3b;color:#10b981;border-color:#065f46}
-.odd{background:var(--in);border:1px solid var(--bd);padding:6px 10px;border-radius:10px;font-weight:800;min-width:52px;text-align:center}
-.btn{background:var(--ac);color:#022c22;border:0;border-radius:12px;padding:13px;font-weight:800;width:100%;font-size:14px;cursor:pointer;margin-top:6px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{background:var(--card);border:1px solid var(--bd);color:var(--mu);padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow)}
-.chip.on{background:var(--ac);color:#022c22;border-color:var(--ac)}
-input,select{width:100%;padding:11px;border-radius:10px;background:var(--in);border:1px solid var(--bd);color:var(--tx);margin-bottom:8px;font-size:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-bottom:12px}
-.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;box-shadow:var(--shadow)}
-.stat b{display:block;font-size:18px;color:var(--ac2)}
-.stat span{font-size:11px;color:var(--mu)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:10}
-nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;font-weight:700;padding:6px 0;cursor:pointer}
-nav .on{color:var(--ac2)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
 .hide{display:none !important}
+
+/* Layout: Desktop Sidebar + Main */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;background:var(--panel);border-right:1px solid var(--bd);
+  padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:fixed;top:0;bottom:0;left:0;z-index:20
+}
+.brand{font-size:18px;font-weight:900;letter-spacing:-.03em;padding:6px 10px 16px;display:flex;align-items:center;gap:8px}
+.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--ac);display:inline-block}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  background:none;border:0;color:var(--mu);font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;width:100%
+}
+.nav-item.on{background:var(--ac-soft);color:var(--ac-tx)}
+.nav-spacer{flex:1}
+.side-foot{padding:10px;border-top:1px solid var(--bd);font-size:12px;color:var(--mu)}
+
+.main{flex:1;margin-left:240px;padding:20px 24px 90px;max-width:1280px;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+.topbar h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.02em}
+.topbar .sub{color:var(--mu);font-size:13px;margin:2px 0 0}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{
+  background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;
+  font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px
+}
+.btn:active{transform:scale(.98)}
+.btn.s{background:var(--panel);color:var(--tx);border:1px solid var(--bd)}
+.btn.xs{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.panel-h h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:0;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.kpi .l{font-size:11px;text-transform:uppercase;color:var(--mu);font-weight:800;letter-spacing:.05em}
+.kpi .v{font-size:22px;font-weight:900;margin-top:4px}
+.kpi .v.pos{color:var(--ac)} .kpi .v.neg{color:var(--red)}
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+
+/* Match Card / Odds */
+.game-card{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
+.game-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mu);margin-bottom:4px}
+.league-tag{color:var(--ac-tx);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.game-title{font-weight:800;font-size:15px;margin-bottom:10px}
+.odds-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.odd-btn{
+  background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:8px;
+  display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:.15s
+}
+.odd-btn:hover{border-color:var(--ac)}
+.odd-name{font-size:11px;color:var(--mu);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odd-val{font-size:16px;font-weight:900;margin-top:2px}
+.odd-sub{font-size:10px;color:var(--mu);margin-top:2px}
+.val-pill{background:var(--ac-soft);color:var(--ac-tx);font-size:10px;font-weight:800;padding:2px 5px;border-radius:6px;margin-left:4px}
+.bm-tag{font-size:10px;color:var(--mu)}
+
+/* Tipps / Combos */
+.tip-item{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--panel2)}
+.tip-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tip-pick{font-weight:800;font-size:15px}
+.tip-reason{font-size:12.5px;color:var(--mu);margin-top:4px}
+.tip-side{text-align:right;min-width:74px}
+.tip-odd{font-size:18px;font-weight:900;color:var(--ac)}
+.stake-tag{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:11px;padding:3px 8px;border-radius:8px;margin-top:4px}
+.combo-box{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+.combo-legs{margin:8px 0 6px;padding-left:18px;font-size:12.5px;color:var(--mu)}
+
+/* Filter & Inputs */
+.sport-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.sport-tab{background:var(--panel);border:1px solid var(--bd);color:var(--mu);padding:8px 14px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.sport-tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.chip{background:var(--panel2);border:1px solid var(--bd);color:var(--mu);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ac-soft);color:var(--ac-tx);border-color:var(--ac)}
+input,select{
+  width:100%;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--bd);
+  color:var(--tx);font-size:13.5px;margin-bottom:8px
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.search-bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:200px;margin:0}
+
+/* Table / Protokoll */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left}
+th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;display:inline-block}
+.badge.win{background:var(--ac-soft);color:var(--ac-tx)}
+.badge.loss{background:var(--red-soft);color:var(--red)}
+.badge.open{background:var(--warn-soft);color:var(--warn)}
+
+/* News */
 .news-item{padding:10px 0;border-bottom:1px solid var(--bd)}
 .news-item:last-child{border:0}
-.src{font-size:10px;font-weight:800;color:#047857;background:#dcfce7;padding:2px 6px;border-radius:5px;margin-right:6px}
-[data-theme="dark"] .src{color:#10b981;background:#064e3b}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:99}
-.modal-box{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;max-width:400px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-.loading{color:var(--mu);font-size:13px;padding:8px 0}
-.combo{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card2)}
-.legs{margin:8px 0;padding-left:18px;font-size:13px;color:var(--mu)}
-.noBet{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}
-.noBet:last-child{border-bottom:0}
+.src{font-size:10px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:2px 6px;border-radius:5px;margin-right:6px}
+
+/* Modal / Mobile Nav */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal-box{background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:20px;max-width:420px;width:100%}
+.mobile-nav{display:none}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:14px 12px 84px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);
+    border-top:1px solid var(--bd);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30
+  }
+  .mobile-nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;font-weight:800;padding:6px 0;cursor:pointer}
+  .mobile-nav button.on{color:var(--ac)}
+}
 </style>
 </head>
 <body>
 
+<!-- Disclaimer -->
 <div id="disclaimer" class="modal">
   <div class="modal-box">
-    <h1 style="font-size:20px">ValueBet Pro</h1>
-    <p class="sub">Private Analyse-App für den persönlichen Gebrauch.</p>
-    <p style="font-size:13px;color:var(--mu)">18+ · Keine Wettberatung · Keine Wettfunktion. Glücksspiel kann süchtig machen. Alle Angaben ohne Gewähr.</p>
-    <button class="btn" onclick="document.getElementById('disclaimer').remove()">Verstanden</button>
+    <h1 style="margin:0 0 6px;font-size:20px">ValueBet Pro</h1>
+    <p style="color:var(--mu);font-size:13px;margin:0 0 12px">Professionelles Analyse-Terminal für den privaten Gebrauch.</p>
+    <p style="font-size:12.5px;color:var(--mu)">18+ · Keine Wettberatung · Keine Wettfunktion. Glücksspiel kann süchtig machen. Quoten ohne Gewähr.</p>
+    <button class="btn" style="width:100%;justify-content:center" onclick="document.getElementById('disclaimer').remove()">Verstanden</button>
   </div>
 </div>
 
+<!-- PIN Modal -->
 <div id="pinModal" class="modal hide">
   <div class="modal-box">
-    <h1 style="font-size:20px">Zugang</h1>
-    <p class="sub">Bitte PIN eingeben.</p>
-    <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN">
-    <button class="btn" onclick="savePin()">Entsperren</button>
+    <h1 style="margin:0 0 6px;font-size:20px">Zugang sperren / entsperren</h1>
+    <p style="color:var(--mu);font-size:13px;margin:0 0 12px">Bitte Team-PIN eingeben (Standard: 167).</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN eingeben">
+    <button class="btn" style="width:100%;justify-content:center" onclick="savePin()">Entsperren</button>
   </div>
 </div>
 
-<main>
-<div class="topbar">
-  <div style="font-weight:800">ValueBet Pro</div>
-  <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+<div class="app">
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span> ValueBet Pro</div>
+    <button class="nav-item on" id="d0" onclick="tab(0)">📊 Heute & KI-Tipps</button>
+    <button class="nav-item" id="d1" onclick="tab(1)">🌍 Ligen & Quoten</button>
+    <button class="nav-item" id="d2" onclick="tab(2)">🤖 KI Studio & News</button>
+    <button class="nav-item" id="d3" onclick="tab(3)">💰 Protokoll & Bankroll</button>
+    <div class="nav-spacer"></div>
+    <button class="btn s xs" onclick="toggleTheme()" id="themeBtnSide" style="justify-content:center;margin-bottom:8px">🌙 Dark Mode</button>
+    <div class="side-foot">18+ · Privates Analyse-Tool<br>Status: <span id="apiStatus" style="color:var(--ac)">Online</span></div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Heute & KI-Tipps</h1>
+        <p class="sub" id="todayDate"></p>
+      </div>
+      <div class="actions">
+        <button class="btn s xs" onclick="refreshAll()">🔄 Aktualisieren</button>
+        <button class="btn xs" onclick="toggleTheme()" id="themeBtnTop">🌙 Dark</button>
+      </div>
+    </div>
+
+    <!-- TAB 0: HEUTE -->
+    <section id="p0">
+      <div class="kpis">
+        <div class="kpi"><div class="l">Bankroll</div><div class="v" id="st-bank">100 €</div></div>
+        <div class="kpi"><div class="l">ROI / Profit</div><div class="v" id="st-roi">0.0%</div></div>
+        <div class="kpi"><div class="l">Tipps gesamt</div><div class="v" id="st-bets">0</div></div>
+        <div class="kpi"><div class="l">Offene Wetten</div><div class="v" id="st-open">0</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <div class="panel-h">
+              <h2>KI Value-Tipps Heute (<span id="tipCount">0</span>)</h2>
+              <span class="badge open" id="tipsUpdated">Lade…</span>
+            </div>
+            <div id="top-picks"><p style="color:var(--mu)">KI analysiert die Spiele und Quoten…</p></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-h"><h2>KI Kombi-Scheine</h2></div>
+            <div id="combo-list"><p style="color:var(--mu)">Lade Kombis…</p></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-h"><h2>KI Tagesfazit</h2></div>
+            <p id="ai-text" style="margin:0;font-size:13.5px">Lade…</p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-h"><h2>No-Bet Radar (Finger weg)</h2></div>
+            <div id="nobet-list"><p style="color:var(--mu)">Lade…</p></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-h"><h2>Schnell-Einsatz Rechner</h2></div>
+            <div class="row2">
+              <div>
+                <label style="font-size:11px;color:var(--mu)">Bankroll (€)</label>
+                <input id="calc-bank" type="number" value="100" oninput="calcStake()">
+              </div>
+              <div>
+                <label style="font-size:11px;color:var(--mu)">Risiko %</label>
+                <input id="calc-pct" type="number" step="0.5" value="1.5" oninput="calcStake()">
+              </div>
+            </div>
+            <div style="font-size:13px;color:var(--mu)">Empfohlener Einsatz: <b id="calc-out" style="color:var(--tx)">1.50 €</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: LIGEN -->
+    <section id="p1" class="hide">
+      <div class="panel">
+        <div class="sport-tabs" id="sport-tabs"></div>
+        <div class="search-bar">
+          <input id="game-search" placeholder="Team oder Liga suchen (z.B. Bayern, NBA, Arsenal)…" oninput="renderGames()">
+          <select id="sort-select" onchange="renderGames()" style="width:auto;margin:0">
+            <option value="value">Sortierung: Höchster Value</option>
+            <option value="time">Sortierung: Nächste Spiele</option>
+            <option value="odd">Sortierung: Höchste Quote</option>
+          </select>
+          <span style="font-size:12px;color:var(--mu);display:flex;align-items:center" id="gamesCount">0 Spiele</span>
+        </div>
+        <div class="chips" id="league-chips"></div>
+        <div id="games-list"><p style="color:var(--mu)">Lade echte Quoten & Buchmacher-Vergleich…</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KI & NEWS -->
+    <section id="p2" class="hide">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-h"><h2>KI Match-Deep-Analyse</h2></div>
+          <select id="ai-league"></select>
+          <input id="ai-game" placeholder="Spiel / Event (z.B. Bayern Munich vs Werder Bremen)">
+          <div class="row2">
+            <input id="ai-odd" type="number" step="0.01" placeholder="Quote (z.B. 1.85)">
+            <input id="ai-stake" type="number" placeholder="Einsatz % (z.B. 1.5)">
+          </div>
+          <input id="ai-ctx" placeholder="Kontext: Verletzungen, Aufstellung, Form, Wetter…">
+          <button class="btn" style="width:100%;justify-content:center" onclick="singleAI()">🤖 Deep-Analyse starten</button>
+          <div id="single-ai-out" style="margin-top:12px"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h"><h2>KI News-Lagebericht</h2></div>
+          <div id="news-summary" style="font-size:13px;color:var(--tx);margin-bottom:10px;padding:10px;background:var(--panel2);border-radius:10px;border:1px solid var(--bd)">Lade News-Zusammenfassung…</div>
+          <div id="news-feed" style="max-height:420px;overflow:auto"><p style="color:var(--mu)">Lade RSS-News…</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROTOKOLL -->
+    <section id="p3" class="hide">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-h"><h2>Neuen Tipp / Wette eintragen</h2></div>
+          <input id="b-event" placeholder="Event / Tipp (z.B. Bournemouth ML)">
+          <div class="row2">
+            <input id="b-odd" type="number" step="0.01" placeholder="Quote (z.B. 1.85)">
+            <input id="b-stake" type="number" step="0.5" placeholder="Einsatz € (z.B. 2.50)">
+          </div>
+          <div class="row2">
+            <select id="b-status">
+              <option value="open">Status: Offen</option>
+              <option value="win">Status: Gewonnen</option>
+              <option value="loss">Status: Verloren</option>
+            </select>
+            <select id="b-sport">
+              <option value="Fußball">Sport: Fußball</option>
+              <option value="Basketball">Sport: Basketball</option>
+              <option value="Kampfsport">Sport: Kampfsport</option>
+              <option value="Eishockey">Sport: Eishockey</option>
+              <option value="Kombi">Sport: Kombi-Schein</option>
+              <option value="Sonstiges">Sport: Sonstiges</option>
+            </select>
+          </div>
+          <button class="btn" style="width:100%;justify-content:center" onclick="addBet()">💾 Ins Protokoll speichern</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-h">
+            <h2>Bankroll-Entwicklung</h2>
+            <div style="display:flex;gap:6px">
+              <button class="btn s xs" onclick="exportBets()">Export CSV</button>
+            </div>
+          </div>
+          <div id="equity-chart" style="height:110px;display:flex;align-items:flex-end;gap:4px;padding:10px 0;border-bottom:1px solid var(--bd);margin-bottom:10px"></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu)">
+            <span>Start: 100 €</span>
+            <span>Getätigte Wetten: <b id="settled-count" style="color:var(--tx)">0</b></span>
+            <span>Winrate: <b id="winrate" style="color:var(--tx)">0%</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">
+          <h2>Wetten-Historie</h2>
+          <div style="display:flex;gap:6px">
+            <button class="chip on" onclick="setBetFilter('all',this)">Alle</button>
+            <button class="chip" onclick="setBetFilter('open',this)">Offen</button>
+            <button class="chip" onclick="setBetFilter('win',this)">Gewonnen</button>
+            <button class="chip" onclick="setBetFilter('loss',this)">Verloren</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Event / Tipp</th><th>Sport</th><th>Quote</th><th>Einsatz</th><th>Status</th><th></th></tr></thead>
+            <tbody id="bet-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
 
-<section id="p0">
-  <div class="hero">
-    <div class="sub" id="today-date">Tagesplan</div>
-    <div class="hn">Heute Tippen</div>
-    <div class="sub">KI-gestützt · Einzel + Kombis + No-Bet</div>
-  </div>
-
-  <div class="grid3">
-    <div class="stat"><b id="st-bank">100 €</b><span>Bankroll</span></div>
-    <div class="stat"><b id="st-roi">0%</b><span>ROI</span></div>
-    <div class="stat"><b id="st-bets">0</b><span>Tipps</span></div>
-  </div>
-
-  <div class="c">
-    <h2>Top Value Picks Heute (<span id="tipCount">0</span>)</h2>
-    <div id="top-picks"><p class="loading">KI analysiert die heutigen Spiele…</p></div>
-  </div>
-
-  <div class="c">
-    <h2>KI-Tagesfazit</h2>
-    <p id="ai-text" style="margin:0;font-size:13.5px;color:var(--tx)">Lade…</p>
-  </div>
-
-  <div class="c">
-    <h2>KI-Kombi-Scheine</h2>
-    <div id="combo-list"><p class="loading">Lade Kombis…</p></div>
-  </div>
-
-  <div class="c">
-    <h2>No-Bet Liste (liegen lassen)</h2>
-    <div id="nobet-list"><p class="loading">Lade…</p></div>
-  </div>
-</section>
-
-<section id="p1" class="hide">
-  <h1>Ligen & Events</h1>
-  <p class="sub">Alle Sportarten & Wettbewerbe</p>
-  <div class="chips" id="league-chips"></div>
-  <div class="c" id="games-list"><p class="loading">Lade Spiele…</p></div>
-</section>
-
-<section id="p2" class="hide">
-  <h1>KI & News</h1>
-  <p class="sub">Analyse + aktuelle News</p>
-  <div class="c">
-    <h2>KI Sofort-Analyse</h2>
-    <select id="ai-league"></select>
-    <input id="ai-game" placeholder="Spiel / Event (z.B. Bayern - Bremen)">
-    <div class="grid2">
-      <input id="ai-odd" type="number" step="0.01" placeholder="Quote (z.B. 1.85)">
-      <input id="ai-stake" type="number" placeholder="Einsatz % (1-2)">
-    </div>
-    <input id="ai-ctx" placeholder="Kontext (Verletzungen, Form, News)">
-    <button class="btn" onclick="singleAI()">Analyse starten</button>
-    <div id="single-ai-out" style="margin-top:12px"></div>
-  </div>
-  <div class="c">
-    <h2>News Feed</h2>
-    <div id="news-feed"><p class="loading">Lade News…</p></div>
-  </div>
-</section>
-
-<section id="p3" class="hide">
-  <h1>Protokoll & Bankroll</h1>
-  <p class="sub">Tracke deine Tipps & Einsätze</p>
-  <div class="c">
-    <h2>Neuen Tipp eintragen</h2>
-    <input id="b-event" placeholder="Event / Tipp (z.B. 76ers ML)">
-    <div class="grid2">
-      <input id="b-odd" type="number" step="0.01" placeholder="Quote">
-      <input id="b-stake" type="number" placeholder="Einsatz €">
-    </div>
-    <select id="b-status">
-      <option value="open">Offen</option>
-      <option value="win">Gewonnen</option>
-      <option value="loss">Verloren</option>
-    </select>
-    <button class="btn" onclick="addBet()">Speichern</button>
-  </div>
-  <div id="bet-list"></div>
-</section>
-</main>
-
-<nav>
-  <button id="n0" class="on" onclick="tab(0)">Heute</button>
-  <button id="n1" onclick="tab(1)">Ligen</button>
-  <button id="n2" onclick="tab(2)">KI & News</button>
-  <button id="n3" onclick="tab(3)">Protokoll</button>
+<!-- Mobile Navigation -->
+<nav class="mobile-nav">
+  <button id="m0" class="on" onclick="tab(0)">Heute</button>
+  <button id="m1" onclick="tab(1)">Ligen</button>
+  <button id="m2" onclick="tab(2)">KI & News</button>
+  <button id="m3" onclick="tab(3)">Protokoll</button>
 </nav>
 
 <script>
 const $ = id => document.getElementById(id);
-const LEAGUES = ["Alle","Premier League","La Liga","Bundesliga","3. Liga","Serie A","Ligue 1","Champions League","Europa League","Saudi League","MLS","NBA","EuroLeague","NHL","SHL","UFC","Boxen","NFL","Tennis ATP","Tennis WTA","Handball Bundesliga"];
-let GAMES = [];
+
+let ALL_GAMES = [];
+let DAILY_TIPS_CACHE = null;
+let currentSport = "Alle";
 let currentLeague = "Alle";
-let bets = JSON.parse(localStorage.getItem('vb_bets_v2') || '[]');
+let currentBetFilter = "all";
+let bets = JSON.parse(localStorage.getItem('vb_bets_v3') || localStorage.getItem('vb_bets_v2') || '[]');
 const START_BANK = 100;
 let APP_PIN = localStorage.getItem('vb_pin') || '';
 
+/* THEME */
 function applyTheme(){
-  const saved = localStorage.getItem('vb_theme') || 'light';
-  document.documentElement.setAttribute('data-theme', saved);
-  $('themeBtn').textContent = saved === 'dark' ? '☀️ Hell' : '🌙 Dark';
+  const t = localStorage.getItem('vb_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  const lbl = t === 'dark' ? '☀️ Hell' : '🌙 Dark';
+  if($('themeBtnTop')) $('themeBtnTop').textContent = lbl;
+  if($('themeBtnSide')) $('themeBtnSide').textContent = lbl + ' Mode';
 }
 function toggleTheme(){
   const cur = document.documentElement.getAttribute('data-theme');
-  const next = cur === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('vb_theme', next);
+  localStorage.setItem('vb_theme', cur === 'dark' ? 'light' : 'dark');
   applyTheme();
 }
+
+/* PIN */
 function showPin(){ $('pinModal').classList.remove('hide'); }
 function savePin(){
   const val = $('pinInput').value.trim();
@@ -215,36 +398,73 @@ function savePin(){
 }
 function pinHeaders(){
   const h = { 'Content-Type': 'application/json' };
-  if (APP_PIN) h['x-app-pin'] = APP_PIN;
+  if(APP_PIN) h['x-app-pin'] = APP_PIN;
   return h;
 }
 
+/* NAVIGATION */
+const TITLES = [
+  'Heute & KI-Tipps',
+  'Ligen & Live-Quoten',
+  'KI Studio & News',
+  'Protokoll & Bankroll'
+];
+function tab(n){
+  for(let i=0;i<4;i++){
+    $('p'+i).classList.toggle('hide', i !== n);
+    if($('d'+i)) $('d'+i).classList.toggle('on', i === n);
+    if($('m'+i)) $('m'+i).classList.toggle('on', i === n);
+  }
+  $('pageTitle').textContent = TITLES[n];
+  window.scrollTo(0,0);
+}
+
+/* BANKROLL RECHNER */
+function calcStake(){
+  const bank = parseFloat($('calc-bank').value) || 0;
+  const pct = parseFloat($('calc-pct').value) || 0;
+  $('calc-out').textContent = (bank * pct / 100).toFixed(2) + ' €';
+}
+
+/* DAILY TIPS */
 async function loadDailyTips(){
   if(!APP_PIN){ showPin(); return; }
   const box = $('top-picks');
   try {
     const r = await fetch('/api/daily-tips', { headers: pinHeaders() });
-    if(r.status === 401){ localStorage.removeItem('vb_pin'); APP_PIN = ''; showPin(); return; }
+    if(r.status === 401){ localStorage.removeItem('vb_pin'); APP_PIN=''; showPin(); return; }
     const data = await r.json();
+    DAILY_TIPS_CACHE = data;
+
     const tips = data.tips || [];
     $('tipCount').textContent = tips.length;
+    $('tipsUpdated').textContent = data.updated ? 'Aktualisiert ' + new Date(data.updated).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}) : 'Aktuell';
 
     if(tips.length === 0){
-      box.innerHTML = `<p class="sub">${data.summary || 'Heute keine Tipps.'}</p>`;
+      box.innerHTML = `<p style="color:var(--mu)">${data.summary || 'Heute keine Tipps.'}</p>`;
     } else {
-      box.innerHTML = tips.map(t => `
-        <div class="row">
-          <div>
-            <div class="league">${t.league || ''}</div>
-            <div class="teams">${t.game}</div>
-            <div class="time">${t.pick ? `Tipp: <b>${t.pick}</b> · ` : ''}${t.reason || ''}</div>
+      box.innerHTML = tips.map((t, idx) => {
+        const odd = t.odd ? Number(t.odd).toFixed(2) : '-';
+        const safe = encodeURIComponent(JSON.stringify({e: `${t.game} – ${t.pick||''}`, o: Number(t.odd)||1.8, s: 2, st: 'open'}));
+        return `
+        <div class="tip-item">
+          <div class="tip-top">
+            <div>
+              <div class="league-tag">${t.league || 'Sport'}</div>
+              <div class="tip-pick">${t.game}</div>
+              <div style="font-weight:700;font-size:13px;color:var(--ac-tx);margin-top:2px">Tipp: ${t.pick || 'Value'}</div>
+              <div class="tip-reason">${t.reason || ''}</div>
+            </div>
+            <div class="tip-side">
+              <div class="tip-odd">@ ${odd}</div>
+              <div class="stake-tag">${t.stake || '1%'}</div>
+              <div style="margin-top:8px">
+                <button class="btn xs s" onclick="quickAddBet('${safe}')">+ Protokoll</button>
+              </div>
+            </div>
           </div>
-          <div style="text-align:right">
-            <div class="odd">${t.odd ? Number(t.odd).toFixed(2) : '-'}</div>
-            <span class="badge" style="margin-top:4px">${t.stake || ''}</span>
-          </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
     $('ai-text').textContent = data.summary || 'Tagesplan geladen.';
@@ -252,98 +472,163 @@ async function loadDailyTips(){
     const comboBox = $('combo-list');
     if(data.combos && data.combos.length > 0){
       comboBox.innerHTML = data.combos.map(c => `
-        <div class="combo">
+        <div class="combo-box">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <b>${c.name}</b>
-            <div class="odd">${c.totalOdd ? Number(c.totalOdd).toFixed(2) : '-'}</div>
+            <span class="tip-odd">@ ${c.totalOdd ? Number(c.totalOdd).toFixed(2) : '-'}</span>
           </div>
-          <ul class="legs">${(c.legs || []).map(l => `<li>${l}</li>`).join('')}</ul>
-          <span class="badge">${c.stake || ''}</span>
-          <p class="sub" style="margin:8px 0 0">${c.reason || ''}</p>
+          <ul class="combo-legs">${(c.legs || []).map(l => `<li>${l}</li>`).join('')}</ul>
+          <span class="stake-tag">${c.stake || '1%'}</span>
+          <p style="font-size:12.5px;color:var(--mu);margin:6px 0 0">${c.reason || ''}</p>
         </div>
       `).join('');
     } else {
-      comboBox.innerHTML = '<p class="sub">Heute keine Kombis empfohlen.</p>';
+      comboBox.innerHTML = '<p style="color:var(--mu)">Heute keine Kombis empfohlen.</p>';
     }
 
-    const noBetBox = $('nobet-list');
+    const nb = $('nobet-list');
     if(data.noBets && data.noBets.length > 0){
-      noBetBox.innerHTML = data.noBets.map(n => `
-        <div class="noBet"><div><b>${n.game}</b></div><div style="color:var(--mu);text-align:right">${n.reason || ''}</div></div>
+      nb.innerHTML = data.noBets.map(n => `
+        <div style="padding:8px 0;border-bottom:1px solid var(--bd)">
+          <div style="font-weight:700;font-size:13px">${n.game}</div>
+          <div style="font-size:12px;color:var(--mu)">${n.reason || ''}</div>
+        </div>
       `).join('');
     } else {
-      noBetBox.innerHTML = '<p class="sub">Keine No-Bets.</p>';
+      nb.innerHTML = '<p style="color:var(--mu)">Keine No-Bets gemeldet.</p>';
     }
-  } catch(e) {
-    box.innerHTML = '<p class="sub">Tagesplan konnte nicht geladen werden.</p>';
-    $('ai-text').textContent = 'Fehler beim Laden.';
+  } catch(e){
+    box.innerHTML = '<p style="color:var(--red)">Tagesplan konnte nicht geladen werden.</p>';
   }
 }
 
+/* GAMES / LIGEN */
 async function loadGames(){
   try {
     const r = await fetch('/api/games');
     const data = await r.json();
-    GAMES = data.games || [];
+    ALL_GAMES = data.games || [];
+    buildSportTabs();
+    buildLeagueChips();
     renderGames();
   } catch(e){
-    $('games-list').innerHTML = '<p class="sub">Spiele konnten nicht geladen werden.</p>';
+    $('games-list').innerHTML = '<p style="color:var(--red)">Spiele konnten nicht geladen werden.</p>';
   }
 }
 
-async function loadNews(){
-  try {
-    const r = await fetch('/api/news', { headers: pinHeaders() });
-    if(!r.ok) throw new Error('no news');
-    const data = await r.json();
-    const items = data.raw || [];
-    if(items.length === 0){
-      $('news-feed').innerHTML = `<p class="sub">${data.summary || 'Keine News gefunden.'}</p>`;
-      return;
-    }
-    $('news-feed').innerHTML = items.map(n => `
-      <div class="news-item"><span class="src">${n.src || 'NEWS'}</span><span style="font-size:13px">${n.title || n.text || ''}</span></div>
-    `).join('');
-  } catch(e){
-    $('news-feed').innerHTML = '<p class="sub">News-Modul folgt in Kürze.</p>';
-  }
+function buildSportTabs(){
+  const sports = ['Alle', ...new Set(ALL_GAMES.map(g => g.sport).filter(Boolean))];
+  $('sport-tabs').innerHTML = sports.map(s =>
+    `<button class="sport-tab ${s===currentSport?'on':''}" onclick="setSport('${s}',this)">${s}</button>`
+  ).join('');
 }
-
-function buildChips(){
-  $('league-chips').innerHTML = LEAGUES.map(l =>
+function setSport(s, el){
+  currentSport = s;
+  currentLeague = 'Alle';
+  document.querySelectorAll('#sport-tabs .sport-tab').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  buildLeagueChips();
+  renderGames();
+}
+function buildLeagueChips(){
+  const filtered = currentSport === 'Alle' ? ALL_GAMES : ALL_GAMES.filter(g => g.sport === currentSport);
+  const leagues = ['Alle', ...new Set(filtered.map(g => g.league).filter(Boolean))];
+  $('league-chips').innerHTML = leagues.map(l =>
     `<button class="chip ${l===currentLeague?'on':''}" onclick="setLeague('${l}',this)">${l}</button>`
   ).join('');
 }
-function buildAISelect(){
-  $('ai-league').innerHTML = LEAGUES.filter(l=>l!=="Alle").map(l=>`<option>${l}</option>`).join('');
-}
 function setLeague(l, el){
   currentLeague = l;
-  document.querySelectorAll('#league-chips .chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('#league-chips .chip').forEach(c => c.classList.remove('on'));
   el.classList.add('on');
   renderGames();
 }
+
 function renderGames(){
-  const list = currentLeague === "Alle" ? GAMES : GAMES.filter(g => g.league === currentLeague);
+  const q = ($('game-search')?.value || '').toLowerCase().trim();
+  const sortBy = $('sort-select')?.value || 'value';
+
+  let list = ALL_GAMES.filter(g => {
+    if(currentSport !== 'Alle' && g.sport !== currentSport) return false;
+    if(currentLeague !== 'Alle' && g.league !== currentLeague) return false;
+    if(q && !(g.teams.toLowerCase().includes(q) || g.league.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  if(sortBy === 'time') list.sort((a,b) => new Date(a.commence) - new Date(b.commence));
+  if(sortBy === 'odd') list.sort((a,b) => Math.max(...(b.outcomes||[]).map(o=>o.price||0)) - Math.max(...(a.outcomes||[]).map(o=>o.price||0)));
+  if(sortBy === 'value') list.sort((a,b) => (b.maxValue||0) - (a.maxValue||0));
+
+  $('gamesCount').textContent = `${list.length} Spiele`;
+
   if(list.length === 0){
-    $('games-list').innerHTML = '<p class="sub">Keine Spiele in dieser Liga gefunden.</p>';
+    $('games-list').innerHTML = '<p style="color:var(--mu)">Keine Spiele für diesen Filter gefunden.</p>';
     return;
   }
-  $('games-list').innerHTML = list.slice(0, 60).map(g => `
-    <div class="row">
-      <div><div class="league">${g.league}</div><div class="teams">${g.teams}</div><div class="time">${g.time}</div></div>
-      <div style="text-align:right"><div class="odd">${g.odds?.[0]?.price?.toFixed(2) || '-'}</div></div>
-    </div>
-  `).join('');
+
+  $('games-list').innerHTML = list.slice(0, 80).map(g => {
+    const outcomes = (g.outcomes || []).slice(0, 3);
+    const gridCols = outcomes.length === 2 ? 'repeat(2,1fr)' : 'repeat(3,1fr)';
+    return `
+    <div class="game-card">
+      <div class="game-meta">
+        <span><span class="league-tag">${g.league}</span> · ${g.time}</span>
+        <span>${g.bookmakersCount || 0} Buchmacher ${g.maxValue > 0 ? `<span class="val-pill">+${g.maxValue}% Value</span>` : ''}</span>
+      </div>
+      <div class="game-title">${g.teams}</div>
+      <div class="odds-row" style="grid-template-columns:${gridCols}">
+        ${outcomes.map(o => `
+          <div class="odd-btn" onclick="prefillAI('${g.league}','${g.teams.replace(/'/g,'')}','${o.price}')">
+            <div class="odd-name">${o.name}</div>
+            <div class="odd-val">${o.price.toFixed(2)}</div>
+            <div class="odd-sub">${o.valuePct > 0 ? `<span style="color:var(--ac);font-weight:800">+${o.valuePct}%</span>` : `${o.implied}%`} · ${o.bookmaker || ''}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }).join('');
 }
 
+function prefillAI(league, teams, odd){
+  $('ai-league').value = league;
+  $('ai-game').value = teams;
+  $('ai-odd').value = odd;
+  tab(2);
+  singleAI();
+}
+
+/* NEWS */
+async function loadNews(){
+  try {
+    const r = await fetch('/api/news', { headers: pinHeaders() });
+    if(!r.ok) throw new Error('news');
+    const data = await r.json();
+    if(data.summary) $('news-summary').textContent = data.summary;
+    const items = data.raw || [];
+    if(items.length === 0){
+      $('news-feed').innerHTML = '<p style="color:var(--mu)">Keine News gefunden.</p>';
+      return;
+    }
+    $('news-feed').innerHTML = items.map(n => `
+      <div class="news-item">
+        <span class="src">${n.src || 'NEWS'}</span>
+        <span style="font-size:13px;font-weight:700">${n.title || ''}</span>
+        <div style="font-size:12px;color:var(--mu);margin-top:3px">${n.text || ''}</div>
+      </div>
+    `).join('');
+  } catch(e){
+    $('news-feed').innerHTML = '<p style="color:var(--mu)">News konnten nicht geladen werden.</p>';
+  }
+}
+
+/* KI EINZEL-ANALYSE */
 async function singleAI(){
   if(!APP_PIN){ showPin(); return; }
   const league = $('ai-league').value;
   const game = $('ai-game').value || 'Beispielspiel';
   const odd = $('ai-odd').value || '1.80';
   const ctx = $('ai-ctx').value || '';
-  $('single-ai-out').innerHTML = '<p class="loading">KI denkt nach…</p>';
+  $('single-ai-out').innerHTML = '<p style="color:var(--mu)">KI berechnet Wahrscheinlichkeiten & Value…</p>';
   try {
     const r = await fetch('/api/analyze', {
       method: 'POST',
@@ -351,72 +636,141 @@ async function singleAI(){
       body: JSON.stringify({ sport: league, game, odds: odd, context: ctx })
     });
     const data = await r.json();
-    $('single-ai-out').innerHTML = `<div class="c" style="margin:0;background:var(--card2)"><span class="badge">KI-EMPFEHLUNG</span><p style="margin:8px 0 0;font-size:13.5px">${data.analysis || 'Keine Antwort.'}</p></div>`;
-  } catch(e) {
-    $('single-ai-out').innerHTML = '<p class="sub">Analyse fehlgeschlagen.</p>';
+    $('single-ai-out').innerHTML = `
+      <div style="background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:12px">
+        <span class="badge win">KI-DEEP-ANALYSE</span>
+        <p style="margin:8px 0 0;font-size:13.5px;white-space:pre-line">${data.analysis || 'Keine Antwort.'}</p>
+      </div>`;
+  } catch(e){
+    $('single-ai-out').innerHTML = '<p style="color:var(--red)">Analyse fehlgeschlagen.</p>';
   }
 }
 
+/* PROTOKOLL / BANKROLL */
+function quickAddBet(encoded){
+  try {
+    const b = JSON.parse(decodeURIComponent(encoded));
+    bets.push({ id: Date.now(), e: b.e, o: b.o, s: b.s, st: b.st, sport: 'KI-Tipp' });
+    saveBets();
+    tab(3);
+  } catch(e){}
+}
 function addBet(){
   const e = $('b-event').value.trim();
   const o = parseFloat($('b-odd').value);
   const s = parseFloat($('b-stake').value);
   const st = $('b-status').value;
+  const sp = $('b-sport').value;
   if(!e || !(o>1) || !(s>0)) return alert('Bitte Event, Quote > 1 und Einsatz ausfüllen.');
-  bets.push({id:Date.now(), e, o, s, st});
-  localStorage.setItem('vb_bets_v2', JSON.stringify(bets));
+  bets.push({ id: Date.now(), e, o, s, st, sport: sp });
+  saveBets();
   $('b-event').value = $('b-odd').value = $('b-stake').value = '';
-  renderBets(); updateStats();
+  tab(3);
+}
+function saveBets(){
+  localStorage.setItem('vb_bets_v3', JSON.stringify(bets));
+  renderBets();
+  updateStats();
 }
 function toggleStatus(id){
-  const b = bets.find(x=>x.id===id);
+  const b = bets.find(x => x.id === id);
   if(!b) return;
   b.st = b.st === 'open' ? 'win' : (b.st === 'win' ? 'loss' : 'open');
-  localStorage.setItem('vb_bets_v2', JSON.stringify(bets));
-  renderBets(); updateStats();
+  saveBets();
 }
 function deleteBet(id){
-  bets = bets.filter(x=>x.id!==id);
-  localStorage.setItem('vb_bets_v2', JSON.stringify(bets));
-  renderBets(); updateStats();
+  bets = bets.filter(x => x.id !== id);
+  saveBets();
+}
+function setBetFilter(f, el){
+  currentBetFilter = f;
+  document.querySelectorAll('#p3 .chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  renderBets();
 }
 function renderBets(){
-  $('bet-list').innerHTML = bets.slice().reverse().map(b => {
-    const col = b.st==='win'?'var(--ac2)':(b.st==='loss'?'var(--red)':'var(--warn)');
-    return `<div class="c" style="padding:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><b>${b.e}</b><div class="time">Quote ${b.o.toFixed(2)} · ${b.s} €</div></div>
-        <div style="text-align:right">
-          <span class="badge" style="background:transparent;color:${col};border-color:${col};cursor:pointer" onclick="toggleStatus(${b.id})">${b.st.toUpperCase()}</span>
-          <button onclick="deleteBet(${b.id})" style="background:none;border:0;color:var(--mu);margin-left:8px;cursor:pointer">✕</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('') || '<div class="c"><p class="sub" style="margin:0">Noch keine Tipps eingetragen.</p></div>';
+  const list = bets.slice().reverse().filter(b => currentBetFilter === 'all' || b.st === currentBetFilter);
+  if(list.length === 0){
+    $('bet-list').innerHTML = '<tr><td colspan="6" style="color:var(--mu)">Noch keine Tipps eingetragen.</td></tr>';
+    return;
+  }
+  $('bet-list').innerHTML = list.map(b => {
+    const profit = b.st === 'win' ? (b.s*(b.o-1)).toFixed(2) + ' €' : (b.st === 'loss' ? '-'+b.s.toFixed(2)+' €' : 'offen');
+    return `<tr>
+      <td><b>${b.e}</b></td>
+      <td>${b.sport || '-'}</td>
+      <td><b>@ ${b.o.toFixed(2)}</b></td>
+      <td>${b.s.toFixed(2)} €</td>
+      <td><span class="badge ${b.st}" style="cursor:pointer" onclick="toggleStatus(${b.id})">${b.st.toUpperCase()} (${profit})</span></td>
+      <td style="text-align:right"><button class="btn ghost xs" onclick="deleteBet(${b.id})">✕</button></td>
+    </tr>`;
+  }).join('');
 }
 function updateStats(){
-  let profit = 0, settled = 0;
-  bets.forEach(b=>{
-    if(b.st==='win'){ profit += b.s*(b.o-1); settled++; }
-    if(b.st==='loss'){ profit -= b.s; settled++; }
+  let profit = 0, settled = 0, wins = 0, open = 0;
+  bets.forEach(b => {
+    if(b.st === 'win'){ profit += b.s*(b.o-1); settled++; wins++; }
+    else if(b.st === 'loss'){ profit -= b.s; settled++; }
+    else open++;
   });
   const bank = START_BANK + profit;
   const roi = settled ? ((profit / START_BANK)*100) : 0;
-  $('st-bank').textContent = bank.toFixed(0) + ' €';
-  $('st-roi').textContent = (roi>=0?'+':'') + roi.toFixed(1) + '%';
+  const wr = settled ? ((wins / settled)*100) : 0;
+
+  $('st-bank').textContent = bank.toFixed(2) + ' €';
+  $('st-bank').className = 'v ' + (profit >= 0 ? 'pos' : 'neg');
+  $('st-roi').textContent = (profit >= 0 ? '+' : '') + profit.toFixed(2) + ' € (' + (roi>=0?'+':'') + roi.toFixed(1) + '%)';
+  $('st-roi').className = 'v ' + (profit >= 0 ? 'pos' : 'neg');
   $('st-bets').textContent = bets.length;
+  $('st-open').textContent = open;
+  $('settled-count').textContent = settled;
+  $('winrate').textContent = wr.toFixed(0) + '%';
+
+  // Equity Bar Chart
+  const chart = $('equity-chart');
+  let running = START_BANK;
+  const points = [START_BANK];
+  bets.forEach(b => {
+    if(b.st === 'win') running += b.s*(b.o-1);
+    if(b.st === 'loss') running -= b.s;
+    points.push(running);
+  });
+  const min = Math.min(...points, START_BANK) * 0.95;
+  const max = Math.max(...points, START_BANK) * 1.05;
+  const range = Math.max(max - min, 1);
+  chart.innerHTML = points.map((p, i) => {
+    const h = Math.max(8, Math.round(((p - min) / range) * 90));
+    const color = p >= START_BANK ? 'var(--ac)' : 'var(--red)';
+    return `<div title="${p.toFixed(2)} €" style="flex:1;height:${h}px;background:${color};border-radius:4px 4px 0 0;opacity:${0.4 + (i/Math.max(points.length-1,1))*0.6}"></div>`;
+  }).join('');
 }
-function tab(n){
-  for(let i=0;i<4;i++){
-    $('p'+i).className = i===n ? '' : 'hide';
-    $('n'+i).className = i===n ? 'on' : '';
-  }
-  window.scrollTo(0,0);
+function exportBets(){
+  if(!bets.length) return alert('Keine Daten zum Export.');
+  const csv = 'Event,Sport,Quote,Einsatz,Status\n' + bets.map(b => `"${b.e}",${b.sport||''},${b.o},${b.s},${b.st}`).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'valuebet-pro-protokoll.csv';
+  a.click();
+}
+
+/* INIT */
+function buildAISelect(){
+  const leagues = ['Premier League','La Liga','Bundesliga','3. Liga','Serie A','Ligue 1','Champions League','Europa League','Saudi Pro League','MLS','NBA','EuroLeague','NHL','SHL','UFC / MMA','Boxen','NFL','ATP Tennis'];
+  $('ai-league').innerHTML = leagues.map(l => `<option>${l}</option>`).join('');
+}
+function refreshAll(){
+  loadGames();
+  loadDailyTips();
+  loadNews();
 }
 function init(){
   applyTheme();
-  $('today-date').textContent = new Date().toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'long'});
-  buildChips(); buildAISelect(); renderBets(); updateStats();
+  $('todayDate').textContent = new Date().toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+  buildAISelect();
+  calcStake();
+  renderBets();
+  updateStats();
   loadGames();
   if(APP_PIN){ loadDailyTips(); loadNews(); } else { showPin(); }
 }
