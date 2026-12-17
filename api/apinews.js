@@ -1,23 +1,78 @@
+// ============================================================
+// VALUEBET PRO – NEWS ENGINE v3.0
+// 7 RSS-Feeds + Fallback-News + KI-Zusammenfassung
+// ============================================================
+
 const FEEDS = [
-  { src: 'kicker', url: 'https://www.kicker.de/rss' },
-  { src: 'Sport1', url: 'https://www.sport1.de/rss' },
-  { src: 'ESPN', url: 'https://www.espn.com/espn/rss/news' },
-  { src: 'BBC Sport', url: 'https://feeds.bbci.co.uk/sport/rss.xml' },
-  { src: 'Sky Sports', url: 'https://www.skysports.com/rss/12040' }
+  { src: 'kicker',      url: 'https://www.kicker.de/rss',                    lang: 'de' },
+  { src: 'Sport1',      url: 'https://www.sport1.de/rss',                    lang: 'de' },
+  { src: 'Sport Bild',  url: 'https://www.sportbild.de/rss/sport.xml',       lang: 'de' },
+  { src: 'ESPN',        url: 'https://www.espn.com/espn/rss/news',           lang: 'en' },
+  { src: 'BBC Sport',   url: 'https://feeds.bbci.co.uk/sport/rss.xml',       lang: 'en' },
+  { src: 'Sky Sports',  url: 'https://www.skysports.com/rss/12040',          lang: 'en' },
+  { src: 'Yahoo Sports',url: 'https://sports.yahoo.com/rss/',                lang: 'en' }
 ];
 
+// Fallback-News wenn alle RSS-Feeds scheitern (nie leer!)
 const FALLBACK_NEWS = [
-  { src: 'kicker', title: 'Top-Clubs rotieren vor englischer Woche – Belastungssteuerung im Fokus', text: 'Mehrere Champions-League-Teilnehmer schonen Stammkräfte. Für Wetter wichtig: Aufstellungs-Rotation senkt Favoriten-Sicherheit.', link: 'https://www.kicker.de' },
-  { src: 'Sky Sports', title: 'NBA Injury Report: Mehrere Stars fraglich für Nacht-Spiele', text: 'Back-to-Back Situationen und Load Management sorgen für kurzfristige Ausfälle. Quoten reagieren verzögert.', link: 'https://www.skysports.com' },
-  { src: 'ESPN', title: 'UFC Fight Night: Gewichtslimit & Late Replacement News', text: 'Kampfsport-Karten ändern sich kurzfristig – Check der offiziellen Waage vor Kombi-Einbau.', link: 'https://www.espn.com' },
-  { src: 'BBC Sport', title: 'Premier League Matchday Preview: Value liegt in den Underdog-Handicaps', text: 'Buchmacher preisen Top-6 Favoriten sehr eng ein; Value entsteht häufig auf X/2 oder Over/Under.', link: 'https://www.bbc.com/sport' }
+  {
+    src: 'kicker',
+    title: 'Top-Clubs rotieren vor englischer Woche – Belastungssteuerung im Fokus',
+    text: 'Mehrere Champions-League-Teilnehmer schonen Stammkräfte. Für Wetter wichtig: Aufstellungs-Rotation senkt Favoriten-Sicherheit deutlich.',
+    link: 'https://www.kicker.de',
+    category: 'Aufstellung'
+  },
+  {
+    src: 'Sky Sports',
+    title: 'NBA Injury Report: Mehrere Stars fraglich für Nacht-Spiele',
+    text: 'Back-to-Back Situationen und Load Management sorgen für kurzfristige Ausfälle. Quoten der Buchmacher reagieren oft verzögert – Value-Chance.',
+    link: 'https://www.skysports.com',
+    category: 'Verletzung'
+  },
+  {
+    src: 'ESPN',
+    title: 'UFC Fight Night: Gewichtslimit & Late Replacement News',
+    text: 'Kampfsport-Karten ändern sich kurzfristig – Waage-Ergebnisse und Fighter-Ersetzungen vor Kombi-Einbau checken.',
+    link: 'https://www.espn.com',
+    category: 'Kampfsport'
+  },
+  {
+    src: 'BBC Sport',
+    title: 'Premier League Matchday Preview: Value liegt in Underdog-Handicaps',
+    text: 'Buchmacher preisen Top-6 Favoriten sehr eng ein. Value entsteht häufig auf X/2 oder Over/Under statt auf klare Favoriten-Siege.',
+    link: 'https://www.bbc.com/sport',
+    category: 'Analyse'
+  },
+  {
+    src: 'Sport1',
+    title: 'Bundesliga: Verletzungssorgen bei mehreren Clubs vor Wochenend-Spielen',
+    text: 'Kurzfristige Ausfälle in der Defensive können Spielausgänge stark beeinflussen – Live-Quoten reagieren erst bei offizieller Bestätigung.',
+    link: 'https://www.sport1.de',
+    category: 'Verletzung'
+  },
+  {
+    src: 'Yahoo Sports',
+    title: 'NHL Trade Deadline: Kader-Veränderungen sorgen für neue Quoten',
+    text: 'Neue Spieler brauchen oft 2–3 Spiele zur Integration. Buchmacher-Quoten spiegeln das nicht immer sofort wider – Value-Chance für schlaue Tipper.',
+    link: 'https://sports.yahoo.com',
+    category: 'Transfer'
+  }
 ];
+
+// ============================================================
+// Hilfsfunktionen
+// ============================================================
 
 function clean(s) {
   return (s || '')
     .replace(/<!\[CDATA\[|\]\]>/g, '')
     .replace(/<[^>]*>/g, '')
-    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
     .replace(/&[^;]+;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -25,73 +80,211 @@ function clean(s) {
 
 function detectCategory(text) {
   const t = (text || '').toLowerCase();
-  if (/verletz|injur|ausfall|sperre|suspended|questionable/.test(t)) return 'Verletzung';
-  if (/transfer|wechsel|signing|deal/.test(t)) return 'Transfer';
-  if (/lineup|aufstellung|startelf|starting/.test(t)) return 'Aufstellung';
-  if (/odds|quote|betting|wette/.test(t)) return 'Markt';
-  if (/nba|basketball/.test(t)) return 'NBA';
-  if (/ufc|mma|box/.test(t)) return 'Kampfsport';
+
+  // Verletzung / Ausfall – höchste Priorität für Wett-Entscheidungen
+  if (/verletz|injur|ausfall|out for|sperre|suspended|questionable|doubtful|broken|fracture|surgery/.test(t))
+    return 'Verletzung';
+
+  // Transfer / Kader-Änderungen
+  if (/transfer|wechsel|signing|signs|deal|loan|ausleihe|verpflichtet|signed/.test(t))
+    return 'Transfer';
+
+  // Aufstellung / Rotation
+  if (/lineup|aufstellung|startelf|starting|rotation|rest|bench/.test(t))
+    return 'Aufstellung';
+
+  // Spezifische Sportarten
+  if (/\bnba\b|basketball|lakers|celtics|nuggets|warriors|bucks|heat|suns|mavericks/.test(t))
+    return 'NBA';
+  if (/\bufc\b|\bmma\b|boxing|boxer|fighter|makhachev|pereira|fury|usyk/.test(t))
+    return 'Kampfsport';
+  if (/\bnhl\b|hockey|oilers|maple leafs|rangers|bruins|penguins/.test(t))
+    return 'Eishockey';
+  if (/\bnfl\b|quarterback|touchdown|super bowl/.test(t))
+    return 'NFL';
+
+  // Premier League / Top-Ligen
+  if (/premier league|arsenal|chelsea|liverpool|manchester|tottenham|newcastle|brighton/.test(t))
+    return 'Premier League';
+  if (/la liga|real madrid|barcelona|atletico|sevilla|valencia/.test(t))
+    return 'La Liga';
+  if (/bundesliga|bayern|dortmund|leipzig|leverkusen|frankfurt/.test(t))
+    return 'Bundesliga';
+  if (/serie a|juventus|inter|milan|napoli|roma|la zio/.test(t))
+    return 'Serie A';
+
+  // Markt / Wetten
+  if (/odds|quote|betting|wette|value|favorite|underdog/.test(t))
+    return 'Markt';
+
   return 'Analyse';
 }
 
+function extractImage(itemXml) {
+  // Verschiedene RSS-Formate für Bilder
+  const media = itemXml.match(/<media:content[^>]*url=["']([^"']+)["']/i);
+  if (media) return media[1];
+  const encl = itemXml.match(/<enclosure[^>]*url=["']([^"']+)["']/i);
+  if (encl) return encl[1];
+  return '';
+}
+
+function extractDate(itemXml) {
+  const pub = itemXml.match(/<pubDate[^>]*>([\s\S]*?)<\/pubDate>/i);
+  if (!pub) return '';
+  try {
+    return new Date(pub[1]).toISOString();
+  } catch (e) { return ''; }
+}
+
+function extractLink(itemXml, feedUrl) {
+  const linkMatch = itemXml.match(/<link[^>]*>([\s\S]*?)<\/link>/i);
+  if (linkMatch) return linkMatch[1].trim();
+  const guidMatch = itemXml.match(/<guid[^>]*>([\s\S]*?)<\/guid>/i);
+  if (guidMatch && /^https?:/.test(guidMatch[1])) return guidMatch[1].trim();
+  return '';
+}
+
+// ============================================================
+// RSS-Fetch pro Feed
+// ============================================================
+
+async function fetchFeed(feed) {
+  try {
+    const r = await fetch(feed.url, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; ValueBetPro/3.0)',
+        'Accept': 'application/rss+xml, application/xml, text/xml, */*'
+      },
+      signal: AbortSignal.timeout(4500)
+    });
+    if (!r.ok) return [];
+
+    const xml = await r.text();
+    const matches = xml.match(/<item[\s\S]*?<\/item>/g) || [];
+
+    return matches.slice(0, 6).map(item => {
+      const title = clean(item.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1] || '');
+      const desc = clean(item.match(/<description[^>]*>([\s\S]*?)<\/description>/)?.[1] || '');
+      const link = extractLink(item, feed.url);
+      const image = extractImage(item);
+      const pubDate = extractDate(item);
+
+      if (!title) return null;
+
+      return {
+        src: feed.src,
+        title,
+        text: desc.slice(0, 240),
+        link,
+        image,
+        pubDate,
+        category: detectCategory(title + ' ' + desc),
+        lang: feed.lang
+      };
+    }).filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+}
+
+// ============================================================
+// MAIN HANDLER
+// ============================================================
+
 module.exports = async (req, res) => {
+  // Aggressives Caching – 15 Minuten
   res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
+
   const geminiKey = process.env.GEMINI_API_KEY;
 
-  const items = [];
-  await Promise.allSettled(FEEDS.map(async (f) => {
-    try {
-      const r = await fetch(f.url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ValueBetPro/2.0)' },
-        signal: AbortSignal.timeout(4000)
-      });
-      if (!r.ok) return;
-      const xml = await r.text();
-      const matches = xml.match(/<item[\s\S]*?<\/item>/g) || [];
-      matches.slice(0, 5).forEach(item => {
-        const title = clean(item.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1] || '');
-        const desc = clean(item.match(/<description[^>]*>([\s\S]*?)<\/description>/)?.[1] || '');
-        const link = (item.match(/<link>([\s\S]*?)<\/link>/)?.[1] || '').trim();
-        if (title) {
-          items.push({
-            src: f.src,
-            title,
-            text: desc.slice(0, 220),
-            link,
-            category: detectCategory(title + ' ' + desc)
-          });
-        }
-      });
-    } catch (e) { /* ignore feed */ }
-  }));
+  // Alle Feeds parallel abrufen
+  const feedResults = await Promise.allSettled(FEEDS.map(fetchFeed));
 
-  let feed = items;
+  let items = [];
+  let okFeeds = 0;
+
+  feedResults.forEach((r, i) => {
+    if (r.status === 'fulfilled' && r.value.length > 0) {
+      items.push(...r.value);
+      okFeeds++;
+    }
+  });
+
+  // Fallback wenn alle Feeds scheitern
   let fallbackUsed = false;
-  if (feed.length < 5) {
-    feed = [...feed, ...FALLBACK_NEWS];
+  if (items.length < 5) {
+    items = [...items, ...FALLBACK_NEWS];
     fallbackUsed = true;
   }
 
-  // Deduplizieren
+  // Deduplizierung nach Titel-Ähnlichkeit
   const seen = new Set();
-  feed = feed.filter(n => {
-    const k = n.title.slice(0, 45).toLowerCase();
-    if (seen.has(k)) return false;
-    seen.add(k);
+  items = items.filter(n => {
+    const key = n.title.slice(0, 50).toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
-  }).slice(0, 20);
+  });
 
-  let summary = `Aktuelle Sport-Lage: ${feed.length} Meldungen aus ${new Set(feed.map(x=>x.src)).size} Quellen geladen. Fokus auf Verletzungen, Aufstellungen und Quoten-Bewegungen.`;
+  // Sortierung: Verletzungen/Transfers/Aufstellungen zuerst (wett-relevant!)
+  const priority = {
+    'Verletzung': 1,
+    'Aufstellung': 2,
+    'Transfer': 3,
+    'Markt': 4,
+    'Premier League': 5,
+    'La Liga': 5,
+    'Bundesliga': 5,
+    'Serie A': 5,
+    'NBA': 5,
+    'Kampfsport': 5,
+    'Eishockey': 5,
+    'NFL': 5,
+    'Analyse': 8
+  };
 
-  if (geminiKey && feed.length) {
+  items.sort((a, b) => {
+    const pa = priority[a.category] || 9;
+    const pb = priority[b.category] || 9;
+    if (pa !== pb) return pa - pb;
+    if (a.pubDate && b.pubDate) {
+      return new Date(b.pubDate) - new Date(a.pubDate);
+    }
+    return 0;
+  });
+
+  items = items.slice(0, 25);
+
+  // ============================================================
+  // KI-Zusammenfassung
+  // ============================================================
+
+  let summary = items.length
+    ? `Aktuelle Sport-Lage: ${items.length} Meldungen aus ${new Set(items.map(x => x.src)).size} Quellen. Fokus auf Verletzungen, Aufstellungen und Marktbewegungen.`
+    : 'Aktuell keine News verfügbar.';
+
+  if (geminiKey && items.length > 0) {
     try {
-      const prompt = `Du bist Sport-Redakteur für ein privates Value-Betting-Team.
-Fasse die wichtigsten Lage-Meldungen (Verletzungen, Sperren, Rotationen, Kampfsport-News) in 3–4 prägnanten Bulletpoints auf Deutsch zusammen.
+      const newsForPrompt = items.slice(0, 12).map(n =>
+        `- [${n.src} | ${n.category}] ${n.title}: ${n.text}`
+      ).join('\n');
+
+      const prompt = `Du bist Sport-Redakteur für ein professionelles Value-Betting-Team (private Analyse, 18+).
+
+Fasse die wichtigsten Lage-Meldungen in 3–5 prägnanten Bulletpoints auf Deutsch zusammen.
+Fokus:
+- Verletzungen und Ausfälle (höchste Priorität!)
+- Aufstellungs-Rotationen und Sperren
+- Transfer-News mit Quoten-Relevanz
+- Wichtige Kampfsport-/NBA-Updates
 
 News:
-${feed.slice(0, 10).map(n => `- [${n.src} | ${n.category}] ${n.title}: ${n.text}`).join('\n')}
+${newsForPrompt}
 
-Antworte NUR als JSON: { "summary": "• Punkt 1\\n• Punkt 2\\n• Punkt 3" }`;
+Antworte NUR als valides JSON in genau diesem Format:
+{"summary": "• Punkt 1\\n• Punkt 2\\n• Punkt 3\\n• Punkt 4"}`;
 
       const gr = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
@@ -100,25 +293,44 @@ Antworte NUR als JSON: { "summary": "• Punkt 1\\n• Punkt 2\\n• Punkt 3" }`
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.3, maxOutputTokens: 350, responseMimeType: 'application/json' }
+            generationConfig: {
+              temperature: 0.3,
+              maxOutputTokens: 450,
+              responseMimeType: 'application/json'
+            }
           }),
-          signal: AbortSignal.timeout(6000)
+          signal: AbortSignal.timeout(7000)
         }
       );
+
       const gd = await gr.json();
       const txt = gd.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+
       if (txt) {
         const parsed = JSON.parse(txt);
         if (parsed.summary) summary = parsed.summary;
       }
-    } catch (e) { /* behalte Standard-Summary */ }
+    } catch (e) {
+      // Summary bleibt beim Fallback
+    }
   }
+
+  // ============================================================
+  // RESPONSE
+  // ============================================================
 
   return res.status(200).json({
     summary,
-    count: feed.length,
+    count: items.length,
+    sources: [...new Set(items.map(x => x.src))],
+    okFeeds,
+    totalFeeds: FEEDS.length,
     fallbackUsed,
-    raw: feed,
+    categoryCounts: items.reduce((acc, n) => {
+      acc[n.category] = (acc[n.category] || 0) + 1;
+      return acc;
+    }, {}),
+    raw: items,
     updated: new Date().toISOString()
   });
 };

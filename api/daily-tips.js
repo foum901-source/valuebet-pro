@@ -1,86 +1,91 @@
-function mapLeagueFallback(sport) {
-  return sport || 'Top-Liga';
-}
+// KI-Tagesplan basierend auf /api/live (echte Spiele mit Odds)
+function mapSport(sport) { return sport || 'Fußball'; }
 
-function buildDeterministicPlan(games) {
-  // 15+ hochwertige Einzel-Tipps mathematisch aus Quoten & Value ableiten
+function buildDeterministicTips(games) {
   const flat = [];
   games.forEach(g => {
-    (g.outcomes || []).forEach(o => {
-      if (o.price >= 1.35 && o.price <= 4.50) {
-        flat.push({
-          league: g.league,
-          sport: g.sport,
-          game: g.teams,
-          pick: o.name,
-          odd: o.price,
-          stake: o.valuePct >= 4 ? '2.5%' : (o.valuePct >= 2 ? '2.0%' : '1.5%'),
-          reason: `Quote ${o.price.toFixed(2)} bei ${o.bookmaker || 'Best-Buchmacher'} liegt ${o.valuePct >= 0 ? '+' : ''}${o.valuePct}% über dem Marktdurchschnitt (${o.avg}). Faire Wahrscheinlichkeit ~${o.fairProb}%.`,
-          confidence: Math.min(95, Math.max(55, Math.round(60 + o.valuePct * 4))),
-          valuePct: o.valuePct
-        });
-      }
+    if (!g.odds || g.odds.length < 2) return;
+    g.odds.forEach(o => {
+      if (o.price < 1.35 || o.price > 4.50) return;
+      flat.push({
+        league: g.league,
+        sport: g.sport,
+        game: `${g.home.name} vs ${g.away.name}`,
+        pick: o.name,
+        odd: +o.price.toFixed(2),
+        stake: o.valuePct >= 3 ? '2.5%' : (o.valuePct >= 1.5 ? '2.0%' : '1.5%'),
+        confidence: Math.min(94, Math.max(58, Math.round(62 + (o.valuePct || 0) * 4))),
+        valuePct: +(o.valuePct || 0).toFixed(1),
+        reason: `Quote ${o.price.toFixed(2)} bei ${o.bookmaker || 'Best-Buchmacher'}${o.valuePct > 0 ? ` (+${o.valuePct}% Value)` : ''}. Faire Wahrscheinlichkeit ~${o.fairProb || 50}%.`,
+        kickoff: g.kickoffLabel,
+        live: g.status === 'in'
+      });
     });
   });
 
   flat.sort((a, b) => (b.valuePct - a.valuePct) || (b.confidence - a.confidence));
-
   let tips = flat.slice(0, 16);
-  // Falls zu wenige Value-Picks, mit soliden Favoriten auffüllen
+
+  // Auffüllen mit soliden Favoriten, falls < 15
   if (tips.length < 15) {
-    const extra = [];
+    const used = new Set(tips.map(t => t.game + '|' + t.pick));
     games.forEach(g => {
-      (g.outcomes || []).forEach(o => {
-        if (!tips.some(t => t.game === g.teams && t.pick === o.name) && o.price >= 1.30) {
-          extra.push({
-            league: g.league, sport: g.sport, game: g.teams, pick: o.name, odd: o.price,
-            stake: '1.0%',
-            reason: `Solider Favorit/Markt-Pick bei Quote ${o.price.toFixed(2)} (${o.bookmaker || 'Buchmacher'}).`,
-            confidence: 62, valuePct: o.valuePct || 0
-          });
-        }
+      if (tips.length >= 15) return;
+      if (!g.odds || g.odds.length < 2) return;
+      g.odds.forEach(o => {
+        if (tips.length >= 15) return;
+        const key = `${g.home.name} vs ${g.away.name}|${o.name}`;
+        if (used.has(key)) return;
+        if (o.price < 1.30 || o.price > 6.00) return;
+        used.add(key);
+        tips.push({
+          league: g.league, sport: g.sport,
+          game: `${g.home.name} vs ${g.away.name}`,
+          pick: o.name, odd: +o.price.toFixed(2), stake: '1.0%',
+          confidence: 60, valuePct: +(o.valuePct || 0).toFixed(1),
+          reason: `Solider Markt-Pick @ ${o.price.toFixed(2)} (${o.bookmaker || 'Buchmacher'}).`,
+          kickoff: g.kickoffLabel, live: g.status === 'in'
+        });
       });
     });
-    tips = tips.concat(extra.slice(0, Math.max(0, 15 - tips.length)));
   }
 
   // 4 Kombis (2er, 3er, 4er, 5er)
-  const legPool = tips.slice(0, 10);
-  const mkCombo = (n, name, stake, factor) => {
-    const legsSel = legPool.slice(0, n);
-    const totalOdd = +(legsSel.reduce((acc, x) => acc * x.odd, 1)).toFixed(2);
+  const pool = tips.slice(0, 10);
+  const mk = (n, name, stake) => {
+    const sel = pool.slice(0, n);
+    if (sel.length < n) return null;
+    const total = sel.reduce((a, x) => a * x.odd, 1);
     return {
       name,
-      legs: legsSel.map(x => `${x.game} – ${x.pick} @ ${x.odd.toFixed(2)}`),
-      totalOdd,
+      legs: sel.map(x => `${x.game} – ${x.pick} @ ${x.odd.toFixed(2)}`),
+      totalOdd: +total.toFixed(2),
       stake,
-      reason: `KI-Systemschein aus ${n} Value-Picks mit Einzelquoten ab ${Math.min(...legsSel.map(x=>x.odd)).toFixed(2)}.`
+      reason: `KI-Systemschein aus ${n} Value-Picks (Ø Quote ${(total ** (1/n)).toFixed(2)}).`
     };
   };
+  const combos = [
+    mk(2, '2er-Bank-Kombi', '1.5%'),
+    mk(3, '3er-Value-Kombi', '1.0%'),
+    mk(4, '4er-Power-Kombi', '0.75%'),
+    mk(5, '5er-High-Yield', '0.5%')
+  ].filter(Boolean);
 
-  const combos = legPool.length >= 5 ? [
-    mkCombo(2, '2er-Bank-Kombi', '1.5%'),
-    mkCombo(3, '3er-Value-Kombi', '1.0%'),
-    mkCombo(4, '4er-Power-Kombi', '0.75%'),
-    mkCombo(5, '5er-High-Yield-Kombi', '0.5%')
-  ] : legPool.length >= 2 ? [
-    mkCombo(2, '2er-Kombi', '1.0%')
-  ] : [];
-
-  // No-Bets: Spiele mit niedrigem Max-Value oder extrem niedriger Quote
+  // No-Bets: Spiele mit engen Quoten (kein klarer Edge)
   const noBets = games
-    .filter(g => (g.maxValue || 0) < 1.2)
+    .filter(g => g.odds && g.odds.length >= 2 && (g.maxValue || 0) < 1.2 && g.status === 'pre')
     .slice(0, 6)
     .map(g => ({
-      game: g.teams,
-      reason: `Geringer Marktineffizienz-Wert (${(g.maxValue||0).toFixed(1)}%). Enge Quoten – kein klarer Edge.`
+      game: `${g.home.name} vs ${g.away.name}`,
+      league: g.league,
+      reason: `Enger Markt (max. Value ${(g.maxValue || 0).toFixed(1)}%). Kein klarer Edge – liegen lassen.`
     }));
 
-  const avgOdd = tips.length ? (tips.reduce((a,b)=>a+b.odd,0)/tips.length) : 1.8;
+  const avgOdd = tips.length ? (tips.reduce((a, b) => a + b.odd, 0) / tips.length) : 1.8;
   const best = tips[0];
   const summary = best
-    ? `Tagesfokus: ${tips.length} Value-Picks (Ø Quote ${avgOdd.toFixed(2)}), Top-Edge bei ${best.game} (${best.pick} @ ${best.odd.toFixed(2)}, +${best.valuePct}% Value). 4 Kombi-Systemscheine & ${noBets.length} No-Bets berechnet.`
-    : 'Heute liegt kein klarer Edge vor – selektiv bleiben.';
+    ? `Tagesfokus: ${tips.length} Value-Picks (Ø Quote ${avgOdd.toFixed(2)}). Top-Edge bei ${best.game} (${best.pick} @ ${best.odd.toFixed(2)}${best.valuePct > 0 ? `, +${best.valuePct}%` : ''}). ${combos.length} Kombi-Scheine, ${noBets.length} No-Bets.`
+    : 'Heute keine Value-Picks mit klaren Quoten verfügbar.';
 
   return { tips, combos, noBets, summary };
 }
@@ -91,44 +96,52 @@ module.exports = async (req, res) => {
 
   try {
     const proto = req.headers['x-forwarded-proto'] || 'https';
-    const host = req.headers.host || 'www.maisonsone.com';
-    const gamesRes = await fetch(`${proto}://${host}/api/games`, { signal: AbortSignal.timeout(6000) });
-    const gamesData = await gamesRes.json();
-    const games = gamesData.games || [];
+    const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.maisonsone.com';
 
-    if (!games.length) {
-      return res.status(200).json({ tips: [], combos: [], noBets: [], summary: 'Keine Spiele verfügbar.', source: 'empty' });
+    const lr = await fetch(`${proto}://${host}/api/live`, { signal: AbortSignal.timeout(7000) });
+    const liveData = await lr.json();
+    const games = (liveData.games || []).filter(g => g.odds && g.odds.length >= 2);
+
+    if (games.length === 0) {
+      return res.status(200).json({
+        tips: [], combos: [], noBets: [],
+        summary: 'Keine Spiele mit verfügbaren Quoten gefunden. Prüfe die Ligen oder versuche es später erneut.',
+        dataSource: 'empty',
+        totalGamesScanned: 0,
+        updated: new Date().toISOString()
+      });
     }
 
-    const fallback = buildDeterministicPlan(games);
+    const fallback = buildDeterministicTips(games);
     let result = fallback;
     let aiUsed = false;
-    let debugError = null;
+    let debug = null;
 
     if (geminiKey) {
       try {
-        const compact = games.slice(0, 28).map((g, i) =>
-          `${i+1}. [${g.league} / ${g.sport}] ${g.teams} | ${(g.outcomes||[]).map(o=>`${o.name}@${o.price}`).join(' / ')}`
+        const compact = games.slice(0, 25).map((g, i) =>
+          `${i + 1}. [${g.league}/${g.sport}] ${g.home.name} vs ${g.away.name} | ${g.odds.map(o => `${o.name}@${o.price.toFixed(2)}`).join(' / ')}`
         ).join('\n');
 
-        const prompt = `Du bist ein professioneller Value-Betting-Analyst (18+, private Analyse, keine Wettberatung).
+        const prompt = `Du bist Value-Betting-Analyst (18+, private Analyse, keine Wettberatung).
 
-Spiele & Best-Quoten:
+Spiele mit Best-Quoten:
 ${compact}
 
-Erstelle ein komplettes Tages-Dossier:
-- Mindestens 15 Einzel-Tipps (mix aus Value-Bets mit Quote 1.35–4.50, dynamisches Stake 0.5%–3%)
-- 4 Kombi-Scheine: 2er, 3er, 4er und 5er-Kombi
-- 6 No-Bet-Warnungen (Spiele mit schlechter Quote/hohem Risiko)
-- 1 prägnantes Tagesfazit
-
-Antworte AUSSCHLIESSLICH als JSON:
+Erstelle ein Tages-Dossier als JSON:
 {
-  "tips":[{"league":"","sport":"","game":"","pick":"","odd":1.85,"stake":"1.5%","confidence":82,"reason":""}],
+  "tips":[{"league":"","sport":"","game":"","pick":"","odd":1.85,"stake":"1.5%","confidence":80,"reason":"","valuePct":2.1}],
   "combos":[{"name":"2er-Kombi","legs":["..."],"totalOdd":2.9,"stake":"1%","reason":""}],
   "noBets":[{"game":"","reason":""}],
   "summary":""
-}`;
+}
+
+Regeln:
+- Mindestens 12 Einzel-Tipps (Quoten 1.35–4.50, Value fokussiert)
+- 3 Kombis (2er/3er/4er)
+- 4 No-Bet-Warnungen
+- Konfidenz 55–94
+- Deutsch, präzise, kein Blabla`;
 
         const gr = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`,
@@ -146,35 +159,34 @@ Antworte AUSSCHLIESSLICH als JSON:
         const txt = gd.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
         if (txt) {
           const parsed = JSON.parse(txt);
-          if (Array.isArray(parsed.tips) && parsed.tips.length >= 8) {
-            // Mit Fallback auffüllen, damit immer >= 15 Tips + 4 Combos + NoBets da sind
-            const mergedTips = [...parsed.tips];
+          if (Array.isArray(parsed.tips) && parsed.tips.length >= 6) {
+            const merged = [...parsed.tips];
             fallback.tips.forEach(ft => {
-              if (mergedTips.length < 15 && !mergedTips.some(x => x.game === ft.game && x.pick === ft.pick)) {
-                mergedTips.push(ft);
+              if (merged.length < 15 && !merged.some(x => x.game === ft.game && x.pick === ft.pick)) {
+                merged.push(ft);
               }
             });
             result = {
-              tips: mergedTips.slice(0, 18),
-              combos: (parsed.combos && parsed.combos.length >= 2) ? parsed.combos : fallback.combos,
-              noBets: (parsed.noBets && parsed.noBets.length) ? parsed.noBets : fallback.noBets,
+              tips: merged.slice(0, 18),
+              combos: parsed.combos?.length >= 2 ? parsed.combos : fallback.combos,
+              noBets: parsed.noBets?.length ? parsed.noBets : fallback.noBets,
               summary: parsed.summary || fallback.summary
             };
             aiUsed = true;
           }
         }
       } catch (e) {
-        debugError = e.message;
+        debug = e.message;
       }
     }
 
     return res.status(200).json({
       ...result,
       aiUsed,
-      debug: debugError,
-      dataSource: gamesData.source || 'live',
-      notice: gamesData.notice || '',
+      debug,
+      dataSource: liveData.counts?.live > 0 ? 'live-mixed' : 'live',
       totalGamesScanned: games.length,
+      liveGames: liveData.counts?.live || 0,
       updated: new Date().toISOString()
     });
   } catch (err) {

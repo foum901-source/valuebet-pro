@@ -1,159 +1,195 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="light">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>ValueBet Pro – Pro Terminal 2.0</title>
+<title>ValueBet Pro – Live Terminal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#070b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --tx:#0b1324; --mu:#5b6b82;
-  --bd:#dce3ee; --ac:#059669; --ac-soft:#d1fae5; --ac-tx:#065f46;
-  --warn:#d97706; --warn-soft:#fef3c7; --red:#dc2626; --red-soft:#fee2e2;
-  --blue:#2563eb; --blue-soft:#dbeafe; --purple:#7c3aed; --purple-soft:#ede9fe;
-  --shadow:0 2px 8px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
-  --radius:14px;
+  --bg:#070b14; --panel:#0e1522; --panel2:#131c2e; --panel3:#0a1220;
+  --border:#1c2740; --border-soft:#131c2e;
+  --text:#f1f5f9; --muted:#7a8ba8; --muted-2:#4d5f7a;
+  --green:#22c55e; --green-2:#16a34a; --green-soft:#052e16;
+  --red:#ef4444; --red-soft:#450a0a;
+  --gold:#fbbf24; --gold-soft:#451a03;
+  --blue:#3b82f6; --blue-soft:#172554;
+  --purple:#a78bfa; --purple-soft:#2e1065;
+  --shadow:0 4px 24px rgba(0,0,0,.35);
 }
-[data-theme="dark"]{
-  --bg:#060a13; --panel:#0d1526; --panel2:#121d33; --tx:#f1f5f9; --mu:#8fa3bf;
-  --bd:#1e2d47; --ac:#10b981; --ac-soft:#064e3b; --ac-tx:#6ee7b7;
-  --warn:#f59e0b; --warn-soft:#451a03; --red:#f87171; --red-soft:#450a0a;
-  --blue:#60a5fa; --blue-soft:#172554; --purple:#a78bfa; --purple-soft:#2e1065;
-  --shadow:none;
+[data-theme="light"]{
+  --bg:#f1f5f9; --panel:#ffffff; --panel2:#f8fafc; --panel3:#eef2f7;
+  --border:#dce3ee; --border-soft:#e8edf5;
+  --text:#0b1324; --muted:#5b6b82; --muted-2:#94a3b8;
+  --green:#16a34a; --green-2:#15803d; --green-soft:#dcfce7;
+  --red:#dc2626; --red-soft:#fee2e2;
+  --gold:#d97706; --gold-soft:#fef3c7;
+  --blue:#2563eb; --blue-soft:#dbeafe;
+  --purple:#7c3aed; --purple-soft:#ede9fe;
+  --shadow:0 2px 12px rgba(15,23,42,.08);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-button,input,select{font-family:inherit}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .hide{display:none !important}
 .app{display:flex;min-height:100vh}
 
-/* Sidebar */
-.sidebar{
-  width:252px;background:var(--panel);border-right:1px solid var(--bd);
-  padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:fixed;top:0;bottom:0;left:0;z-index:25
-}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 16px;font-size:18px;font-weight:900;letter-spacing:-.03em}
-.brand-badge{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ac),#0ea5e9);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}
-.nav-item{
-  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;
-  background:none;border:0;color:var(--mu);font-weight:750;font-size:13.5px;cursor:pointer;text-align:left;width:100%;transition:.15s
-}
-.nav-item:hover{background:var(--panel2);color:var(--tx)}
-.nav-item.on{background:var(--ac-soft);color:var(--ac-tx)}
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--panel);border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:fixed;top:0;bottom:0;left:0;z-index:25}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-size:17px;font-weight:900;letter-spacing:-.03em}
+.brand-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--green),#0ea5e9);display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px;box-shadow:0 4px 12px rgba(34,197,94,.35)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;background:none;border:0;color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;width:100%;transition:.15s;font-family:inherit}
+.nav-item:hover{background:var(--panel2);color:var(--text)}
+.nav-item.on{background:var(--green-soft);color:var(--green)}
+.nav-item .badge-live{background:var(--red);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:99px;margin-left:auto}
 .nav-spacer{flex:1}
-.side-card{background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:8px}
-.side-card b{display:block;font-size:12.5px;color:var(--tx)}
-.side-card span{color:var(--mu)}
+.side-live-box{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.side-live-box .lbl{font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:800;letter-spacing:.06em;margin-bottom:4px}
+.side-live-box .val{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;box-shadow:0 0 8px var(--red);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
 
-/* Main */
-.main{flex:1;margin-left:252px;padding:18px 24px 90px;max-width:1380px;width:100%}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.topbar h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.02em}
-.topbar .sub{color:var(--mu);font-size:12.5px;margin:2px 0 0}
+/* MAIN */
+.main{flex:1;margin-left:240px;padding:18px 24px 40px;max-width:1320px;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.topbar h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.03em}
+.topbar .sub{color:var(--muted);font-size:12.5px;margin:2px 0 0;font-weight:500}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{
-  background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 14px;
-  font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s
-}
-.btn:hover{filter:brightness(1.05)}
-.btn:active{transform:scale(.98)}
-.btn.s{background:var(--panel);color:var(--tx);border:1px solid var(--bd)}
+.btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.97)}
+.btn.s{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
 .btn.xs{padding:6px 10px;font-size:11.5px;border-radius:8px}
-.btn.ghost{background:transparent;color:var(--mu);border:1px solid var(--bd)}
-.pill{font-size:11px;font-weight:850;padding:4px 9px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;gap:5px}
-.pill.live{background:var(--ac-soft);color:var(--ac-tx);border-color:rgba(16,185,129,.25)}
-.pill.sync{background:var(--warn-soft);color:var(--warn);border-color:rgba(245,158,11,.3)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.pill{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;border:1px solid transparent;display:inline-flex;align-items:center;gap:5px}
+.pill.live{background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,.25)}
+.pill.green{background:var(--green-soft);color:var(--green);border-color:rgba(34,197,94,.25)}
 .pill.blue{background:var(--blue-soft);color:var(--blue)}
+.pill.gold{background:var(--gold-soft);color:var(--gold)}
 .pill.purple{background:var(--purple-soft);color:var(--purple)}
-.pill.red{background:var(--red-soft);color:var(--red)}
 
-.notice-bar{
-  background:var(--warn-soft);color:var(--warn);border:1px solid rgba(245,158,11,.35);
-  padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px
-}
+/* SPORT TABS */
+.sport-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;margin-bottom:4px;scrollbar-width:none}
+.sport-tabs::-webkit-scrollbar{display:none}
+.sport-tab{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 14px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:.15s;font-family:inherit}
+.sport-tab:hover{border-color:var(--green);color:var(--text)}
+.sport-tab.on{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 4px 12px rgba(34,197,94,.3)}
 
-/* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.kpi{background:var(--panel);border:1px solid var(--bd);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
-.kpi .l{font-size:11px;text-transform:uppercase;color:var(--mu);font-weight:850;letter-spacing:.05em}
-.kpi .v{font-size:22px;font-weight:900;margin-top:4px;letter-spacing:-.02em}
-.kpi .s{font-size:11.5px;color:var(--mu);margin-top:2px}
-.pos{color:var(--ac)} .neg{color:var(--red)}
+/* SECTION */
+.section-header{display:flex;align-items:center;gap:10px;margin:18px 0 12px;padding:0 2px}
+.section-header .title{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.section-header .count{font-size:11px;font-weight:800;color:var(--muted);background:var(--panel2);padding:3px 8px;border-radius:99px}
 
-.grid-main{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--bd);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
-.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.panel-h h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:0;font-weight:850}
+/* MATCH CARD */
+.match-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;transition:.15s;position:relative}
+.match-card:hover{border-color:var(--green);transform:translateY(-1px);box-shadow:var(--shadow)}
+.match-card.is-live{border-color:rgba(239,68,68,.35);background:linear-gradient(135deg,var(--panel),rgba(239,68,68,.04))}
+.match-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:11px;gap:8px;flex-wrap:wrap}
+.league-badge{color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+.match-status{display:flex;align-items:center;gap:8px}
+.live-clock{background:var(--red-soft);color:var(--red);font-weight:900;padding:3px 9px;border-radius:8px;font-size:11px;display:inline-flex;align-items:center;gap:6px}
+.match-time{color:var(--muted);font-weight:700;font-size:11.5px}
+.match-body{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:12px}
+.team{display:flex;align-items:center;gap:10px}
+.team.away{flex-direction:row-reverse}
+.team-logo{width:36px;height:36px;object-fit:contain;flex-shrink:0}
+.team-name{font-weight:800;font-size:14.5px;line-height:1.25}
+.team.away .team-name{text-align:right}
+.score{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:900;letter-spacing:-.04em;padding:6px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--border)}
+.score.live{background:var(--red-soft);border-color:rgba(239,68,68,.3);color:var(--red)}
+.score .sep{color:var(--muted);font-weight:700;font-size:18px}
+.score .win{color:var(--green)}
+.score.pre-vs{font-size:13px;font-weight:800;color:var(--muted);padding:6px 14px;background:var(--panel2);border:1px solid var(--border)}
+.odds-grid{display:grid;gap:8px}
+.odd-box{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:9px 6px;cursor:pointer;transition:.15s;text-align:center;position:relative}
+.odd-box:hover{border-color:var(--green);background:var(--panel3)}
+.odd-name{font-size:10.5px;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odd-val{font-size:16px;font-weight:900;margin-top:2px}
+.odd-sub{font-size:9.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.odd-sub.val-up{color:var(--green);font-weight:800}
+.odd-box.sel{border-color:var(--green);background:var(--green-soft)}
+.no-odds{text-align:center;color:var(--muted);font-size:12px;padding:8px;background:var(--panel2);border-radius:10px;border:1px dashed var(--border);margin-top:8px}
 
-/* Tip Cards */
-.tip-card{border:1px solid var(--bd);border-radius:12px;padding:13px 14px;margin-bottom:10px;background:var(--panel2);transition:.15s}
-.tip-card:hover{border-color:var(--ac)}
+/* TIP CARD */
+.tip-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;transition:.15s}
+.tip-card:hover{border-color:var(--green)}
 .tip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.league-tag{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--ac-tx)}
-.tip-title{font-weight:800;font-size:14.5px;margin-top:2px}
-.tip-pick{font-weight:850;font-size:13px;color:var(--ac-tx);margin-top:3px}
-.tip-reason{font-size:12px;color:var(--mu);margin-top:5px;line-height:1.4}
-.tip-right{text-align:right;min-width:88px}
-.tip-odd{font-size:19px;font-weight:900;color:var(--ac)}
-.tip-stake{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:850;font-size:11px;padding:3px 8px;border-radius:8px;margin-top:4px}
-.conf-bar{height:5px;background:var(--bd);border-radius:99px;overflow:hidden;margin-top:8px;width:100%}
-.conf-fill{height:100%;background:linear-gradient(90deg,var(--ac),#0ea5e9);border-radius:99px}
+.league-tag{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--green)}
+.tip-title{font-weight:800;font-size:14.5px;margin-top:3px}
+.tip-pick{font-weight:800;font-size:13px;color:var(--green);margin-top:4px;display:flex;align-items:center;gap:6px}
+.tip-reason{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+.tip-right{text-align:right;min-width:86px}
+.tip-odd{font-size:19px;font-weight:900;color:var(--green)}
+.tip-stake{display:inline-block;background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:11px;padding:3px 8px;border-radius:8px;margin-top:4px}
+.conf-bar{height:5px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:8px;width:100%;max-width:120px}
+.conf-fill{height:100%;background:linear-gradient(90deg,var(--green),#0ea5e9);border-radius:99px;transition:width .4s}
 
-/* Combos */
-.combo-card{border:1px solid var(--bd);border-radius:12px;padding:13px;margin-bottom:10px;background:var(--panel2)}
-.combo-legs{margin:8px 0;padding-left:18px;font-size:12.5px;color:var(--mu)}
+/* COMBO CARD */
+.combo-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+.combo-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.combo-name{font-weight:900;font-size:14.5px}
+.combo-odd{font-size:18px;font-weight:900;color:var(--green)}
+.combo-legs{margin:6px 0 10px;padding-left:18px;font-size:12.5px;color:var(--muted)}
 .combo-legs li{margin-bottom:3px}
+.combo-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 
-/* Filters & Matches */
-.sport-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
-.sport-tab{background:var(--panel2);border:1px solid var(--bd);color:var(--mu);padding:8px 14px;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
-.sport-tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+/* NO-BET */
+.nobet-row{padding:9px 0;border-bottom:1px solid var(--border)}
+.nobet-row:last-child{border-bottom:0}
+.nobet-row b{font-size:13px}
+.nobet-row p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+
+/* PANEL */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.panel-h h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0;font-weight:900}
+
+/* INPUTS */
+input,select{width:100%;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:13.5px;margin-bottom:8px;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--green)}
 .search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-input,select{
-  width:100%;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--bd);
-  color:var(--tx);font-size:13.5px;margin-bottom:8px;outline:none
-}
-input:focus,select:focus{border-color:var(--ac)}
 .search-row input{margin:0;flex:1;min-width:200px}
 .search-row select{margin:0;width:auto}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
-.chip{background:var(--panel2);border:1px solid var(--bd);color:var(--mu);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
-.chip.on{background:var(--ac-soft);color:var(--ac-tx);border-color:var(--ac)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit}
+.chip.on{background:var(--green-soft);color:var(--green);border-color:var(--green)}
 
-.game-card{border:1px solid var(--bd);border-radius:12px;padding:13px 14px;margin-bottom:10px;background:var(--panel2)}
-.game-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--mu);margin-bottom:5px;gap:8px;flex-wrap:wrap}
-.game-title{font-weight:850;font-size:15px;margin-bottom:10px}
-.odds-grid{display:grid;gap:8px}
-.odd-box{
-  background:var(--panel);border:1px solid var(--bd);border-radius:10px;padding:8px 6px;
-  display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:.15s;text-align:center
-}
-.odd-box:hover{border-color:var(--ac);transform:translateY(-1px)}
-.odd-name{font-size:11px;color:var(--mu);font-weight:750;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.odd-val{font-size:16.5px;font-weight:900;margin-top:2px}
-.odd-sub{font-size:10px;color:var(--mu);margin-top:2px}
-.val-up{color:var(--ac);font-weight:850}
+/* BRIEFING */
+.briefing-box{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:13px;white-space:pre-line;line-height:1.55;margin-bottom:12px}
 
-/* Tables & News */
-.news-card{padding:11px 0;border-bottom:1px solid var(--bd)}
+/* NEWS */
+.news-card{padding:11px 0;border-bottom:1px solid var(--border)}
 .news-card:last-child{border-bottom:0}
-.news-src{font-size:10px;font-weight:850;color:var(--blue);background:var(--blue-soft);padding:2px 7px;border-radius:6px;margin-right:6px}
-.news-cat{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;background:var(--panel);border:1px solid var(--bd);color:var(--mu)}
-.briefing-box{background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:13px;font-size:13px;white-space:pre-line;line-height:1.5;margin-bottom:12px}
+.news-src{font-size:10px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:2px 7px;border-radius:6px;margin-right:6px}
+.news-cat{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+
+/* TABLE */
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left}
-th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
+th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;font-weight:800}
 
-/* Bankroll chart & builder */
+/* CHART */
 .chart-svg{width:100%;height:110px;display:block}
-.builder-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.builder-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--panel2);font-size:12.5px;gap:8px}
 
-/* Modal & Mobile Nav */
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.kpi .l{font-size:10.5px;text-transform:uppercase;color:var(--muted);font-weight:800;letter-spacing:.05em}
+.kpi .v{font-size:22px;font-weight:900;margin-top:4px;letter-spacing:-.02em}
+.kpi .s{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:600}
+.pos{color:var(--green)} .neg{color:var(--red)}
+
+/* GRID */
+.grid-main{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+
+/* MODAL */
 .modal{position:fixed;inset:0;background:rgba(8,15,30,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
-.modal-box{background:var(--panel);border:1px solid var(--bd);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+
+/* MOBILE NAV */
 .mobile-nav{display:none}
 
 @media(max-width:980px){
@@ -161,12 +197,10 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
   .main{margin-left:0;padding:12px 12px 84px}
   .kpis{grid-template-columns:repeat(2,1fr)}
   .grid-main{grid-template-columns:1fr}
-  .mobile-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);
-    border-top:1px solid var(--bd);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30
-  }
-  .mobile-nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px;font-weight:800;padding:6px 0;cursor:pointer}
-  .mobile-nav button.on{color:var(--ac)}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--border);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:30}
+  .mobile-nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:800;padding:7px 0;cursor:pointer;font-family:inherit;position:relative}
+  .mobile-nav button.on{color:var(--green)}
+  .mobile-nav .nav-dot{position:absolute;top:3px;right:calc(50% - 20px);width:7px;height:7px;background:var(--red);border-radius:50%;animation:pulse 1.5s infinite}
 }
 </style>
 </head>
@@ -175,9 +209,12 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
 <!-- Disclaimer -->
 <div id="disclaimer" class="modal">
   <div class="modal-box">
-    <div class="brand" style="padding:0 0 10px"><span class="brand-badge">VB</span> ValueBet Pro</div>
-    <p style="color:var(--mu);font-size:13px;margin:0 0 12px">Professionelles Sport-Analyse-Terminal für den privaten Gebrauch.</p>
-    <p style="font-size:12.5px;color:var(--mu)">18+ · Keine Wettberatung · Keine Wettfunktion. Glücksspiel kann süchtig machen. Quoten ohne Gewähr.</p>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div class="brand-logo">VB</div>
+      <div><div style="font-weight:900;font-size:17px">ValueBet Pro</div><div style="font-size:11px;color:var(--muted)">Live Terminal</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.5">Professionelles Sport-Analyse-Terminal. Live-Scores, KI-Tipps, Quoten-Vergleich, Bankroll-Tracking.</p>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 14px">18+ · Keine Wettberatung · Keine Wettfunktion. Glücksspiel kann süchtig machen. Quoten ohne Gewähr.</p>
     <button class="btn" style="width:100%;justify-content:center" onclick="document.getElementById('disclaimer').remove()">Verstanden</button>
   </div>
 </div>
@@ -186,28 +223,35 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
 <div id="pinModal" class="modal hide">
   <div class="modal-box">
     <h1 style="margin:0 0 6px;font-size:19px">Team-Zugang</h1>
-    <p style="color:var(--mu);font-size:13px;margin:0 0 12px">Bitte PIN eingeben.</p>
-    <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN">
+    <p style="color:var(--muted);font-size:13px;margin:0 0 12px">PIN eingeben zum Entsperren.</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN" autofocus>
     <button class="btn" style="width:100%;justify-content:center" onclick="savePin()">Entsperren</button>
   </div>
 </div>
 
 <div class="app">
+  <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand"><span class="brand-badge">VB</span> ValueBet Pro</div>
-    <button class="nav-item on" id="d0" onclick="tab(0)">🎯 Heute & KI-Tipps</button>
-    <button class="nav-item" id="d1" onclick="tab(1)">🌍 Ligen & Quoten</button>
-    <button class="nav-item" id="d2" onclick="tab(2)">🤖 KI Studio & News</button>
-    <button class="nav-item" id="d3" onclick="tab(3)">💰 Protokoll & Bankroll</button>
+    <div class="brand"><div class="brand-logo">VB</div> ValueBet Pro</div>
+    <button class="nav-item on" id="d0" onclick="tab(0)">⚡ Heute & KI</button>
+    <button class="nav-item" id="d1" onclick="tab(1)">🔴 Live <span class="badge-live hide" id="liveBadge">0</span></button>
+    <button class="nav-item" id="d2" onclick="tab(2)">🌍 Alle Spiele</button>
+    <button class="nav-item" id="d3" onclick="tab(3)">🤖 KI Studio & News</button>
+    <button class="nav-item" id="d4" onclick="tab(4)">💰 Protokoll</button>
     <div class="nav-spacer"></div>
-    <div class="side-card">
-      <b id="sideSource">Datenstatus: …</b>
-      <span id="sideUpdated">Lade…</span>
+    <div class="side-live-box">
+      <div class="lbl">Live jetzt</div>
+      <div class="val"><span class="live-dot"></span> <span id="sideLiveCount">0</span> Spiele</div>
+    </div>
+    <div class="side-live-box">
+      <div class="lbl">Daten-Status</div>
+      <div class="val" id="sideStatus" style="font-size:12px">Lade…</div>
     </div>
     <button class="btn s xs" onclick="toggleTheme()" id="themeBtnSide" style="justify-content:center;margin-bottom:8px">🌙 Dark Mode</button>
-    <div style="font-size:11px;color:var(--mu);padding:0 6px">18+ · Privates Analyse-Tool</div>
+    <div style="font-size:10.5px;color:var(--muted);padding:0 6px;line-height:1.5">18+ · Privates Analyse-Tool<br>Keine Wettberatung</div>
   </aside>
 
+  <!-- MAIN -->
   <main class="main">
     <div class="topbar">
       <div>
@@ -215,104 +259,88 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
         <p class="sub" id="todayDate"></p>
       </div>
       <div class="actions">
-        <span class="pill live" id="sourcePill">● Live</span>
+        <span class="pill green" id="sourcePill">● Live</span>
         <button class="btn s xs" onclick="refreshAll()">🔄 Sync</button>
         <button class="btn xs" onclick="toggleTheme()" id="themeBtnTop">🌙 Dark</button>
       </div>
     </div>
 
-    <div id="noticeBar" class="notice-bar hide"></div>
-
-    <!-- TAB 0 -->
+    <!-- TAB 0: HEUTE & KI -->
     <section id="p0">
       <div class="kpis">
         <div class="kpi"><div class="l">Bankroll</div><div class="v" id="st-bank">100.00 €</div><div class="s" id="st-bank-sub">Start: 100 €</div></div>
-        <div class="kpi"><div class="l">Profit / ROI</div><div class="v" id="st-roi">+0.00 €</div><div class="s" id="st-roi-sub">ROI 0.0%</div></div>
-        <div class="kpi"><div class="l">Tipps / Wetten</div><div class="v" id="st-bets">0</div><div class="s" id="st-open">0 offen</div></div>
-        <div class="kpi"><div class="l">Winrate / Yield</div><div class="v" id="st-wr">0%</div><div class="s" id="st-yield">Yield 0.0%</div></div>
+        <div class="kpi"><div class="l">Profit</div><div class="v" id="st-roi">+0.00 €</div><div class="s" id="st-roi-sub">ROI 0.0%</div></div>
+        <div class="kpi"><div class="l">Wetten</div><div class="v" id="st-bets">0</div><div class="s" id="st-open">0 offen</div></div>
+        <div class="kpi"><div class="l">Winrate</div><div class="v" id="st-wr">0%</div><div class="s" id="st-yield">Yield 0.0%</div></div>
       </div>
 
       <div class="grid-main">
         <div>
-          <div class="panel">
-            <div class="panel-h">
-              <h2>KI Value-Tipps (<span id="tipCount">0</span>)</h2>
-              <div style="display:flex;gap:6px;align-items:center" id="tipsFilterChips">
-                <button class="chip on" onclick="filterTips('all',this)">Alle</button>
-                <button class="chip" onclick="filterTips('Fußball',this)">Fußball</button>
-                <button class="chip" onclick="filterTips('Basketball',this)">Basketball</button>
-                <button class="chip" onclick="filterTips('Kampfsport',this)">Kampfsport</button>
-                <button class="chip" onclick="filterTips('Eishockey',this)">Eishockey</button>
-              </div>
-            </div>
-            <div id="top-picks"><p style="color:var(--mu)">Lade 15+ KI-Tipps…</p></div>
-          </div>
+          <div class="section-header"><div class="title">KI Value-Tipps</div><span class="count" id="tipCount">0</span></div>
+          <div id="top-picks"><p style="color:var(--muted);padding:16px;text-align:center">Lade KI-Tipps…</p></div>
 
-          <div class="panel">
-            <div class="panel-h"><h2>KI Kombi-Scheine (2er–5er)</h2></div>
-            <div id="combo-list"><p style="color:var(--mu)">Lade Kombis…</p></div>
-          </div>
+          <div class="section-header"><div class="title">KI Kombi-Scheine</div><span class="count" id="comboCount">0</span></div>
+          <div id="combo-list"></div>
         </div>
 
         <div>
           <div class="panel">
-            <div class="panel-h"><h2>KI Tagesfazit & Marktlage</h2></div>
-            <div class="briefing-box" id="ai-text">Lade…</div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <span class="pill blue" id="scannedPill">0 Spiele gescannt</span>
-              <span class="pill purple" id="aiUsedPill">KI-Analyse</span>
+            <div class="panel-h"><h2>KI Tagesfazit</h2></div>
+            <div class="briefing-box" id="ai-text" style="margin-bottom:0">Lade…</div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <span class="pill blue" id="scannedPill">0 Spiele</span>
+              <span class="pill purple" id="aiUsedPill">Analyse</span>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-h"><h2>No-Bet Radar (Finger weg)</h2></div>
-            <div id="nobet-list"><p style="color:var(--mu)">Lade…</p></div>
+            <div class="panel-h"><h2>No-Bet Radar</h2></div>
+            <div id="nobet-list"><p style="color:var(--muted);font-size:13px">Lade…</p></div>
           </div>
 
           <div class="panel">
-            <div class="panel-h"><h2>Bankroll & Einsatz-Rechner</h2></div>
+            <div class="panel-h"><h2>Einsatz-Rechner</h2></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-              <div>
-                <label style="font-size:11px;color:var(--mu)">Bankroll (€)</label>
-                <input id="calc-bank" type="number" value="100" oninput="calcStake()">
-              </div>
-              <div>
-                <label style="font-size:11px;color:var(--mu)">Risiko % (Kelly)</label>
-                <input id="calc-pct" type="number" step="0.25" value="1.5" oninput="calcStake()">
-              </div>
+              <div><label style="font-size:11px;color:var(--muted);font-weight:700">Bankroll (€)</label><input id="calc-bank" type="number" value="100" oninput="calcStake()"></div>
+              <div><label style="font-size:11px;color:var(--muted);font-weight:700">Risiko %</label><input id="calc-pct" type="number" step="0.25" value="1.5" oninput="calcStake()"></div>
             </div>
-            <div style="font-size:13px;color:var(--mu)">Empfohlener Einsatz: <b id="calc-out" style="color:var(--tx)">1.50 €</b></div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px">Einsatz: <b id="calc-out" style="color:var(--green);font-size:15px">1.50 €</b></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 1 -->
+    <!-- TAB 1: LIVE -->
     <section id="p1" class="hide">
+      <div class="sport-tabs" id="live-sport-tabs"></div>
+      <div id="live-list"><p style="color:var(--muted);padding:20px;text-align:center">Lade Live-Spiele…</p></div>
+    </section>
+
+    <!-- TAB 2: ALLE SPIELE -->
+    <section id="p2" class="hide">
+      <div class="sport-tabs" id="sport-tabs"></div>
       <div class="panel">
-        <div class="sport-tabs" id="sport-tabs"></div>
         <div class="search-row">
-          <input id="game-search" placeholder="Team oder Liga suchen (z.B. Arsenal, NBA, Bayern)…" oninput="renderGames()">
-          <select id="sort-select" onchange="renderGames()">
-            <option value="value">Sortierung: Höchster Value %</option>
-            <option value="time">Sortierung: Nächste Spiele</option>
-            <option value="odd">Sortierung: Höchste Quote</option>
+          <input id="game-search" placeholder="Team oder Liga suchen (z.B. Arsenal, Bayern, NBA)…" oninput="renderAllGames()">
+          <select id="status-filter" onchange="renderAllGames()">
+            <option value="all">Alle Status</option>
+            <option value="in">Live jetzt</option>
+            <option value="pre">Kommend</option>
+            <option value="post">Beendet</option>
           </select>
-          <select id="min-odd" onchange="renderGames()">
-            <option value="0">Quote: Alle</option>
-            <option value="1.4">Quote ab 1.40</option>
-            <option value="1.7">Quote ab 1.70</option>
-            <option value="2.0">Quote ab 2.00</option>
+          <select id="sort-select" onchange="renderAllGames()">
+            <option value="time">Sortierung: Nächste Spiele</option>
+            <option value="value">Sortierung: Höchster Value</option>
           </select>
           <span class="pill blue" id="gamesCount" style="align-self:center">0 Spiele</span>
         </div>
         <div class="chips" id="league-chips"></div>
-        <div id="games-list"><p style="color:var(--mu)">Lade echte Quoten & Buchmacher-Vergleich…</p></div>
+        <div id="games-list"><p style="color:var(--muted);padding:16px;text-align:center">Lade Spiele…</p></div>
       </div>
     </section>
 
-    <!-- TAB 2 -->
-    <section id="p2" class="hide">
+    <!-- TAB 3: KI STUDIO & NEWS -->
+    <section id="p3" class="hide">
       <div class="grid-main">
         <div>
           <div class="panel">
@@ -321,9 +349,9 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
             <input id="ai-game" placeholder="Spiel / Event (z.B. Bayern Munich vs Werder Bremen)">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
               <input id="ai-odd" type="number" step="0.01" placeholder="Quote (z.B. 1.85)">
-              <input id="ai-stake" type="number" placeholder="Einsatz % (z.B. 1.5)">
+              <input id="ai-stake" type="number" placeholder="Einsatz %">
             </div>
-            <input id="ai-ctx" placeholder="Kontext: Verletzungen, Aufstellung, Form, Wetter…">
+            <input id="ai-ctx" placeholder="Kontext: Verletzungen, Aufstellung, Form…">
             <button class="btn" style="width:100%;justify-content:center" onclick="singleAI()">🤖 Deep-Analyse starten</button>
             <div id="single-ai-out" style="margin-top:12px"></div>
           </div>
@@ -333,70 +361,46 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
               <h2>Interaktiver Kombi-Builder</h2>
               <button class="btn s xs" onclick="clearBuilder()">Leeren</button>
             </div>
-            <div class="builder-list" id="builder-list"></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--bd)">
-              <div>
-                <div style="font-size:11px;color:var(--mu);font-weight:800">GESAMTQUOTE</div>
-                <div style="font-size:22px;font-weight:900;color:var(--ac)" id="builder-odd">1.00</div>
-              </div>
-              <div style="text-align:right">
-                <div style="font-size:11px;color:var(--mu);font-weight:800">GEWINN BEI 2.50 €</div>
-                <div style="font-size:16px;font-weight:850" id="builder-win">0.00 €</div>
-              </div>
+            <div id="builder-list" style="max-height:220px;overflow:auto;margin-bottom:10px"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border)">
+              <div><div style="font-size:10.5px;color:var(--muted);font-weight:800">GESAMTQUOTE</div><div style="font-size:22px;font-weight:900;color:var(--green)" id="builder-odd">1.00</div></div>
+              <div style="text-align:right"><div style="font-size:10.5px;color:var(--muted);font-weight:800">GEWINN BEI 2.50 €</div><div style="font-size:16px;font-weight:800" id="builder-win">0.00 €</div></div>
             </div>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-h">
-            <h2>KI News-Lagebericht</h2>
-            <span class="pill blue" id="newsCount">0 Quellen</span>
-          </div>
-          <div class="briefing-box" id="news-summary">Lade News-Zusammenfassung…</div>
-          <div id="news-feed" style="max-height:520px;overflow:auto"><p style="color:var(--mu)">Lade RSS-News…</p></div>
+          <div class="panel-h"><h2>News & Lagebericht</h2><span class="pill blue" id="newsCount">0</span></div>
+          <div class="briefing-box" id="news-summary">Lade News…</div>
+          <div id="news-feed" style="max-height:520px;overflow:auto"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3 -->
-    <section id="p3" class="hide">
+    <!-- TAB 4: PROTOKOLL -->
+    <section id="p4" class="hide">
       <div class="grid-main">
         <div class="panel">
-          <div class="panel-h"><h2>Neuen Tipp / Wette eintragen</h2></div>
+          <div class="panel-h"><h2>Neuen Tipp eintragen</h2></div>
           <input id="b-event" placeholder="Event / Tipp (z.B. Bournemouth ML)">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <input id="b-odd" type="number" step="0.01" placeholder="Quote (z.B. 1.85)">
-            <input id="b-stake" type="number" step="0.5" placeholder="Einsatz € (z.B. 2.50)">
+            <input id="b-odd" type="number" step="0.01" placeholder="Quote">
+            <input id="b-stake" type="number" step="0.5" placeholder="Einsatz €">
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <select id="b-status">
-              <option value="open">Status: Offen</option>
-              <option value="win">Status: Gewonnen</option>
-              <option value="loss">Status: Verloren</option>
-            </select>
-            <select id="b-sport">
-              <option value="Fußball">Sport: Fußball</option>
-              <option value="Basketball">Sport: Basketball</option>
-              <option value="Kampfsport">Sport: Kampfsport</option>
-              <option value="Eishockey">Sport: Eishockey</option>
-              <option value="Kombi">Sport: Kombi-Schein</option>
-              <option value="KI-Tipp">Sport: KI-Tipp</option>
-              <option value="Sonstiges">Sport: Sonstiges</option>
-            </select>
+            <select id="b-status"><option value="open">Offen</option><option value="win">Gewonnen</option><option value="loss">Verloren</option></select>
+            <select id="b-sport"><option value="Fußball">Fußball</option><option value="Basketball">Basketball</option><option value="Kampfsport">Kampfsport</option><option value="Eishockey">Eishockey</option><option value="Kombi">Kombi-Schein</option><option value="KI-Tipp">KI-Tipp</option><option value="Sonstiges">Sonstiges</option></select>
           </div>
-          <button class="btn" style="width:100%;justify-content:center" onclick="addBet()">💾 Ins Protokoll speichern</button>
+          <button class="btn" style="width:100%;justify-content:center" onclick="addBet()">💾 Speichern</button>
         </div>
 
         <div class="panel">
-          <div class="panel-h">
-            <h2>Bankroll-Kurve</h2>
-            <button class="btn s xs" onclick="exportBets()">CSV Export</button>
-          </div>
+          <div class="panel-h"><h2>Bankroll-Kurve</h2><button class="btn s xs" onclick="exportBets()">CSV Export</button></div>
           <div id="equity-chart"></div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:8px">
-            <span>Start: <b id="bank-start-lbl" style="color:var(--tx)">100 €</b></span>
-            <span>Settled: <b id="settled-count" style="color:var(--tx)">0</b></span>
-            <span>Max DD: <b id="max-dd" style="color:var(--tx)">0%</b></span>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px">
+            <span>Start: <b style="color:var(--text)">100 €</b></span>
+            <span>Settled: <b id="settled-count" style="color:var(--text)">0</b></span>
+            <span>Max DD: <b id="max-dd" style="color:var(--text)">0%</b></span>
           </div>
         </div>
       </div>
@@ -413,7 +417,7 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
         </div>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>Event / Tipp</th><th>Sport</th><th>Quote</th><th>Einsatz</th><th>Status / P&L</th><th></th></tr></thead>
+            <thead><tr><th>Event</th><th>Sport</th><th>Quote</th><th>Einsatz</th><th>Status / P&L</th><th></th></tr></thead>
             <tbody id="bet-list"></tbody>
           </table>
         </div>
@@ -424,27 +428,31 @@ th{font-size:11px;text-transform:uppercase;color:var(--mu);letter-spacing:.04em}
 
 <nav class="mobile-nav">
   <button id="m0" class="on" onclick="tab(0)">Heute</button>
-  <button id="m1" onclick="tab(1)">Ligen</button>
-  <button id="m2" onclick="tab(2)">KI & News</button>
-  <button id="m3" onclick="tab(3)">Protokoll</button>
+  <button id="m1" onclick="tab(1)">Live<span class="nav-dot hide" id="mobLiveDot"></span></button>
+  <button id="m2" onclick="tab(2)">Spiele</button>
+  <button id="m3" onclick="tab(3)">KI</button>
+  <button id="m4" onclick="tab(4)">Protokoll</button>
 </nav>
 
 <script>
 const $ = id => document.getElementById(id);
+const state = {
+  games: [],
+  dailyTips: null,
+  builder: [],
+  currentSport: 'Alle',
+  currentLiveSport: 'Alle',
+  currentLeague: 'Alle',
+  currentBetFilter: 'all',
+  bets: JSON.parse(localStorage.getItem('vb_bets_v5') || '[]'),
+  startBank: 100,
+  APP_PIN: localStorage.getItem('vb_pin') || '',
+  liveCount: 0
+};
 
-let ALL_GAMES = [];
-let DAILY_DATA = null;
-let builderPicks = [];
-let currentSport = 'Alle';
-let currentLeague = 'Alle';
-let currentTipFilter = 'all';
-let currentBetFilter = 'all';
-let bets = JSON.parse(localStorage.getItem('vb_bets_v4') || localStorage.getItem('vb_bets_v3') || '[]');
-let START_BANK = parseFloat(localStorage.getItem('vb_start_bank') || '100');
-let APP_PIN = localStorage.getItem('vb_pin') || '';
-
+/* THEME */
 function applyTheme(){
-  const t = localStorage.getItem('vb_theme') || 'light';
+  const t = localStorage.getItem('vb_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', t);
   const lbl = t === 'dark' ? '☀️ Hell' : '🌙 Dark';
   if($('themeBtnTop')) $('themeBtnTop').textContent = lbl;
@@ -456,25 +464,27 @@ function toggleTheme(){
   applyTheme();
 }
 
+/* PIN */
 function showPin(){ $('pinModal').classList.remove('hide'); }
 function savePin(){
-  const val = $('pinInput').value.trim();
-  if(!val) return;
-  APP_PIN = val;
-  localStorage.setItem('vb_pin', val);
+  const v = $('pinInput').value.trim();
+  if(!v) return;
+  state.APP_PIN = v;
+  localStorage.setItem('vb_pin', v);
   $('pinModal').classList.add('hide');
   loadDailyTips();
   loadNews();
 }
 function pinHeaders(){
   const h = { 'Content-Type': 'application/json' };
-  if(APP_PIN) h['x-app-pin'] = APP_PIN;
+  if(state.APP_PIN) h['x-app-pin'] = state.APP_PIN;
   return h;
 }
 
-const TITLES = ['Heute & KI-Tipps','Ligen & Live-Quoten','KI Studio & News','Protokoll & Bankroll'];
+/* NAV */
+const TITLES = ['Heute & KI-Tipps','Live-Spiele','Alle Spiele & Quoten','KI Studio & News','Protokoll & Bankroll'];
 function tab(n){
-  for(let i=0;i<4;i++){
+  for(let i=0;i<5;i++){
     $('p'+i).classList.toggle('hide', i !== n);
     if($('d'+i)) $('d'+i).classList.toggle('on', i === n);
     if($('m'+i)) $('m'+i).classList.toggle('on', i === n);
@@ -484,133 +494,89 @@ function tab(n){
 }
 
 function calcStake(){
-  const bank = parseFloat($('calc-bank').value) || 0;
-  const pct = parseFloat($('calc-pct').value) || 0;
-  $('calc-out').textContent = (bank * pct / 100).toFixed(2) + ' €';
+  const b = parseFloat($('calc-bank').value) || 0;
+  const p = parseFloat($('calc-pct').value) || 0;
+  $('calc-out').textContent = (b * p / 100).toFixed(2) + ' €';
 }
 
-function setDataStatus(source, notice, updated){
-  const pill = $('sourcePill');
-  const side = $('sideSource');
-  const nb = $('noticeBar');
-  if(source === 'smart-fallback'){
-    pill.className = 'pill sync';
-    pill.textContent = '● Smart Sync';
-    side.textContent = 'Datenstatus: Smart Sync';
-  } else {
-    pill.className = 'pill live';
-    pill.textContent = '● Live Odds';
-    side.textContent = 'Datenstatus: Live API';
-  }
-  if(updated){
-    const t = new Date(updated).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-    $('sideUpdated').textContent = 'Sync ' + t;
-  }
-  if(notice){
-    nb.classList.remove('hide');
-    nb.innerHTML = `<span>⚠️ ${notice}</span><button class="btn xs s" onclick="refreshAll()">Jetzt aktualisieren</button>`;
-  } else {
-    nb.classList.add('hide');
+/* ============ LOAD LIVE DATA ============ */
+async function loadLive(){
+  try {
+    const r = await fetch('/api/live');
+    const data = await r.json();
+    state.games = data.games || [];
+    state.liveCount = data.counts?.live || 0;
+    updateLiveIndicator(data.counts);
+    buildSportTabs();
+    buildLiveSportTabs();
+    renderLiveGames();
+    renderAllGames();
+    const oddsCount = data.counts?.withOdds || 0;
+    const total = data.total || 0;
+    $('sourcePill').textContent = `● ${total} Spiele · ${state.liveCount} LIVE`;
+    $('sourcePill').className = state.liveCount > 0 ? 'pill live' : 'pill green';
+    $('sideStatus').textContent = `${total} Spiele, ${oddsCount} mit Quoten`;
+  } catch(e){
+    $('live-list').innerHTML = '<p style="color:var(--red);text-align:center;padding:20px">Live-Daten konnten nicht geladen werden.</p>';
   }
 }
 
-/* ================= DAILY TIPS ================= */
+function updateLiveIndicator(counts){
+  const live = counts?.live || 0;
+  $('sideLiveCount').textContent = live;
+  const badge = $('liveBadge');
+  if(badge){ badge.textContent = live; badge.classList.toggle('hide', live === 0); }
+  const mobDot = $('mobLiveDot');
+  if(mobDot) mobDot.classList.toggle('hide', live === 0);
+}
+
+/* ============ DAILY TIPS ============ */
 async function loadDailyTips(){
-  if(!APP_PIN){ showPin(); return; }
+  if(!state.APP_PIN){ showPin(); return; }
   const box = $('top-picks');
   try {
     const r = await fetch('/api/daily-tips', { headers: pinHeaders() });
-    if(r.status === 401){ localStorage.removeItem('vb_pin'); APP_PIN=''; showPin(); return; }
     const data = await r.json();
-    DAILY_DATA = data;
-
-    setDataStatus(data.dataSource || 'live', data.notice || '', data.updated);
-    $('scannedPill').textContent = (data.totalGamesScanned || 0) + ' Spiele gescannt';
-    $('aiUsedPill').textContent = data.aiUsed ? 'Gemini KI aktiv' : 'EV/Kelly Engine';
-    $('aiUsedPill').className = 'pill ' + (data.aiUsed ? 'purple' : 'live');
-
+    state.dailyTips = data;
     renderTips();
-    $('ai-text').textContent = data.summary || 'Tagesplan geladen.';
-
-    const comboBox = $('combo-list');
-    if(data.combos && data.combos.length > 0){
-      comboBox.innerHTML = data.combos.map(c => `
-        <div class="combo-card">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <b style="font-size:14px">${c.name}</b>
-            <span class="tip-odd" style="font-size:17px">@ ${c.totalOdd ? Number(c.totalOdd).toFixed(2) : '-'}</span>
-          </div>
-          <ul class="combo-legs">${(c.legs || []).map(l => `<li>${l}</li>`).join('')}</ul>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="tip-stake">${c.stake || '1%'}</span>
-            <button class="btn xs s" onclick="quickAddCustom('${encodeURIComponent(c.name + ' (Kombi)')}', ${c.totalOdd || 2}, 'Kombi')">+ Protokoll</button>
-          </div>
-          <p style="font-size:12px;color:var(--mu);margin:6px 0 0">${c.reason || ''}</p>
-        </div>
-      `).join('');
-    } else {
-      comboBox.innerHTML = '<p style="color:var(--mu)">Heute keine Kombis empfohlen.</p>';
-    }
-
-    const nb = $('nobet-list');
-    if(data.noBets && data.noBets.length > 0){
-      nb.innerHTML = data.noBets.map(n => `
-        <div style="padding:8px 0;border-bottom:1px solid var(--bd)">
-          <div style="font-weight:800;font-size:13px">${n.game}</div>
-          <div style="font-size:12px;color:var(--mu)">${n.reason || ''}</div>
-        </div>
-      `).join('');
-    } else {
-      nb.innerHTML = '<p style="color:var(--mu)">Keine No-Bets gemeldet.</p>';
-    }
+    $('ai-text').textContent = data.summary || 'Kein Fazit verfügbar.';
+    $('scannedPill').textContent = (data.totalGamesScanned || 0) + ' Spiele';
+    $('aiUsedPill').textContent = data.aiUsed ? 'Gemini KI' : 'EV Engine';
+    $('aiUsedPill').className = 'pill ' + (data.aiUsed ? 'purple' : 'green');
+    renderCombos();
+    renderNoBets();
   } catch(e){
-    box.innerHTML = '<p style="color:var(--red)">Tagesplan konnte nicht geladen werden. Bitte Sync klicken.</p>';
+    box.innerHTML = '<p style="color:var(--red);padding:16px;text-align:center">Tagesplan nicht verfügbar.</p>';
   }
-}
-
-function filterTips(sp, el){
-  currentTipFilter = sp;
-  document.querySelectorAll('#tipsFilterChips .chip').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');
-  renderTips();
 }
 
 function renderTips(){
-  const tips = (DAILY_DATA && DAILY_DATA.tips) || [];
-  const filtered = currentTipFilter === 'all'
-    ? tips
-    : tips.filter(t => (t.sport || '').toLowerCase().includes(currentTipFilter.toLowerCase()));
-
-  $('tipCount').textContent = filtered.length;
-
-  if(filtered.length === 0){
-    $('top-picks').innerHTML = '<p style="color:var(--mu)">Keine Tipps in diesem Filter.</p>';
+  const tips = state.dailyTips?.tips || [];
+  $('tipCount').textContent = tips.length;
+  if(tips.length === 0){
+    $('top-picks').innerHTML = '<p style="color:var(--muted);padding:16px;text-align:center">Heute keine Tipps mit Quoten verfügbar.</p>';
     return;
   }
-
-  $('top-picks').innerHTML = filtered.map(t => {
-    const odd = Number(t.odd || 1.8);
+  $('top-picks').innerHTML = tips.map(t => {
     const conf = Math.min(96, Math.max(50, Number(t.confidence || 76)));
-    const safe = encodeURIComponent(JSON.stringify({ e: `${t.game} – ${t.pick || ''}`, o: odd, sport: t.sport || 'KI-Tipp' }));
-    return `
-    <div class="tip-card">
+    const safe = encodeURIComponent(JSON.stringify({ e: `${t.game} – ${t.pick}`, o: t.odd, sport: t.sport || 'KI-Tipp' }));
+    return `<div class="tip-card">
       <div class="tip-head">
         <div style="flex:1">
-          <span class="league-tag">${t.league || 'Top-Liga'} · ${t.sport || 'Sport'}</span>
+          <span class="league-tag">${t.league || 'Liga'} · ${t.sport || 'Sport'}${t.live ? ' · 🔴 LIVE' : ''}</span>
           <div class="tip-title">${t.game}</div>
-          <div class="tip-pick">🎯 Tipp: ${t.pick || 'Value'} ${t.valuePct ? `<span style="color:var(--ac)">(+${Number(t.valuePct).toFixed(1)}% Edge)</span>` : ''}</div>
+          <div class="tip-pick">🎯 ${t.pick} ${t.valuePct > 0 ? `<span style="color:var(--green);font-weight:800">+${t.valuePct}%</span>` : ''}</div>
           <div class="tip-reason">${t.reason || ''}</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:7px">
-            <div class="conf-bar" style="width:110px"><div class="conf-fill" style="width:${conf}%"></div></div>
-            <span style="font-size:11px;color:var(--mu);font-weight:750">Konfidenz ${conf}%</span>
+            <div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div>
+            <span style="font-size:11px;color:var(--muted);font-weight:700">Konfidenz ${conf}%</span>
           </div>
         </div>
         <div class="tip-right">
-          <div class="tip-odd">@ ${odd.toFixed(2)}</div>
+          <div class="tip-odd">@ ${Number(t.odd).toFixed(2)}</div>
           <div class="tip-stake">${t.stake || '1.5%'}</div>
           <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">
             <button class="btn xs s" onclick="quickAddBet('${safe}')">+ Protokoll</button>
-            <button class="btn xs ghost" onclick="deepCheck('${t.league||''}','${(t.game||'').replace(/'/g,'')}','${odd}')">KI Check</button>
           </div>
         </div>
       </div>
@@ -618,140 +584,216 @@ function renderTips(){
   }).join('');
 }
 
-/* ================= GAMES ================= */
-async function loadGames(){
-  try {
-    const r = await fetch('/api/games');
-    const data = await r.json();
-    ALL_GAMES = data.games || [];
-    setDataStatus(data.source || 'live', data.notice || '', data.updated);
-    buildSportTabs();
-    buildLeagueChips();
-    renderGames();
-  } catch(e){
-    $('games-list').innerHTML = '<p style="color:var(--red)">Spiele konnten nicht geladen werden.</p>';
+function renderCombos(){
+  const combos = state.dailyTips?.combos || [];
+  $('comboCount').textContent = combos.length;
+  if(combos.length === 0){
+    $('combo-list').innerHTML = '<p style="color:var(--muted);padding:16px;text-align:center;font-size:13px">Keine Kombis empfohlen.</p>';
+    return;
   }
+  $('combo-list').innerHTML = combos.map(c => `
+    <div class="combo-card">
+      <div class="combo-head">
+        <div class="combo-name">${c.name}</div>
+        <div class="combo-odd">@ ${Number(c.totalOdd).toFixed(2)}</div>
+      </div>
+      <ul class="combo-legs">${(c.legs || []).map(l => `<li>${l}</li>`).join('')}</ul>
+      <div class="combo-footer">
+        <span class="tip-stake">${c.stake || '1%'}</span>
+        <button class="btn xs s" onclick="quickAddCustom('${encodeURIComponent(c.name + ' (Kombi)')}', ${c.totalOdd}, 'Kombi')">+ Protokoll</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">${c.reason || ''}</p>
+    </div>
+  `).join('');
 }
 
+function renderNoBets(){
+  const nb = state.dailyTips?.noBets || [];
+  if(nb.length === 0){
+    $('nobet-list').innerHTML = '<p style="color:var(--muted);font-size:13px">Keine No-Bets gemeldet.</p>';
+    return;
+  }
+  $('nobet-list').innerHTML = nb.map(n => `
+    <div class="nobet-row">
+      <b>${n.game}</b>
+      <p>${n.reason || ''}</p>
+    </div>
+  `).join('');
+}
+
+/* ============ SPORTS TABS ============ */
 function buildSportTabs(){
-  const sports = ['Alle', ...new Set(ALL_GAMES.map(g => g.sport).filter(Boolean))];
-  $('sport-tabs').innerHTML = sports.map(s =>
-    `<button class="sport-tab ${s===currentSport?'on':''}" onclick="setSport('${s}',this)">${s}</button>`
-  ).join('');
+  const sports = ['Alle', ...new Set(state.games.map(g => g.sport).filter(Boolean))];
+  $('sport-tabs').innerHTML = sports.map(s => {
+    const icon = state.games.find(g => g.sport === s)?.sportIcon || '';
+    return `<button class="sport-tab ${s === state.currentSport ? 'on' : ''}" onclick="setSport('${s}',this)">${icon} ${s}</button>`;
+  }).join('');
+}
+function buildLiveSportTabs(){
+  const liveGames = state.games.filter(g => g.status === 'in');
+  const sports = ['Alle', ...new Set(liveGames.map(g => g.sport).filter(Boolean))];
+  $('live-sport-tabs').innerHTML = sports.map(s => {
+    const icon = liveGames.find(g => g.sport === s)?.sportIcon || '';
+    return `<button class="sport-tab ${s === state.currentLiveSport ? 'on' : ''}" onclick="setLiveSport('${s}',this)">${icon} ${s}</button>`;
+  }).join('');
 }
 function setSport(s, el){
-  currentSport = s;
-  currentLeague = 'Alle';
+  state.currentSport = s;
+  state.currentLeague = 'Alle';
   document.querySelectorAll('#sport-tabs .sport-tab').forEach(b => b.classList.remove('on'));
   el.classList.add('on');
   buildLeagueChips();
-  renderGames();
+  renderAllGames();
+}
+function setLiveSport(s, el){
+  state.currentLiveSport = s;
+  document.querySelectorAll('#live-sport-tabs .sport-tab').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderLiveGames();
 }
 function buildLeagueChips(){
-  const filtered = currentSport === 'Alle' ? ALL_GAMES : ALL_GAMES.filter(g => g.sport === currentSport);
+  const filtered = state.currentSport === 'Alle' ? state.games : state.games.filter(g => g.sport === state.currentSport);
   const leagues = ['Alle', ...new Set(filtered.map(g => g.league).filter(Boolean))];
   $('league-chips').innerHTML = leagues.map(l =>
-    `<button class="chip ${l===currentLeague?'on':''}" onclick="setLeague('${l}',this)">${l}</button>`
+    `<button class="chip ${l === state.currentLeague ? 'on' : ''}" onclick="setLeague('${l}',this)">${l}</button>`
   ).join('');
 }
 function setLeague(l, el){
-  currentLeague = l;
+  state.currentLeague = l;
   document.querySelectorAll('#league-chips .chip').forEach(c => c.classList.remove('on'));
   el.classList.add('on');
-  renderGames();
+  renderAllGames();
 }
 
-function renderGames(){
-  const q = ($('game-search')?.value || '').toLowerCase().trim();
-  const sortBy = $('sort-select')?.value || 'value';
-  const minOdd = parseFloat($('min-odd')?.value || '0');
+/* ============ MATCH CARD ============ */
+function matchCard(g){
+  const isLive = g.status === 'in';
+  const isPost = g.status === 'post';
+  const logoH = g.home.logo ? `<img src="${g.home.logo}" class="team-logo" alt="" onerror="this.style.display='none'">` : '';
+  const logoA = g.away.logo ? `<img src="${g.away.logo}" class="team-logo" alt="" onerror="this.style.display='none'">` : '';
 
-  let list = ALL_GAMES.filter(g => {
-    if(currentSport !== 'Alle' && g.sport !== currentSport) return false;
-    if(currentLeague !== 'Alle' && g.league !== currentLeague) return false;
-    if(q && !(g.teams.toLowerCase().includes(q) || g.league.toLowerCase().includes(q))) return false;
-    if(minOdd > 0 && !(g.outcomes || []).some(o => o.price >= minOdd)) return false;
+  let statusHtml = '';
+  if(isLive){
+    statusHtml = `<span class="live-clock"><span class="live-dot"></span>${g.clock || g.statusDetail || 'LIVE'}</span>`;
+  } else if(isPost){
+    statusHtml = `<span class="match-time">Beendet${g.statusDetail ? ' · ' + g.statusDetail : ''}</span>`;
+  } else {
+    statusHtml = `<span class="match-time">${g.kickoffLabel}</span>`;
+  }
+
+  let scoreHtml = '';
+  if(g.home.score != null && g.away.score != null){
+    scoreHtml = `<div class="score ${isLive ? 'live' : ''}">
+      <span class="${g.home.winner ? 'win' : ''}">${g.home.score}</span>
+      <span class="sep">:</span>
+      <span class="${g.away.winner ? 'win' : ''}">${g.away.score}</span>
+    </div>`;
+  } else {
+    scoreHtml = `<div class="score pre-vs">VS</div>`;
+  }
+
+  let oddsHtml = '';
+  if(g.odds && g.odds.length >= 2){
+    const cols = g.odds.length === 2 ? 'repeat(2,1fr)' : 'repeat(3,1fr)';
+    oddsHtml = `<div class="odds-grid" style="grid-template-columns:${cols}">
+      ${g.odds.map(o => `
+        <div class="odd-box" onclick="addToBuilder('${g.home.name.replace(/'/g,'')} vs ${g.away.name.replace(/'/g,'')} – ${o.name.replace(/'/g,'')}', ${o.price})">
+          <div class="odd-name">${o.name}</div>
+          <div class="odd-val">${o.price.toFixed(2)}</div>
+          <div class="odd-sub ${o.valuePct > 0 ? 'val-up' : ''}">${o.valuePct > 0 ? `+${o.valuePct}%` : (o.bookmaker || '')}</div>
+        </div>
+      `).join('')}
+    </div>`;
+  } else {
+    oddsHtml = `<div class="no-odds">Keine Quoten verfügbar (nur Live-Score)</div>`;
+  }
+
+  return `<div class="match-card ${isLive ? 'is-live' : ''}">
+    <div class="match-head">
+      <div class="league-badge">${g.sportIcon || ''} ${g.league} · ${g.sport}</div>
+      <div class="match-status">${statusHtml}</div>
+    </div>
+    <div class="match-body">
+      <div class="team">${logoH}<div class="team-name">${g.home.name}</div></div>
+      ${scoreHtml}
+      <div class="team away"><div class="team-name">${g.away.name}</div>${logoA}</div>
+    </div>
+    ${oddsHtml}
+  </div>`;
+}
+
+function renderLiveGames(){
+  let list = state.games.filter(g => g.status === 'in');
+  if(state.currentLiveSport !== 'Alle') list = list.filter(g => g.sport === state.currentLiveSport);
+  if(list.length === 0){
+    $('live-list').innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px;font-size:14px">🔴 Aktuell keine Live-Spiele. Schau später wieder rein.</p>';
+    return;
+  }
+  $('live-list').innerHTML = list.map(matchCard).join('');
+}
+
+function renderAllGames(){
+  const q = ($('game-search')?.value || '').toLowerCase().trim();
+  const statusFilter = $('status-filter')?.value || 'all';
+  const sortBy = $('sort-select')?.value || 'time';
+
+  let list = state.games.filter(g => {
+    if(state.currentSport !== 'Alle' && g.sport !== state.currentSport) return false;
+    if(state.currentLeague !== 'Alle' && g.league !== state.currentLeague) return false;
+    if(statusFilter !== 'all' && g.status !== statusFilter) return false;
+    if(q && !(g.home.name.toLowerCase().includes(q) || g.away.name.toLowerCase().includes(q) || g.league.toLowerCase().includes(q))) return false;
     return true;
   });
 
-  if(sortBy === 'time') list.sort((a,b) => new Date(a.commence) - new Date(b.commence));
-  if(sortBy === 'odd') list.sort((a,b) => Math.max(...(b.outcomes||[]).map(o=>o.price||0)) - Math.max(...(a.outcomes||[]).map(o=>o.price||0)));
-  if(sortBy === 'value') list.sort((a,b) => (b.maxValue||0) - (a.maxValue||0));
+  if(sortBy === 'time'){
+    const order = { in: 0, pre: 1, post: 2 };
+    list.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || new Date(a.kickoff) - new Date(b.kickoff));
+  } else {
+    list.sort((a, b) => (b.maxValue || 0) - (a.maxValue || 0));
+  }
 
   $('gamesCount').textContent = `${list.length} Spiele`;
 
   if(list.length === 0){
-    $('games-list').innerHTML = '<p style="color:var(--mu)">Keine Spiele für diesen Filter gefunden.</p>';
+    $('games-list').innerHTML = '<p style="color:var(--muted);text-align:center;padding:30px">Keine Spiele für diese Filter.</p>';
     return;
   }
-
-  $('games-list').innerHTML = list.slice(0, 90).map(g => {
-    const outcomes = (g.outcomes || []).slice(0, 3);
-    const cols = outcomes.length === 2 ? 'repeat(2,1fr)' : 'repeat(3,1fr)';
-    return `
-    <div class="game-card">
-      <div class="game-meta">
-        <span><span class="league-tag">${g.league}</span> · ${g.sport} · ${g.time}</span>
-        <span>${g.bookmakersCount || 0} Buchmacher ${g.maxValue > 0 ? `<span class="pill live" style="padding:2px 6px;font-size:10px">+${Number(g.maxValue).toFixed(1)}% Value</span>` : ''}</span>
-      </div>
-      <div class="game-title">${g.teams}</div>
-      <div class="odds-grid" style="grid-template-columns:${cols}">
-        ${outcomes.map(o => `
-          <div class="odd-box" onclick="addToBuilder('${g.teams.replace(/'/g,'')} – ${o.name.replace(/'/g,'')}', ${o.price})">
-            <div class="odd-name">${o.name}</div>
-            <div class="odd-val">${o.price.toFixed(2)}</div>
-            <div class="odd-sub">${o.valuePct > 0 ? `<span class="val-up">+${o.valuePct}%</span>` : `Ø ${o.avg||'-'}`} · ${o.bookmaker || ''}</div>
-          </div>
-        `).join('')}
-      </div>
-      <div style="display:flex;gap:6px;margin-top:9px;justify-content:flex-end">
-        <button class="btn xs ghost" onclick="addToBuilder('${g.teams.replace(/'/g,'')} – ${outcomes[0]?.name?.replace(/'/g,'')||''}', ${outcomes[0]?.price||1.8})">+ Kombi-Builder</button>
-        <button class="btn xs s" onclick="deepCheck('${g.league}','${g.teams.replace(/'/g,'')}','${outcomes[0]?.price||1.8}')">KI Deep Check</button>
-      </div>
-    </div>`;
-  }).join('');
+  $('games-list').innerHTML = list.slice(0, 100).map(matchCard).join('');
 }
 
-function deepCheck(league, teams, odd){
-  $('ai-league').value = league || 'Premier League';
-  $('ai-game').value = teams || '';
-  $('ai-odd').value = odd || '1.80';
-  tab(2);
-  singleAI();
-}
-
-/* ================= BUILDER ================= */
+/* ============ BUILDER ============ */
 function addToBuilder(label, odd){
-  builderPicks.push({ label, odd: Number(odd) });
+  state.builder.push({ label, odd: Number(odd) });
   renderBuilder();
+  tab(3);
 }
-function removeBuilder(idx){
-  builderPicks.splice(idx, 1);
+function removeBuilder(i){
+  state.builder.splice(i, 1);
   renderBuilder();
 }
 function clearBuilder(){
-  builderPicks = [];
+  state.builder = [];
   renderBuilder();
 }
 function renderBuilder(){
-  if(builderPicks.length === 0){
-    $('builder-list').innerHTML = '<p style="color:var(--mu);font-size:12.5px">Klicke in „Ligen & Quoten“ auf eine Quote, um sie hier hinzuzufügen.</p>';
+  if(state.builder.length === 0){
+    $('builder-list').innerHTML = '<p style="color:var(--muted);font-size:12.5px;padding:8px">Klicke in „Alle Spiele" auf eine Quote, um sie hinzuzufügen.</p>';
     $('builder-odd').textContent = '1.00';
     $('builder-win').textContent = '0.00 €';
     return;
   }
-  const total = builderPicks.reduce((acc, p) => acc * p.odd, 1);
-  $('builder-list').innerHTML = builderPicks.map((p, i) => `
-    <div class="builder-item">
-      <span>${p.label} <b style="color:var(--ac)">@ ${p.odd.toFixed(2)}</b></span>
-      <button class="btn xs ghost" onclick="removeBuilder(${i})">✕</button>
+  const total = state.builder.reduce((a, p) => a * p.odd, 1);
+  $('builder-list').innerHTML = state.builder.map((p, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);margin-bottom:6px;font-size:12.5px">
+      <span>${p.label} <b style="color:var(--green)">@ ${p.odd.toFixed(2)}</b></span>
+      <button class="btn ghost xs" onclick="removeBuilder(${i})">✕</button>
     </div>
   `).join('');
   $('builder-odd').textContent = total.toFixed(2);
   $('builder-win').textContent = (2.5 * total).toFixed(2) + ' €';
 }
 
-/* ================= NEWS ================= */
+/* ============ NEWS ============ */
 async function loadNews(){
   try {
     const r = await fetch('/api/news', { headers: pinHeaders() });
@@ -761,34 +803,28 @@ async function loadNews(){
     const items = data.raw || [];
     $('newsCount').textContent = items.length + ' Meldungen';
     if(items.length === 0){
-      $('news-feed').innerHTML = '<p style="color:var(--mu)">Keine News gefunden.</p>';
+      $('news-feed').innerHTML = '<p style="color:var(--muted);font-size:13px">Keine News verfügbar.</p>';
       return;
     }
     $('news-feed').innerHTML = items.map(n => `
       <div class="news-card">
-        <div>
-          <span class="news-src">${n.src || 'NEWS'}</span>
-          <span class="news-cat">${n.category || 'Sport'}</span>
-        </div>
-        <div style="font-size:13.5px;font-weight:800;margin-top:5px">
-          ${n.link ? `<a href="${n.link}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${n.title || ''}</a>` : (n.title || '')}
-        </div>
-        <div style="font-size:12.5px;color:var(--mu);margin-top:3px">${n.text || ''}</div>
+        <div><span class="news-src">${n.src || 'NEWS'}</span><span class="news-cat">${n.category || 'Sport'}</span></div>
+        <div style="font-size:13.5px;font-weight:800;margin-top:5px">${n.link ? `<a href="${n.link}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${n.title || ''}</a>` : (n.title || '')}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45">${n.text || ''}</div>
       </div>
     `).join('');
   } catch(e){
-    $('news-feed').innerHTML = '<p style="color:var(--mu)">News konnten nicht geladen werden.</p>';
+    $('news-feed').innerHTML = '<p style="color:var(--muted);font-size:13px">News konnten nicht geladen werden.</p>';
   }
 }
 
-/* ================= SINGLE AI ================= */
+/* ============ SINGLE AI ============ */
 async function singleAI(){
-  if(!APP_PIN){ showPin(); return; }
   const league = $('ai-league').value;
   const game = $('ai-game').value || 'Beispielspiel';
   const odd = $('ai-odd').value || '1.80';
   const ctx = $('ai-ctx').value || '';
-  $('single-ai-out').innerHTML = '<p style="color:var(--mu)">KI berechnet Wahrscheinlichkeiten, Value & Kelly-Einsatz…</p>';
+  $('single-ai-out').innerHTML = '<p style="color:var(--muted);font-size:13px">KI analysiert…</p>';
   try {
     const r = await fetch('/api/analyze', {
       method: 'POST',
@@ -796,29 +832,25 @@ async function singleAI(){
       body: JSON.stringify({ sport: league, game, odds: odd, context: ctx })
     });
     const data = await r.json();
-    $('single-ai-out').innerHTML = `
-      <div style="background:var(--panel2);border:1px solid var(--bd);border-radius:12px;padding:13px">
-        <span class="pill purple">KI-DEEP-ANALYSE</span>
-        <p style="margin:8px 0 0;font-size:13.5px;white-space:pre-line;line-height:1.5">${data.analysis || 'Keine Antwort.'}</p>
-      </div>`;
+    $('single-ai-out').innerHTML = `<div class="briefing-box" style="margin:0"><span class="pill purple">KI-ANALYSE</span><p style="margin:10px 0 0;font-size:13.5px;line-height:1.55">${data.analysis || 'Keine Antwort.'}</p></div>`;
   } catch(e){
-    $('single-ai-out').innerHTML = '<p style="color:var(--red)">Analyse fehlgeschlagen.</p>';
+    $('single-ai-out').innerHTML = '<p style="color:var(--red);font-size:13px">Analyse fehlgeschlagen.</p>';
   }
 }
 
-/* ================= PROTOKOLL ================= */
+/* ============ PROTOKOLL ============ */
 function quickAddBet(encoded){
   try {
     const b = JSON.parse(decodeURIComponent(encoded));
-    bets.push({ id: Date.now(), e: b.e, o: b.o, s: 2.5, st: 'open', sport: b.sport || 'KI-Tipp' });
+    state.bets.push({ id: Date.now(), e: b.e, o: b.o, s: 2.5, st: 'open', sport: b.sport || 'KI-Tipp' });
     saveBets();
-    tab(3);
+    tab(4);
   } catch(e){}
 }
 function quickAddCustom(encodedName, odd, sport){
-  bets.push({ id: Date.now(), e: decodeURIComponent(encodedName), o: Number(odd)||2, s: 2.5, st: 'open', sport: sport || 'Kombi' });
+  state.bets.push({ id: Date.now(), e: decodeURIComponent(encodedName), o: Number(odd) || 2, s: 2.5, st: 'open', sport: sport || 'Kombi' });
   saveBets();
-  tab(3);
+  tab(4);
 }
 function addBet(){
   const e = $('b-event').value.trim();
@@ -826,41 +858,41 @@ function addBet(){
   const s = parseFloat($('b-stake').value);
   const st = $('b-status').value;
   const sp = $('b-sport').value;
-  if(!e || !(o>1) || !(s>0)) return alert('Bitte Event, Quote > 1 und Einsatz ausfüllen.');
-  bets.push({ id: Date.now(), e, o, s, st, sport: sp });
+  if(!e || !(o > 1) || !(s > 0)) return alert('Event, Quote > 1 und Einsatz ausfüllen.');
+  state.bets.push({ id: Date.now(), e, o, s, st, sport: sp });
   saveBets();
   $('b-event').value = $('b-odd').value = $('b-stake').value = '';
 }
 function saveBets(){
-  localStorage.setItem('vb_bets_v4', JSON.stringify(bets));
+  localStorage.setItem('vb_bets_v5', JSON.stringify(state.bets));
   renderBets();
   updateStats();
 }
 function toggleStatus(id){
-  const b = bets.find(x => x.id === id);
+  const b = state.bets.find(x => x.id === id);
   if(!b) return;
   b.st = b.st === 'open' ? 'win' : (b.st === 'win' ? 'loss' : 'open');
   saveBets();
 }
 function deleteBet(id){
-  bets = bets.filter(x => x.id !== id);
+  state.bets = state.bets.filter(x => x.id !== id);
   saveBets();
 }
 function setBetFilter(f, el){
-  currentBetFilter = f;
-  document.querySelectorAll('#p3 .chip').forEach(c => c.classList.remove('on'));
+  state.currentBetFilter = f;
+  document.querySelectorAll('#p4 .chip').forEach(c => c.classList.remove('on'));
   el.classList.add('on');
   renderBets();
 }
 function renderBets(){
-  const list = bets.slice().reverse().filter(b => currentBetFilter === 'all' || b.st === currentBetFilter);
+  const list = state.bets.slice().reverse().filter(b => state.currentBetFilter === 'all' || b.st === state.currentBetFilter);
   if(list.length === 0){
-    $('bet-list').innerHTML = '<tr><td colspan="6" style="color:var(--mu)">Noch keine Tipps eingetragen.</td></tr>';
+    $('bet-list').innerHTML = '<tr><td colspan="6" style="color:var(--muted)">Noch keine Tipps eingetragen.</td></tr>';
     return;
   }
   $('bet-list').innerHTML = list.map(b => {
-    const pl = b.st === 'win' ? '+' + (b.s*(b.o-1)).toFixed(2) + ' €' : (b.st === 'loss' ? '-' + b.s.toFixed(2) + ' €' : 'offen');
-    const cls = b.st === 'win' ? 'live' : (b.st === 'loss' ? 'red' : 'sync');
+    const pl = b.st === 'win' ? '+' + (b.s * (b.o - 1)).toFixed(2) + ' €' : (b.st === 'loss' ? '-' + b.s.toFixed(2) + ' €' : 'offen');
+    const cls = b.st === 'win' ? 'green' : (b.st === 'loss' ? 'live' : 'gold');
     return `<tr>
       <td><b>${b.e}</b></td>
       <td>${b.sport || '-'}</td>
@@ -873,38 +905,32 @@ function renderBets(){
 }
 function updateStats(){
   let profit = 0, settled = 0, wins = 0, open = 0, turnover = 0;
-  bets.forEach(b => {
-    if(b.st === 'win'){ profit += b.s*(b.o-1); settled++; wins++; turnover += b.s; }
+  state.bets.forEach(b => {
+    if(b.st === 'win'){ profit += b.s * (b.o - 1); settled++; wins++; turnover += b.s; }
     else if(b.st === 'loss'){ profit -= b.s; settled++; turnover += b.s; }
     else open++;
   });
-  const bank = START_BANK + profit;
-  const roi = START_BANK ? ((profit / START_BANK)*100) : 0;
-  const yieldPct = turnover ? ((profit / turnover)*100) : 0;
-  const wr = settled ? ((wins / settled)*100) : 0;
+  const bank = state.startBank + profit;
+  const roi = (profit / state.startBank) * 100;
+  const yieldPct = turnover ? ((profit / turnover) * 100) : 0;
+  const wr = settled ? ((wins / settled) * 100) : 0;
 
   $('st-bank').textContent = bank.toFixed(2) + ' €';
   $('st-bank').className = 'v ' + (profit >= 0 ? 'pos' : 'neg');
-  $('st-bank-sub').textContent = 'Start: ' + START_BANK.toFixed(0) + ' €';
-
   $('st-roi').textContent = (profit >= 0 ? '+' : '') + profit.toFixed(2) + ' €';
   $('st-roi').className = 'v ' + (profit >= 0 ? 'pos' : 'neg');
-  $('st-roi-sub').textContent = 'ROI ' + (roi>=0?'+':'') + roi.toFixed(1) + '%';
-
-  $('st-bets').textContent = bets.length;
+  $('st-roi-sub').textContent = 'ROI ' + (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%';
+  $('st-bets').textContent = state.bets.length;
   $('st-open').textContent = open + ' offen';
-
   $('st-wr').textContent = wr.toFixed(0) + '%';
-  $('st-yield').textContent = 'Yield ' + (yieldPct>=0?'+':'') + yieldPct.toFixed(1) + '%';
-
+  $('st-yield').textContent = 'Yield ' + (yieldPct >= 0 ? '+' : '') + yieldPct.toFixed(1) + '%';
   $('settled-count').textContent = settled;
-  $('bank-start-lbl').textContent = START_BANK.toFixed(0) + ' €';
 
-  // SVG Kurve + Max Drawdown
-  const points = [START_BANK];
-  let run = START_BANK, peak = START_BANK, maxDD = 0;
-  bets.forEach(b => {
-    if(b.st === 'win') run += b.s*(b.o-1);
+  // SVG Kurve
+  const points = [state.startBank];
+  let run = state.startBank, peak = state.startBank, maxDD = 0;
+  state.bets.forEach(b => {
+    if(b.st === 'win') run += b.s * (b.o - 1);
     if(b.st === 'loss') run -= b.s;
     if(run > peak) peak = run;
     const dd = peak > 0 ? ((peak - run) / peak) * 100 : 0;
@@ -918,29 +944,27 @@ function updateStats(){
   const max = Math.max(...points) * 1.02;
   const range = Math.max(max - min, 1);
   const stepX = points.length > 1 ? w / (points.length - 1) : w;
-  const coords = points.map((p, i) => `${(i*stepX).toFixed(1)},${(h - ((p-min)/range)*h).toFixed(1)}`).join(' ');
-  const stroke = profit >= 0 ? 'var(--ac)' : 'var(--red)';
-  $('equity-chart').innerHTML = `
-    <svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${coords}"/>
-    </svg>`;
+  const coords = points.map((p, i) => `${(i * stepX).toFixed(1)},${(h - ((p - min) / range) * h).toFixed(1)}`).join(' ');
+  const stroke = profit >= 0 ? 'var(--green)' : 'var(--red)';
+  $('equity-chart').innerHTML = `<svg class="chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${stroke}" stroke-width="2.5" points="${coords}"/></svg>`;
 }
 function exportBets(){
-  if(!bets.length) return alert('Keine Daten zum Export.');
-  const csv = 'Event,Sport,Quote,Einsatz,Status\n' + bets.map(b => `"${b.e}",${b.sport||''},${b.o},${b.s},${b.st}`).join('\n');
+  if(!state.bets.length) return alert('Keine Daten.');
+  const csv = 'Event,Sport,Quote,Einsatz,Status\n' + state.bets.map(b => `"${b.e}",${b.sport || ''},${b.o},${b.s},${b.st}`).join('\n');
   const blob = new Blob([csv], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'valuebet-pro-protokoll.csv';
+  a.download = 'valuebet-protokoll.csv';
   a.click();
 }
 
+/* ============ INIT ============ */
 function buildAISelect(){
-  const leagues = ['Premier League','La Liga','Bundesliga','3. Liga','Serie A','Ligue 1','Champions League','Europa League','Saudi Pro League','MLS','NBA','EuroLeague','NHL','SHL','UFC / MMA','Boxen','NFL','ATP Tennis'];
+  const leagues = ['Premier League','La Liga','Bundesliga','Serie A','Ligue 1','Champions League','Europa League','Championship','Eredivisie','Primeira Liga','MLS','NBA','NCAA','NHL','UFC','NFL','MLB'];
   $('ai-league').innerHTML = leagues.map(l => `<option>${l}</option>`).join('');
 }
 function refreshAll(){
-  loadGames();
+  loadLive();
   loadDailyTips();
   loadNews();
 }
@@ -952,8 +976,13 @@ function init(){
   renderBuilder();
   renderBets();
   updateStats();
-  loadGames();
-  if(APP_PIN){ loadDailyTips(); loadNews(); } else { showPin(); }
+  loadLive();
+  if(state.APP_PIN){ loadDailyTips(); loadNews(); } else { showPin(); }
+
+  // Auto-Refresh alle 60s für Live-Scores
+  setInterval(() => {
+    loadLive();
+  }, 60000);
 }
 init();
 </script>
