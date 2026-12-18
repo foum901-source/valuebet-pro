@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-const items = [{ h: "/", i: "🏠", t: "Heute" }, { h: "/ligen", i: "🏆", t: "Ligen" }, { h: "/news", i: "📰", t: "News" }];
+const items = [{ h: "/", i: "🏠", t: "Heute" }, { h: "/ligen", i: "🏆", t: "Ligen" }, { h: "/news", i: "📡", t: "Quellen" }];
 export default function Nav() {
   const p = usePathname();
   return (

@@ -1,16 +1,22 @@
 import { notFound } from "next/navigation";
-import { IS_DEMO, matchOf, leagueOf } from "@/lib/data";
-import { Top, TipCard } from "@/components/Ui";
+import { getToday, timeOf } from "@/lib/data";
+import { Top, PickCard, MatchRow, Badge, pct } from "@/components/Ui";
+export const revalidate = 120;
 export default async function Spiel({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const m = matchOf(id);
+  const { id } = await params, t = await getToday(), m = t.matches.find((x) => x.id === decodeURIComponent(id));
   if (!m) notFound();
+  const md = m.model;
   return (
     <>
-      <Top demo={IS_DEMO} />
-      <div className="hero"><small>{leagueOf(m.leagueId)?.name} · {m.kickoff}</small><h1>{m.home} – {m.away}</h1><p>Alle KI-Optionen für dieses Spiel</p></div>
-      <h2>Tipps</h2>
-      {m.tips.map((t) => (<div key={t.id}><TipCard tip={t} showMatch={false} /><div className="note" style={{ margin: "-4px 0 12px" }}>{t.why}</div></div>))}
+      <Top updatedAt={t.updatedAt} />
+      <div className="hero"><small>{m.league} · {timeOf(m.kickoff)}</small><h1>{m.home} – {m.away}</h1></div>
+      <MatchRow m={m} />
+      <h2>Modellanalyse</h2>
+      {md ? (<>
+        <div className="note" style={{ marginBottom: 10 }}><Badge t="BERECHNET" /> Poisson-Modell · erwartete Tore {md.lh.toFixed(2)} : {md.la.toFixed(2)} · Stichprobe {md.sample} Spiele · Datenqualität {md.quality}. Quelle: ESPN-Tabelle. Keine Berücksichtigung von Verletzungen, Aufstellung oder Form.</div>
+        {md.picks.map((p) => <PickCard key={p.id} p={p} m={m} />)}
+      </>) : <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel liegen keine Tabellenwerte vor, deshalb gibt es keine Modellrechnung.</div>}
+      <div className="note" style={{ marginTop: 12 }}>Quoten: nicht angebunden. Manuelle Quoteneingabe und Value-Berechnung folgen im Value Scanner.</div>
     </>
   );
 }
