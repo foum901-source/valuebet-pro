@@ -1,5 +1,5 @@
 import { rest, type Prediction } from "@/lib/db";
-import { scoreboard } from "@/lib/providers/espn";
+import { scoreboardDay } from "@/lib/providers/espn";
 import { sameTeam } from "@/lib/value";
 import { won } from "@/lib/settle";
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export async function GET() {
     let done = 0, skipped = 0;
     for (const [k, list] of groups) {
       const [slug, day] = k.split("|");
-      const games = await scoreboard(slug, day).catch(() => []);
+      const games = await scoreboardDay(slug, day).catch(() => []);
       for (const p of list) {
         const g = games.find((m) => m.state === "post" && sameTeam(m.home, p.home) && sameTeam(m.away, p.away));
         if (!g || g.homeScore == null || g.awayScore == null) { skipped++; continue; }

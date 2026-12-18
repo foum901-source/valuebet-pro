@@ -27,11 +27,11 @@ async function getJson(url: string, revalidate: number) {
   return r.json();
 }
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
-/** Standard: heute bis in 6 Tagen. */
-export const defaultRange = () => `${ymd(new Date())}-${ymd(new Date(Date.now() + 6 * 86400e3))}`;
+/** Die Tage ab heute (ESPN nimmt nur einzelne Tage an, keinen Bereich). */
+export const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + i * 86400e3)));
 const top = (c: any): Scorer | undefined => { const l = c?.leaders?.find((x: any) => x.name === "goals")?.leaders?.[0]; const g = Number(l?.value); return l?.athlete?.displayName && Number.isFinite(g) && g > 0 ? { name: l.athlete.displayName, goals: g } : undefined; };
-export async function scoreboard(slug: string, date: string = defaultRange()): Promise<RawMatch[]> {
-  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}&limit=300`, 600);
+export async function scoreboardDay(slug: string, date: string): Promise<RawMatch[]> {
+  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}`, 600);
   const out: RawMatch[] = [];
   for (const ev of j.events ?? []) {
     const c = ev.competitions?.[0];
@@ -52,4 +52,13 @@ export async function standings(slug: string): Promise<Standing[]> {
     const s = (n: string) => Number((e.stats ?? []).find((x: any) => x.name === n)?.value);
     return { team: e.team?.displayName, gp: s("gamesPlayed"), gf: s("pointsFor"), ga: s("pointsAgainst") };
   }).filter((x: Standing) => x.team && [x.gp, x.gf, x.ga].every(Number.isFinite) && x.gp > 0);
+}
+
+/** Spiele der nächsten Tage. Einzelne fehlgeschlagene Tage werden übersprungen, nur wenn alle scheitern, gibt es einen Fehler. */
+export async function scoreboard(slug: string, days = 7): Promise<RawMatch[]> {
+  const res = await Promise.allSettled(nextDays(days).map((d) => scoreboardDay(slug, d)));
+  const ok = res.filter((r): r is PromiseFulfilledResult<RawMatch[]> => r.status === "fulfilled");
+  if (!ok.length) throw new Error((res[0] as PromiseRejectedResult).reason?.message ?? "nicht erreichbar");
+  const seen = new Set<string>();
+  return ok.flatMap((r) => r.value).filter((m) => !seen.has(m.id) && !!seen.add(m.id));
 }
