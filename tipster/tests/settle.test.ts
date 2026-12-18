@@ -13,3 +13,5 @@ describe("Lernfaktor", () => {
   it("wenig Daten, kleine Korrektur", () => { const f = factor([{ market: "Tore", league: "eng.1", n: 3, erwartet: 0.6, tatsaechlich: 0.3, einheiten_gewinn: 0 }], "Tore", "eng.1"); expect(f).toBeLessThan(1); expect(f).toBeGreaterThan(0.95); });
   it("viele Daten, maximal minus 20 Prozent", () => { const f = factor([{ market: "Tore", league: "eng.1", n: 3000, erwartet: 0.6, tatsaechlich: 0.1, einheiten_gewinn: 0 }], "Tore", "eng.1"); expect(f).toBeGreaterThanOrEqual(0.8); expect(f).toBeLessThan(0.81); });
 });
+import { deviceLabel } from "../lib/auth";
+describe("Gerätename", () => { it("erkennt iPad", () => expect(deviceLabel("Mozilla/5.0 (iPad; CPU OS 18_0)")).toBe("iPad")); it("unbekannt", () => expect(deviceLabel(null)).toBe("Unbekanntes Gerät")); });

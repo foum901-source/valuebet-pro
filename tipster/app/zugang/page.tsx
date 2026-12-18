@@ -1,0 +1,24 @@
+"use client";
+import { useEffect, useState } from "react";
+const box = { padding: 12, borderRadius: 10, border: "1px solid #c9c2b0", fontSize: 16, width: "100%", marginBottom: 10 } as const;
+export default function Zugang() {
+  const [st, setSt] = useState("laden"), [name, setName] = useState(""), [msg, setMsg] = useState("");
+  async function check() { try { const j = await (await fetch("/api/zugang/status", { cache: "no-store" })).json(); setSt(j.status); if (j.status === "freigegeben") location.href = "/"; if (j.status === "fehler") setMsg(j.text ?? ""); } catch { setMsg("Keine Verbindung."); } }
+  useEffect(() => { check(); const t = setInterval(check, 4000); return () => clearInterval(t); }, []);
+  async function senden() {
+    setMsg(""); const r = await fetch("/api/zugang", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+    if (!r.ok) setMsg((await r.json()).text ?? "Fehler"); else check();
+  }
+  return (<div style={{ maxWidth: 420, margin: "60px auto", padding: 16 }}>
+    <div className="hero"><small>Tipster</small><h1>Privater Zugang</h1></div>
+    {st === "wartet" && <div className="note">Deine Anfrage ist raus. Sobald der Admin dein Gerät freigibt, geht es hier automatisch weiter. Du musst nichts weiter tun.</div>}
+    {st === "abgelehnt" && <div className="note">Der Zugang wurde abgelehnt.</div>}
+    {st === "gesperrt" && <div className="note">Dieses Gerät wurde gesperrt.</div>}
+    {(st === "keine" || st === "fehler") && <>
+      <div className="note" style={{ marginBottom: 12 }}>Diese App ist privat. Gib deinen Namen ein, der Admin bekommt eine Anfrage und gibt dein Gerät frei. Danach bleibt es angemeldet.</div>
+      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Dein Name" style={box} />
+      <button onClick={senden} disabled={!name.trim()} style={{ width: "100%", padding: 14, borderRadius: 10, border: 0, background: "#0b1b3a", color: "#fff", fontSize: 16 }}>Zugang anfragen</button>
+    </>}
+    {msg && <div className="note" style={{ marginTop: 10 }}>{msg}</div>}
+  </div>);
+}
