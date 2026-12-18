@@ -1,30 +1,32 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Top } from "@/components/Ui";
-type Msg = { who: "du" | "ki"; text: string };
-const cmds = ["/tipps", "/bilanz", "/risiko", "/hilfe"];
+type Msg = { who: "du" | "bot"; text: string };
+const cmds = [
+  { c: "/tipps", i: "🎯", t: "Beste Tipps", d: "Favoriten und Value" },
+  { c: "/bilanz", i: "📊", t: "Bilanz", d: "Wie gut war das Modell?" },
+  { c: "/risiko", i: "⚠️", t: "Risiko", d: "Was das Modell nicht weiß" },
+  { c: "/hilfe", i: "❓", t: "Hilfe", d: "Alle Befehle" },
+];
 export default function Chat() {
-  const [txt, setTxt] = useState(""), [msgs, setMsgs] = useState<Msg[]>([{ who: "ki", text: "Hallo! Tippe auf einen Befehl oder stelle eine Frage. Ich antworte nur mit den Daten der App." }]), [busy, setBusy] = useState(false);
+  const [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [msgs, setMsgs] = useState<Msg[]>([{ who: "bot", text: "Hi, ich bin der Tipster-Bot. Ich kenne die Spiele der nächsten Tage, die Modell-Wahrscheinlichkeiten und unsere Bilanz. Tippe auf einen Befehl oder frag mich etwas, zum Beispiel „/warum Arsenal“." }]);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
   async function send(m: string) {
     if (!m.trim() || busy) return;
     setMsgs((x) => [...x, { who: "du", text: m }]); setTxt(""); setBusy(true);
-    try { const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: m }) }); const j = await r.json(); setMsgs((x) => [...x, { who: "ki", text: j.text }]); }
-    catch { setMsgs((x) => [...x, { who: "ki", text: "Keine Verbindung." }]); }
+    try { const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: m }) }); const j = await r.json(); setMsgs((x) => [...x, { who: "bot", text: j.text }]); }
+    catch { setMsgs((x) => [...x, { who: "bot", text: "Keine Verbindung." }]); }
     setBusy(false);
   }
   return (<>
     <Top />
-    <div className="hero"><small>Assistent</small><h1>Fragen &amp; Befehle</h1></div>
-    <div className="note" style={{ marginBottom: 10 }}>Die KI nutzt nur gespeicherte Tipps, Ergebnisse und die Bilanz. Sie kennt keine Verletzungen und gibt keine Garantien.</div>
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>{cmds.map((c) => <button key={c} onClick={() => send(c)} style={{ padding: "8px 14px", borderRadius: 20, border: "1px solid #b8892b", background: "transparent", fontSize: 15 }}>{c}</button>)}</div>
-    {msgs.map((m, i) => <div key={i} className="card" style={{ marginLeft: m.who === "du" ? 40 : 0, marginRight: m.who === "ki" ? 24 : 0, whiteSpace: "pre-wrap" }}><span className="mu">{m.who === "du" ? "Du" : "Assistent"}</span><div>{m.text}</div></div>)}
-    {busy && <div className="note">Denkt nach …</div>}
-    <div style={{ display: "flex", gap: 8, margin: "10px 0 90px" }}>
-      <input value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(txt)} placeholder="Frage oder /warum Arsenal" style={{ flex: 1, padding: 12, borderRadius: 10, border: "1px solid #c9c2b0", fontSize: 16 }} />
-      <button onClick={() => send(txt)} disabled={busy} style={{ padding: "0 18px", borderRadius: 10, border: 0, background: "#0b1b3a", color: "#fff", fontSize: 16 }}>Senden</button>
+    <div className="bothead"><div className="botav">🤖</div><div><b>Tipster-Bot</b><div className="mu">Antwortet nur mit den echten Daten der App</div></div></div>
+    <div className="cmdgrid">{cmds.map((x) => <button key={x.c} onClick={() => send(x.c)} className="cmd"><span style={{ fontSize: 22 }}>{x.i}</span><b>{x.t}</b><span className="mu">{x.d}</span></button>)}</div>
+    <div className="msgs">{msgs.map((m, i) => <div key={i} className={`bub ${m.who}`}>{m.text}</div>)}{busy && <div className="bub bot mu">Denkt nach …</div>}<div ref={end} /></div>
+    <div className="composer">
+      <input value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(txt)} placeholder="Frage oder /warum Arsenal" />
+      <button onClick={() => send(txt)} disabled={busy}>Senden</button>
     </div>
-    <div ref={end} />
   </>);
 }

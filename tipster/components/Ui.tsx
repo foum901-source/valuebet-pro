@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Match, Pick, timeOf } from "@/lib/data";
+import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
 export function Top({ updatedAt }: { updatedAt?: string }) {
   return <div className="top"><div className="logo">Value<b>Bet</b> Pro</div>{updatedAt && <span className="mu">Stand {timeOf(updatedAt)}</span>}</div>;
 }
-export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
+export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {
   return (
     <Link href={`/spiel/${encodeURIComponent(m.id)}`} className="card">
@@ -15,18 +16,48 @@ export function PickCard({ p, m }: { p: Pick; m: Match }) {
     </Link>
   );
 }
+const dk = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+/** Uhrzeit, bei anderen Tagen mit Wochentag und Datum. */
+const whenOf = (iso: string) => dk(new Date(iso)) === dk(new Date()) ? timeOf(iso) : `${new Date(iso).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })} ${timeOf(iso)}`;
+const Logo = ({ src }: { src?: string }) => src ? <img src={src} alt="" width={22} height={22} loading="lazy" className="lg" /> : <span className="lg" />;
+function MatchDetail({ m }: { m: Match }) {
+  if (!m.model) return <div className="dt"><div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es keine Tabellenwerte (zum Beispiel Pokalspiel), deshalb keine Rechnung.</div><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Spielseite ›</Link></div>;
+  if (m.state !== "pre") return <div className="dt"><div className="note">Das Spiel läuft oder ist beendet. Die Vorab-Wahrscheinlichkeiten gelten nur vor Anpfiff.</div><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Spielseite ›</Link></div>;
+  const md = m.model, mx = scoreMatrix(md.lh, md.la), mk = markets(mx);
+  const scores = mx.flatMap((r, i) => r.map((p, j) => ({ i, j, p }))).sort((x, y) => y.p - x.p).slice(0, 5);
+  const row = (k: string, v: number) => <div className="pr"><span>{k}</span><div className="bar"><i style={{ width: `${v * 100}%` }} /></div><b>{pct(v)}</b></div>;
+  return (
+    <div className="dt">
+      <div className="mu" style={{ marginBottom: 8 }}><Badge t="BERECHNET" /> Erwartete Tore {md.lh.toFixed(1)} : {md.la.toFixed(1)} · Datenqualität {md.quality}</div>
+      <h3>Wahrscheinlichste Ergebnisse</h3>
+      <div className="chips">{scores.map((x) => <span key={`${x.i}${x.j}`} className="chip">{x.i}:{x.j} · {pct(x.p)}</span>)}</div>
+      <h3>Tore &amp; Treffer</h3>
+      {row("Über 1,5 Tore", mk.overUnder[1.5].over)}{row("Über 2,5 Tore", mk.overUnder[2.5].over)}{row("Über 3,5 Tore", mk.overUnder[3.5].over)}{row("Beide treffen", mk.btts.yes)}
+      <h3>Ergebnis</h3>
+      {row(`Sieg ${m.home}`, mk["1X2"].home)}{row("Unentschieden", mk["1X2"].draw)}{row(`Sieg ${m.away}`, mk["1X2"].away)}
+      {md.scorers.length > 0 && <><h3>Torjäger <Badge t="GESCHÄTZT" /></h3>
+        {md.scorers.map((x) => row(`${x.name} (${x.goals} Saisontore)`, x.p))}
+        <div className="mu" style={{ fontSize: 12 }}>Grobe Schätzung aus dem Toranteil des besten Torschützen. Einsatzzeit, Elfmeter, Verletzung und Aufstellung sind nicht berücksichtigt.</div></>}
+      <Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Alle Märkte ›</Link>
+    </div>
+  );
+}
 export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: boolean }) {
   const live = m.state === "in", done = m.state === "post";
   const pr = (k: string) => m.model?.picks.find((p) => p.pick === k)?.prob;
   const h = pr("Heimsieg"), d = pr("Unentschieden"), a = pr("Auswärtssieg");
   return (
-    <Link href={`/spiel/${encodeURIComponent(m.id)}`} className="card">
-      <div className="row"><b>{m.home} – {m.away}</b>{live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{timeOf(m.kickoff)}</span>}</div>
-      <div className="row mu"><span>{showLeague ? m.league : ""}</span>{m.state !== "pre" && <b style={{ color: "var(--tx)" }}>{m.homeScore} : {m.awayScore}</b>}</div>
-      {m.state === "pre" && h !== undefined && d !== undefined && a !== undefined && (<>
-        <div className="tri"><i style={{ width: `${h * 100}%` }} /><i style={{ width: `${d * 100}%` }} /><i style={{ width: `${a * 100}%` }} /></div>
-        <div className="tl"><span>1 · {pct(h)}</span><span>X · {pct(d)}</span><span>2 · {pct(a)}</span></div>
-      </>)}
-    </Link>
+    <details className="card mx">
+      <summary>
+        <div className="row"><b className="tm"><Logo src={m.homeLogo} />{m.home}</b>{live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{whenOf(m.kickoff)}</span>}</div>
+        <div className="row"><b className="tm"><Logo src={m.awayLogo} />{m.away}</b>{m.state !== "pre" && <b>{m.homeScore} : {m.awayScore}</b>}</div>
+        {showLeague && <div className="mu" style={{ marginTop: 4 }}>{m.league}</div>}
+        {m.state === "pre" && h !== undefined && d !== undefined && a !== undefined && (<>
+          <div className="tri"><i style={{ width: `${h * 100}%` }} /><i style={{ width: `${d * 100}%` }} /><i style={{ width: `${a * 100}%` }} /></div>
+          <div className="tl"><span>1 · {pct(h)}</span><span>X · {pct(d)}</span><span>2 · {pct(a)}</span></div>
+        </>)}
+      </summary>
+      <MatchDetail m={m} />
+    </details>
   );
 }

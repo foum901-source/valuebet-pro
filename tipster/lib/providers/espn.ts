@@ -1,5 +1,5 @@
 // ESPN-Provider (inoffizielle, öffentliche Endpunkte). STATUS: Code geschrieben, live NICHT getestet (Testumgebung hat ESPN gesperrt).
-export type League = { slug: string; country: string; name: string };
+export type League = { slug: string; country: string; name: string; cup?: boolean };
 export const LEAGUES: League[] = [
   { slug: "ger.1", country: "Deutschland", name: "Bundesliga" }, { slug: "ger.2", country: "Deutschland", name: "2. Bundesliga" },
   { slug: "esp.1", country: "Spanien", name: "La Liga" }, { slug: "esp.2", country: "Spanien", name: "La Liga 2" },
@@ -9,8 +9,16 @@ export const LEAGUES: League[] = [
   { slug: "ned.1", country: "Niederlande", name: "Eredivisie" }, { slug: "por.1", country: "Portugal", name: "Primeira Liga" }, { slug: "tur.1", country: "Türkei", name: "Süper Lig" },
   { slug: "uefa.champions", country: "International", name: "Champions League" }, { slug: "uefa.europa", country: "International", name: "Europa League" },
   { slug: "uefa.europa.conf", country: "International", name: "Conference League" }, { slug: "usa.1", country: "USA", name: "MLS" },
+  { slug: "eng.3", country: "England", name: "League One" }, { slug: "eng.fa", country: "England", name: "FA Cup", cup: true }, { slug: "eng.league_cup", country: "England", name: "League Cup", cup: true },
+  { slug: "ger.dfb_pokal", country: "Deutschland", name: "DFB-Pokal", cup: true }, { slug: "esp.copa_del_rey", country: "Spanien", name: "Copa del Rey", cup: true },
+  { slug: "ita.coppa_italia", country: "Italien", name: "Coppa Italia", cup: true }, { slug: "fra.coupe_de_france", country: "Frankreich", name: "Coupe de France", cup: true },
+  { slug: "sco.1", country: "Schottland", name: "Premiership" }, { slug: "bel.1", country: "Belgien", name: "Pro League" }, { slug: "aut.1", country: "Österreich", name: "Bundesliga" },
+  { slug: "sui.1", country: "Schweiz", name: "Super League" }, { slug: "gre.1", country: "Griechenland", name: "Super League" }, { slug: "den.1", country: "Dänemark", name: "Superliga" },
+  { slug: "swe.1", country: "Schweden", name: "Allsvenskan" }, { slug: "nor.1", country: "Norwegen", name: "Eliteserien" }, { slug: "bra.1", country: "Brasilien", name: "Serie A" },
+  { slug: "arg.1", country: "Argentinien", name: "Primera División" }, { slug: "mex.1", country: "Mexiko", name: "Liga MX" }, { slug: "conmebol.libertadores", country: "International", name: "Copa Libertadores", cup: true },
 ];
-export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number };
+export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeTop?: Scorer; awayTop?: Scorer };
+export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number };
 const B = "https://site.api.espn.com/apis";
 async function getJson(url: string, revalidate: number) {
@@ -18,8 +26,12 @@ async function getJson(url: string, revalidate: number) {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-export async function scoreboard(slug: string, date?: string): Promise<RawMatch[]> {
-  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard${date ? `?dates=${date}` : ""}`, date ? 600 : 120);
+const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
+/** Standard: heute bis in 6 Tagen. */
+export const defaultRange = () => `${ymd(new Date())}-${ymd(new Date(Date.now() + 6 * 86400e3))}`;
+const top = (c: any): Scorer | undefined => { const l = c?.leaders?.find((x: any) => x.name === "goals")?.leaders?.[0]; const g = Number(l?.value); return l?.athlete?.displayName && Number.isFinite(g) && g > 0 ? { name: l.athlete.displayName, goals: g } : undefined; };
+export async function scoreboard(slug: string, date: string = defaultRange()): Promise<RawMatch[]> {
+  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}&limit=300`, 600);
   const out: RawMatch[] = [];
   for (const ev of j.events ?? []) {
     const c = ev.competitions?.[0];
@@ -28,7 +40,8 @@ export async function scoreboard(slug: string, date?: string): Promise<RawMatch[
     const state = ev.status?.type?.state;
     out.push({ id: `${slug}:${ev.id}`, slug, home: h.team?.displayName, away: a.team?.displayName, kickoff: ev.date,
       state: state === "in" || state === "post" ? state : "pre", clock: ev.status?.displayClock,
-      homeScore: state === "pre" ? undefined : Number(h.score), awayScore: state === "pre" ? undefined : Number(a.score) });
+      homeScore: state === "pre" ? undefined : Number(h.score), awayScore: state === "pre" ? undefined : Number(a.score),
+      homeLogo: h.team?.logo, awayLogo: a.team?.logo, homeTop: top(h), awayTop: top(a) });
   }
   return out;
 }

@@ -37,3 +37,15 @@ nav.bottom span{display:block;font-size:20px}
 .note{background:#fbf7ec;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;color:var(--mu);font-size:13px}
 .legs div{padding:7px 0;border-top:1px solid var(--bd)}.legs div:first-child{border-top:0}
 .vplus{color:var(--good);font-weight:800}
+
+details.mx{padding:0}details.mx>summary{list-style:none;cursor:pointer;padding:14px 16px;display:block}details.mx>summary::-webkit-details-marker{display:none}
+details.mx>summary::after{content:"▾";float:right;color:var(--gold);margin-top:-18px;font-size:14px}details.mx[open]>summary::after{content:"▴"}
+.tm{display:flex;align-items:center;gap:8px}.lg{width:22px;height:22px;object-fit:contain;display:inline-block;flex:none}
+.dt{padding:0 16px 14px;border-top:1px solid var(--bd)}.dt h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--mu,#6b6657);margin:14px 0 6px}
+.pr{display:grid;grid-template-columns:1fr 90px 46px;gap:10px;align-items:center;margin:6px 0;font-size:14px}.pr b{text-align:right}.pr .bar{margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.more{display:block;margin-top:14px;color:var(--gold);font-weight:600}
+.bothead{display:flex;gap:12px;align-items:center;margin:4px 0 14px}.botav{width:46px;height:46px;border-radius:50%;background:var(--navy,#0b1b3a);display:grid;place-items:center;font-size:24px}
+.cmdgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.cmd{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--s1);box-shadow:var(--sh);font:inherit;color:inherit}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.bub{max-width:88%;padding:11px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.4}
+.bub.bot{background:var(--s1);border:1px solid var(--bd);align-self:flex-start;border-bottom-left-radius:4px}.bub.du{background:#0b1b3a;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.composer{display:flex;gap:8px;position:sticky;bottom:78px;background:var(--bg,#f5f2ea);padding:8px 0 4px}.composer input{flex:1;padding:12px;border-radius:12px;border:1px solid #c9c2b0;font-size:16px}.composer button{padding:0 18px;border-radius:12px;border:0;background:#b8892b;color:#fff;font-size:16px;font-weight:600}
