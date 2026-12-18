@@ -36,6 +36,6 @@ export function parseStake(raw: any): StakeOdds {
   return out;
 }
 export async function stakeOdds(fixtureId: string): Promise<StakeOdds | null> {
-  const j = await get("odds", { fixtureId, bookmakers: "stake" }, 3 * 3600);
+  const j = await get("odds", { fixtureId, bookmakers: "stake" }, 1800);
   return j ? parseStake(j) : null;
 }
