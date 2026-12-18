@@ -1,8 +1,9 @@
 // Supabase über die REST-Schnittstelle (kein Zusatzpaket nötig). Schlüssel nur serverseitig: SUPABASE_SECRET_KEY.
 const URL_ = process.env.SUPABASE_URL ?? "https://sxszjyligeekinkkawxv.supabase.co";
-export const dbReady = () => !!process.env.SUPABASE_SECRET_KEY;
+const KEY = () => (process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)?.trim();
+export const dbReady = () => !!KEY();
 export async function rest<T = unknown>(path: string, init: RequestInit & { prefer?: string } = {}): Promise<T> {
-  const key = process.env.SUPABASE_SECRET_KEY?.trim();
+  const key = KEY();
   if (!key) throw new Error("SUPABASE_SECRET_KEY fehlt");
   const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
   if (!key.startsWith("sb_")) headers.Authorization = `Bearer ${key}`;
