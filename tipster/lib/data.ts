@@ -1,0 +1,52 @@
+import { LEAGUES, scoreboard, standings, RawMatch } from "./providers/espn";
+import { scoreMatrix, markets, lambdas } from "./engine/poisson";
+import { fairOdds, combo } from "./engine/odds";
+export { LEAGUES };
+export type Pick = { id: string; matchId: string; market: string; pick: string; prob: number; fair: number };
+export type Model = { quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[] };
+export type Match = RawMatch & { league: string; country: string; model?: Model };
+export type Today = { matches: Match[]; errors: string[]; updatedAt: string };
+
+function build(m: RawMatch, st: Awaited<ReturnType<typeof standings>>): Model | undefined {
+  const h = st.find((x) => x.team === m.home), a = st.find((x) => x.team === m.away);
+  if (!h || !a) return undefined;
+  const avg = st.reduce((s, x) => s + x.gf, 0) / st.reduce((s, x) => s + x.gp, 0);
+  if (!(avg > 0)) return undefined;
+  const l = lambdas(h, a, avg), mk = markets(scoreMatrix(l.lh, l.la));
+  const P = (market: string, pick: string, prob: number): Pick => ({ id: `${m.id}|${market}|${pick}`, matchId: m.id, market, pick, prob, fair: fairOdds(prob) });
+  const picks = [P("Ergebnis", "Heimsieg", mk["1X2"].home), P("Ergebnis", "Unentschieden", mk["1X2"].draw), P("Ergebnis", "Auswärtssieg", mk["1X2"].away),
+    P("Tore", "Über 2,5", mk.overUnder[2.5].over), P("Tore", "Unter 2,5", mk.overUnder[2.5].under),
+    P("Beide treffen", "Ja", mk.btts.yes), P("Beide treffen", "Nein", mk.btts.no), P("Doppelte Chance", "1X", mk.doubleChance["1X"]), P("Doppelte Chance", "X2", mk.doubleChance.X2)];
+  return { quality: l.quality, sample: l.sample, lh: l.lh, la: l.la, picks };
+}
+/** Alle Spiele der nächsten Tage mit Modellrechnung. Fehlende Quellen werden gemeldet, nichts wird erfunden. */
+export async function getToday(): Promise<Today> {
+  const errors: string[] = [], matches: Match[] = [];
+  await Promise.all(LEAGUES.map(async (lg) => {
+    try {
+      const ms = await scoreboard(lg.slug);
+      if (!ms.length) return;
+      const st = await standings(lg.slug).catch(() => { errors.push(`${lg.name}: Tabelle nicht verfügbar`); return []; });
+      ms.forEach((m) => matches.push({ ...m, league: lg.name, country: lg.country, model: build(m, st) }));
+    } catch (e) { errors.push(`${lg.name}: ${(e as Error).message}`); }
+  }));
+  matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  return { matches, errors, updatedAt: new Date().toISOString() };
+}
+const q = { gut: 3, mittel: 2, niedrig: 1 } as const;
+/** Wahrscheinlichste Märkte (nur Spiele mit mindestens mittlerer Datenqualität, noch nicht beendet). */
+export function topPicks(ms: Match[], k = 5): (Pick & { m: Match; quality: Model["quality"] })[] {
+  return ms.filter((m) => m.state === "pre" && m.model && q[m.model.quality] >= 2)
+    .flatMap((m) => m.model!.picks.map((p) => ({ ...p, m, quality: m.model!.quality })))
+    .filter((p) => p.prob >= 0.55 && p.prob < 0.97).sort((a, b) => b.prob - a.prob)
+    .filter((p, i, arr) => arr.findIndex((x) => x.matchId === p.matchId) === i).slice(0, k);
+}
+export function topCombos(picks: ReturnType<typeof topPicks>, size = 3, k = 3) {
+  const out = [];
+  for (let s = 0; s + size <= picks.length && out.length < k; s++) {
+    const legs = picks.slice(s, s + size);
+    out.push({ legs, ...combo(legs.map((l) => ({ p: l.prob, odds: l.fair }))) });
+  }
+  return out;
+}
+export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
