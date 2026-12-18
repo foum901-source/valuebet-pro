@@ -15,12 +15,18 @@ export function PickCard({ p, m }: { p: Pick; m: Match }) {
     </Link>
   );
 }
-export function MatchRow({ m }: { m: Match }) {
+export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: boolean }) {
   const live = m.state === "in", done = m.state === "post";
+  const pr = (k: string) => m.model?.picks.find((p) => p.pick === k)?.prob;
+  const h = pr("Heimsieg"), d = pr("Unentschieden"), a = pr("Auswärtssieg");
   return (
     <Link href={`/spiel/${encodeURIComponent(m.id)}`} className="card">
-      <div className="row"><b>{m.home} – {m.away}</b>{live ? <Badge t="LIVE" /> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{timeOf(m.kickoff)}</span>}</div>
-      <div className="row mu"><span>{m.league}</span>{m.state !== "pre" && <b style={{ color: "var(--tx)" }}>{m.homeScore} : {m.awayScore}{live && m.clock ? ` · ${m.clock}` : ""}</b>}</div>
+      <div className="row"><b>{m.home} – {m.away}</b>{live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{timeOf(m.kickoff)}</span>}</div>
+      <div className="row mu"><span>{showLeague ? m.league : ""}</span>{m.state !== "pre" && <b style={{ color: "var(--tx)" }}>{m.homeScore} : {m.awayScore}</b>}</div>
+      {m.state === "pre" && h !== undefined && d !== undefined && a !== undefined && (<>
+        <div className="tri"><i style={{ width: `${h * 100}%` }} /><i style={{ width: `${d * 100}%` }} /><i style={{ width: `${a * 100}%` }} /></div>
+        <div className="tl"><span>1 · {pct(h)}</span><span>X · {pct(d)}</span><span>2 · {pct(a)}</span></div>
+      </>)}
     </Link>
   );
 }
