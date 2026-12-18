@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE, deviceByToken } from "@/lib/auth";
+import { COOKIE, deviceByToken, active } from "@/lib/auth";
 // Alles außer der Zugangsseite braucht ein freigegebenes Gerät. Antwort wird 30 s gemerkt, Sperren wirken also nach spätestens 30 s.
 const cache = new Map<string, { ok: boolean; t: number }>();
 export async function middleware(req: NextRequest) {
@@ -7,7 +7,7 @@ export async function middleware(req: NextRequest) {
   const hit = cache.get(token);
   let ok = hit && Date.now() - hit.t < 30000 ? hit.ok : undefined;
   if (ok === undefined) {
-    try { ok = (await deviceByToken(token))?.status === "freigegeben"; } catch { ok = false; }
+    try { ok = active(await deviceByToken(token)); } catch { ok = false; }
     cache.set(token, { ok, t: Date.now() });
     if (cache.size > 500) cache.clear();
   }

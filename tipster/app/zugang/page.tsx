@@ -14,7 +14,8 @@ export default function Zugang() {
     {st === "wartet" && <div className="note">Deine Anfrage ist raus. Sobald der Admin dein Gerät freigibt, geht es hier automatisch weiter. Du musst nichts weiter tun.</div>}
     {st === "abgelehnt" && <div className="note">Der Zugang wurde abgelehnt.</div>}
     {st === "gesperrt" && <div className="note">Dieses Gerät wurde gesperrt.</div>}
-    {(st === "keine" || st === "fehler") && <>
+    {st === "abgelaufen" && <div className="note" style={{ marginBottom: 12 }}>Dein Zugang ist abgelaufen. Frage ihn unten einfach neu an.</div>}
+    {(st === "keine" || st === "fehler" || st === "abgelaufen") && <>
       <div className="note" style={{ marginBottom: 12 }}>Diese App ist privat. Gib deinen Namen ein, der Admin bekommt eine Anfrage und gibt dein Gerät frei. Danach bleibt es angemeldet.</div>
       <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Dein Name" style={box} />
       <button onClick={senden} disabled={!name.trim()} style={{ width: "100%", padding: 14, borderRadius: 10, border: 0, background: "#0b1b3a", color: "#fff", fontSize: 16 }}>Zugang anfragen</button>
