@@ -1,7 +1,7 @@
 // ESPN-Provider (inoffizielle, öffentliche Endpunkte). STATUS: Code geschrieben, live NICHT getestet (Testumgebung hat ESPN gesperrt).
 export type League = { slug: string; country: string; name: string };
 export const LEAGUES: League[] = [
-  { slug: "ger.1", country: "Deutschland", name: "Bundesliga" }, { slug: "ger.2", country: "Deutschland", name: "2. Bundesliga" }, { slug: "ger.3", country: "Deutschland", name: "3. Liga" },
+  { slug: "ger.1", country: "Deutschland", name: "Bundesliga" }, { slug: "ger.2", country: "Deutschland", name: "2. Bundesliga" },
   { slug: "esp.1", country: "Spanien", name: "La Liga" }, { slug: "esp.2", country: "Spanien", name: "La Liga 2" },
   { slug: "eng.1", country: "England", name: "Premier League" }, { slug: "eng.2", country: "England", name: "Championship" },
   { slug: "ita.1", country: "Italien", name: "Serie A" }, { slug: "ita.2", country: "Italien", name: "Serie B" },
