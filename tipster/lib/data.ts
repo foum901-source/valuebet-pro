@@ -55,3 +55,15 @@ export function topCombos(picks: ReturnType<typeof topPicks>, size = 3, k = 3) {
   return out;
 }
 export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+
+/** Eine Liga über bis zu 30 Tage (ein Abruf pro Tag, 10 Minuten zwischengespeichert). */
+export async function getLeague(slug: string, days = 14): Promise<{ matches: Match[]; error?: string; updatedAt: string }> {
+  const lg = LEAGUES.find((l) => l.slug === slug);
+  if (!lg) return { matches: [], error: "Liga unbekannt", updatedAt: new Date().toISOString() };
+  try {
+    const ms = await scoreboard(slug, days);
+    const st = lg.cup ? [] : await standings(slug).catch(() => []);
+    const matches = ms.map((m) => ({ ...m, league: lg.name, country: lg.country, model: build(m, st) })).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+    return { matches, updatedAt: new Date().toISOString() };
+  } catch (e) { return { matches: [], error: (e as Error).message, updatedAt: new Date().toISOString() }; }
+}
