@@ -15,8 +15,8 @@ module.exports = async (req, res) => {
     if (q.mode === 'markets') { // Marktkatalog: Nummer -> Name
       const m = await get('markets', {});
       const arr = Array.isArray(m) ? m : (m.data || Object.values(m));
-      const pick = arr.filter(x => /full time result|match winner|1x2|double chance|both teams|total goals|over\/under|draw no bet/i.test(JSON.stringify(x))).slice(0, 60);
-      return res.status(200).json({ total: arr.length, sampleKeys: Object.keys(arr[0] || {}), pick: pick.map(x => JSON.stringify(x).slice(0, 260)) });
+      const re = new RegExp(q.re || 'total', 'i'); const pick = arr.filter(x => x.sportId === 10 && x.period === 'fulltime' && !x.playerProp && re.test(x.marketName + ' ' + x.marketType)).slice(0, 80);
+      return res.status(200).json({ total: arr.length, sampleKeys: Object.keys(arr[0] || {}), pick: pick.map(x => x.marketId + '|' + x.marketName + '|h' + x.handicap + '|' + x.marketType + '|' + (x.outcomes || []).map(o => o.outcomeId + ':' + o.outcomeName).join(',')) });
     }
     if (q.mode === 'compact' && q.fixtureId) { // alle Stake-Märkte kompakt: Markt -> Ausgang -> Preis
       const o = await get('odds', { fixtureId: q.fixtureId, bookmakers: 'stake' });
