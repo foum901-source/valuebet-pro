@@ -18,11 +18,13 @@ function build(m: RawMatch, st: Awaited<ReturnType<typeof standings>>): Model | 
   const picks = [P("Ergebnis", "Heimsieg", mk["1X2"].home), P("Ergebnis", "Unentschieden", mk["1X2"].draw), P("Ergebnis", "Auswärtssieg", mk["1X2"].away),
     P("Tore", "Über 2,5", mk.overUnder[2.5].over), P("Tore", "Unter 2,5", mk.overUnder[2.5].under),
     P("Beide treffen", "Ja", mk.btts.yes), P("Beide treffen", "Nein", mk.btts.no), P("Doppelte Chance", "1X", mk.doubleChance["1X"]), P("Doppelte Chance", "X2", mk.doubleChance.X2)];
+  const soccer = !LEAGUES.find((x) => x.slug === m.slug)?.sport;
+  const shown = soccer ? picks : picks.filter((x) => x.market === "Ergebnis");
   // Torjäger-Schätzung: Anteil des Spielers an den Teamtoren dieser Saison mal erwartete Teamtore. Ignoriert Einsatzzeit, Elfmeter und Aufstellung.
   const scorers: Scorer[] = [];
   if (m.homeTop && h.gf > 0) scorers.push({ team: "home", name: m.homeTop.name, goals: m.homeTop.goals, p: 1 - Math.exp(-l.lh * Math.min(0.6, m.homeTop.goals / h.gf)) });
   if (m.awayTop && a.gf > 0) scorers.push({ team: "away", name: m.awayTop.name, goals: m.awayTop.goals, p: 1 - Math.exp(-l.la * Math.min(0.6, m.awayTop.goals / a.gf)) });
-  return { quality: l.quality, sample: l.sample, lh: l.lh, la: l.la, picks, scorers };
+  return { quality: l.quality, sample: l.sample, lh: l.lh, la: l.la, picks: shown, scorers: soccer ? scorers : [] };
 }
 /** Alle Spiele der nächsten Tage mit Modellrechnung. Fehlende Quellen werden gemeldet, nichts wird erfunden. */
 export async function getToday(): Promise<Today> {
@@ -31,7 +33,7 @@ export async function getToday(): Promise<Today> {
     try {
       const ms = await scoreboard(lg.slug);
       if (!ms.length) return;
-      const st = lg.cup ? [] : await standings(lg.slug).catch(() => { errors.push(`${lg.name}: Tabelle nicht verfügbar`); return []; });
+      const st = lg.cup || lg.noModel ? [] : await standings(lg.slug).catch(() => { errors.push(`${lg.name}: Tabelle nicht verfügbar`); return []; });
       ms.forEach((m) => matches.push({ ...m, league: lg.name, country: lg.country, model: build(m, st) }));
     } catch (e) { errors.push(`${lg.name}: ${(e as Error).message}`); }
   }));
@@ -62,7 +64,7 @@ export async function getLeague(slug: string, days = 14): Promise<{ matches: Mat
   if (!lg) return { matches: [], error: "Liga unbekannt", updatedAt: new Date().toISOString() };
   try {
     const ms = await scoreboard(slug, days);
-    const st = lg.cup ? [] : await standings(slug).catch(() => []);
+    const st = lg.cup || lg.noModel ? [] : await standings(slug).catch(() => []);
     const matches = ms.map((m) => ({ ...m, league: lg.name, country: lg.country, model: build(m, st) })).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
     return { matches, updatedAt: new Date().toISOString() };
   } catch (e) { return { matches: [], error: (e as Error).message, updatedAt: new Date().toISOString() }; }

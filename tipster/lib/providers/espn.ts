@@ -1,5 +1,6 @@
 // ESPN-Provider (inoffizielle, öffentliche Endpunkte). STATUS: Code geschrieben, live NICHT getestet (Testumgebung hat ESPN gesperrt).
-export type League = { slug: string; country: string; name: string; cup?: boolean };
+export type League = { slug: string; country: string; name: string; cup?: boolean; sport?: string; noModel?: boolean };
+export const sportPath = (slug: string) => LEAGUES.find((l) => l.slug === slug)?.sport ?? `soccer/${slug}`;
 export const LEAGUES: League[] = [
   { slug: "ger.1", country: "Deutschland", name: "Bundesliga" }, { slug: "ger.2", country: "Deutschland", name: "2. Bundesliga" },
   { slug: "esp.1", country: "Spanien", name: "La Liga" }, { slug: "esp.2", country: "Spanien", name: "La Liga 2" },
@@ -9,6 +10,7 @@ export const LEAGUES: League[] = [
   { slug: "ned.1", country: "Niederlande", name: "Eredivisie" }, { slug: "por.1", country: "Portugal", name: "Primeira Liga" }, { slug: "tur.1", country: "Türkei", name: "Süper Lig" },
   { slug: "uefa.champions", country: "International", name: "Champions League" }, { slug: "uefa.europa", country: "International", name: "Europa League" },
   { slug: "uefa.europa.conf", country: "International", name: "Conference League" }, { slug: "usa.1", country: "USA", name: "MLS" },
+  { slug: "nhl", country: "Eishockey", name: "NHL", sport: "hockey/nhl" }, { slug: "nba", country: "Basketball", name: "NBA", sport: "basketball/nba", noModel: true },
   { slug: "ger.3", country: "Deutschland", name: "3. Liga" }, { slug: "eng.3", country: "England", name: "League One" }, { slug: "eng.fa", country: "England", name: "FA Cup", cup: true }, { slug: "eng.league_cup", country: "England", name: "League Cup", cup: true },
   { slug: "ger.dfb_pokal", country: "Deutschland", name: "DFB-Pokal", cup: true }, { slug: "esp.copa_del_rey", country: "Spanien", name: "Copa del Rey", cup: true },
   { slug: "ita.coppa_italia", country: "Italien", name: "Coppa Italia", cup: true }, { slug: "fra.coupe_de_france", country: "Frankreich", name: "Coupe de France", cup: true },
@@ -31,7 +33,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
 export const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + i * 86400e3)));
 const top = (c: any): Scorer | undefined => { const l = c?.leaders?.find((x: any) => x.name === "goals")?.leaders?.[0]; const g = Number(l?.value); return l?.athlete?.displayName && Number.isFinite(g) && g > 0 ? { name: l.athlete.displayName, goals: g } : undefined; };
 export async function scoreboardDay(slug: string, date: string): Promise<RawMatch[]> {
-  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}`, 600);
+  const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, 600);
   const out: RawMatch[] = [];
   for (const ev of j.events ?? []) {
     const c = ev.competitions?.[0];
@@ -46,7 +48,7 @@ export async function scoreboardDay(slug: string, date: string): Promise<RawMatc
   return out;
 }
 export async function standings(slug: string): Promise<Standing[]> {
-  const j = await getJson(`${B}/v2/sports/soccer/${slug}/standings`, 3600);
+  const j = await getJson(`${B}/v2/sports/${sportPath(slug)}/standings`, 3600);
   const entries = (j.children ?? []).flatMap((c: any) => c.standings?.entries ?? []);
   return entries.map((e: any) => {
     const s = (n: string) => Number((e.stats ?? []).find((x: any) => x.name === n)?.value);
