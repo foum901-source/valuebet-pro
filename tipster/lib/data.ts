@@ -38,7 +38,7 @@ const q = { gut: 3, mittel: 2, niedrig: 1 } as const;
 export function topPicks(ms: Match[], k = 5): (Pick & { m: Match; quality: Model["quality"] })[] {
   return ms.filter((m) => m.state === "pre" && m.model && q[m.model.quality] >= 2)
     .flatMap((m) => m.model!.picks.map((p) => ({ ...p, m, quality: m.model!.quality })))
-    .filter((p) => p.prob >= 0.55 && p.prob < 0.97).sort((a, b) => b.prob - a.prob)
+    .filter((p) => p.market !== "Doppelte Chance" && p.prob >= 0.55 && p.prob < 0.9).sort((a, b) => b.prob - a.prob)
     .filter((p, i, arr) => arr.findIndex((x) => x.matchId === p.matchId) === i).slice(0, k);
 }
 export function topCombos(picks: ReturnType<typeof topPicks>, size = 3, k = 3) {
