@@ -10,6 +10,6 @@ export async function GET() {
       .flatMap((m) => m.model!.picks.map((p) => ({ fixture_id: m.id, league: m.slug, home: m.home, away: m.away, kickoff: m.kickoff, market: p.market, selection: p.pick.replace(",", "."), odds: Number(p.fair.toFixed(3)), model_prob: Number(p.prob.toFixed(5)), source: "modell" })))
       .filter((r) => r.odds > 1 && r.model_prob > 0 && r.model_prob < 1);
     for (let i = 0; i < rows.length; i += 400) await rest("predictions?on_conflict=fixture_id,market,selection", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: JSON.stringify(rows.slice(i, i + 400)) });
-    return Response.json({ spiele: new Set(rows.map((r) => r.fixture_id)).size, tipps: rows.length });
+    return Response.json({ spiele: new Set(rows.map((r) => r.fixture_id)).size, tipps: rows.length, geladen: t.matches.length, mitModell: t.matches.filter((m) => m.model).length, fehler: t.errors.slice(0, 8) });
   } catch (e) { return Response.json({ fehler: (e as Error).message }, { status: 500 }); }
 }
