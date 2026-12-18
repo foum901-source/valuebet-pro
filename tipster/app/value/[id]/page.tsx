@@ -3,6 +3,7 @@ import { fixtures, stakeOdds } from "@/lib/providers/oddspapi";
 import { analyse } from "@/lib/value";
 import { Top, Badge, pct } from "@/components/Ui";
 import { timeOf } from "@/lib/data";
+import { loadCalibration, saveTips, dbReady } from "@/lib/db";
 export const revalidate = 10800;
 export default async function ValueMatch({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -10,7 +11,10 @@ export default async function ValueMatch({ params }: { params: Promise<{ id: str
   if (!f) notFound();
   let odds = null, err = "";
   try { odds = await stakeOdds(id); } catch (e) { err = (e as Error).message; }
-  const an = odds ? await analyse(f.home, f.away, odds) : null;
+  const cal = dbReady() ? await loadCalibration().catch(() => null) : null;
+  const an = odds ? await analyse(f.home, f.away, odds, "eng.1", cal) : null;
+  // Tipps mit positivem Value für das spätere Lernen speichern (doppelte werden ignoriert)
+  if (an && dbReady()) await saveTips(an.rows.filter((r) => r.ev > 0.03).map((r) => ({ fixture_id: id, league: "eng.1", home: f.home, away: f.away, kickoff: f.start, market: r.market, selection: r.pick, odds: r.odds, model_prob: r.prob, ev: r.ev, stake_pct: r.kelly * 100 }))).catch(() => {});
   return (<>
     <Top />
     <div className="hero"><small>Stake · {timeOf(f.start)}</small><h1>{f.home} – {f.away}</h1></div>

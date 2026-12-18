@@ -18,8 +18,8 @@ async function getJson(url: string, revalidate: number) {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-export async function scoreboard(slug: string): Promise<RawMatch[]> {
-  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard`, 120);
+export async function scoreboard(slug: string, date?: string): Promise<RawMatch[]> {
+  const j = await getJson(`${B}/site/v2/sports/soccer/${slug}/scoreboard${date ? `?dates=${date}` : ""}`, date ? 600 : 120);
   const out: RawMatch[] = [];
   for (const ev of j.events ?? []) {
     const c = ev.competitions?.[0];
