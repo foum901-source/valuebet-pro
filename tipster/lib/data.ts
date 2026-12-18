@@ -1,4 +1,4 @@
-import { LEAGUES, scoreboard, standings, RawMatch } from "./providers/espn";
+import { LEAGUES, scoreboard, scoreboardDay, standings, RawMatch } from "./providers/espn";
 import { scoreMatrix, markets, lambdas } from "./engine/poisson";
 import { fairOdds, combo } from "./engine/odds";
 export { LEAGUES };
@@ -68,4 +68,19 @@ export async function getLeague(slug: string, days = 14): Promise<{ matches: Mat
     const matches = ms.map((m) => ({ ...m, league: lg.name, country: lg.country, model: build(m, st) })).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
     return { matches, updatedAt: new Date().toISOString() };
   } catch (e) { return { matches: [], error: (e as Error).message, updatedAt: new Date().toISOString() }; }
+}
+
+/** Alle Ligen an einem einzelnen Tag (YYYYMMDD). Ein Abruf pro Liga, 10 Minuten zwischengespeichert. */
+export async function getDay(date: string): Promise<Today> {
+  const errors: string[] = [], matches: Match[] = [];
+  await Promise.all(LEAGUES.map(async (lg) => {
+    try {
+      const ms = await scoreboardDay(lg.slug, date);
+      if (!ms.length) return;
+      const st = lg.cup || lg.noModel ? [] : await standings(lg.slug).catch(() => []);
+      ms.forEach((m) => matches.push({ ...m, league: lg.name, country: lg.country, model: build(m, st) }));
+    } catch (e) { errors.push(`${lg.name}: ${(e as Error).message}`); }
+  }));
+  matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  return { matches, errors, updatedAt: new Date().toISOString() };
 }
