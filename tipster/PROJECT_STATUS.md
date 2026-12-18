@@ -13,3 +13,8 @@ Zweig: `tipster-v2` (Produktion `main` bleibt unverändert). Ordner: `tipster/` 
 | KI (Gemini/OpenAI, Briefing, Chat) | EXTERNER ZUGANG BENÖTIGT |
 | News, Benachrichtigungen, PWA, Admin, Team-Bereich | NOCH OFFEN |
 Hinweis: Die alte App (`index.html`, `api/`) prüft die PIN nur im Browser und muss abgelöst werden.
+
+## Stand 18.12.2026 (Abend)
+- Stake-Quoten über OddsPapi live geprüft (132 Märkte pro Spiel). Zugeordnet: 1X2, Doppelte Chance, Beide treffen, Über/Unter 0,5-4,5.
+- Value Scanner (/value) für Premier League gebaut; Quoten erst beim Öffnen eines Spiels (Kontingent 250/Monat).
+- Offen: weitere Liga-IDs bei OddsPapi, Deployment der Next-App (eigenes Vercel-Projekt, Root `tipster`), Wettbuch, Login, ESPN-Feldnamen live prüfen.
