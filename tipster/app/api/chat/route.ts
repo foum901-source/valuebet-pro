@@ -20,7 +20,7 @@ export async function POST(req: Request) {
       "BILANZ NACH MARKT (n = ausgewertete Tipps, erwartet = Modellschnitt, tatsächlich = Trefferquote, Gewinn in Einsätzen):", ...cal.filter((c) => c.n > 0).map((c) => `- ${c.market} ${c.league}: n=${c.n}, erwartet ${pc(c.erwartet ?? 0)}, tatsächlich ${pc(c.tatsaechlich ?? 0)}, Gewinn ${c.einheiten_gewinn.toFixed(1)}`), cal.some((c) => c.n > 0) ? "" : "(noch keine ausgewerteten Tipps, die App lernt erst nach den ersten Ergebnissen)",
       "LETZTE ERGEBNISSE:", ...hist.map((t) => `- ${t.home} ${t.result_home}:${t.result_away} ${t.away}, ${t.market} ${t.selection} -> ${t.status}`),
     ].join("\n");
-    const [cmd, ...rest] = msg.split(/\s+/); const arg = rest.join(" ");
+    const [cmd, ...words] = msg.split(/\s+/); const arg = words.join(" ");
     const task = cmd === "/tipps" ? "Nenne die besten offenen Tipps in einer kurzen Liste und je einem Satz zum Risiko."
       : cmd === "/bilanz" ? "Fasse die Bilanz zusammen und sage ehrlich, wie belastbar sie bei so wenigen Daten ist."
       : cmd === "/risiko" ? "Erkläre die wichtigsten Risiken dieser Tipps und was das Modell nicht weiß. Sage, was die Bilanz über Überschätzung zeigt."
