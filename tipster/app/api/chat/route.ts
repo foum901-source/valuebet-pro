@@ -1,19 +1,19 @@
-import { timingSafeEqual } from "node:crypto";
 import { ask, SYSTEM, aiReady } from "@/lib/ai";
-import { loadCalibration, openTips, recentSettled, dbReady } from "@/lib/db";
+import { loadCalibration, openTips, recentSettled, dbReady, rest } from "@/lib/db";
 export const dynamic = "force-dynamic";
-const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 const pc = (x: number) => `${(x * 100).toFixed(0)} %`;
+const DAILY_LIMIT = 60; // Schutz vor Missbrauch: höchstens 60 Fragen pro Tag für alle zusammen (schützt dein OpenAI-Guthaben)
 export async function POST(req: Request) {
-  const pin = process.env.APP_PIN?.trim();
-  if (!pin) return Response.json({ text: "Der Chat ist noch gesperrt: In Vercel fehlt die Variable APP_PIN (ein selbst gewählter Code)." }, { status: 503 });
   const b = await req.json().catch(() => ({}));
-  if (typeof b.pin !== "string" || !same(b.pin, pin)) return Response.json({ text: "Falscher Code." }, { status: 401 });
   const msg = String(b.message ?? "").trim().slice(0, 500);
   if (!msg) return Response.json({ text: "Bitte eine Frage oder einen Befehl eingeben, zum Beispiel /tipps." });
   if (!aiReady()) return Response.json({ text: "Die KI ist noch nicht verbunden: In Vercel fehlt OPENAI_API_KEY." }, { status: 503 });
   if (!dbReady()) return Response.json({ text: "Der Speicher ist noch nicht verbunden: In Vercel fehlt SUPABASE_SECRET_KEY." }, { status: 503 });
   try {
+    const day = new Date(); day.setUTCHours(0, 0, 0, 0);
+    const used = await rest<{ id: string }[]>(`chat_log?select=id&created_at=gte.${day.toISOString()}&limit=${DAILY_LIMIT + 1}`);
+    if (used.length >= DAILY_LIMIT) return Response.json({ text: `Das Tageslimit von ${DAILY_LIMIT} Fragen ist erreicht. Morgen geht es weiter.` }, { status: 429 });
+    await rest("chat_log", { method: "POST", prefer: "return=minimal", body: JSON.stringify({ message: msg }) });
     const [tips, cal, hist] = await Promise.all([openTips(8), loadCalibration(), recentSettled(10)]);
     const daten = [
       "OFFENE TIPPS (Modell gegen Stake-Quote):", ...tips.map((t) => `- ${t.home} – ${t.away} (${t.kickoff.slice(0, 16).replace("T", " ")} UTC) ${t.market}: ${t.selection}, Quote ${t.odds}, Modell ${pc(t.model_prob)}, Value ${((t.ev ?? 0) * 100).toFixed(1)} %`), tips.length ? "" : "(keine offenen Tipps gespeichert)",
