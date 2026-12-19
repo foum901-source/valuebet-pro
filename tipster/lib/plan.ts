@@ -21,3 +21,5 @@ export function creditsForTip(correct: boolean, dayStreakLen: number): number {
   return CREDIT_RULES.richtigerTipp + (dayStreakLen >= 3 ? CREDIT_RULES.tagesSerie3 : 0);
 }
 export const canRedeem = (balance: number, r: Reward) => Number.isFinite(balance) && balance >= r.cost;
+/** Credits aus einem bewerteten Tipp: richtig = 5, plus 10 bei Serien-Boost (mindestens 3 richtige in Folge). */
+export const creditsForScored = (s: { correct: boolean; mult: number }) => (s.correct ? CREDIT_RULES.richtigerTipp + (s.mult > 1 ? CREDIT_RULES.tagesSerie3 : 0) : 0);

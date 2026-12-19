@@ -17,3 +17,9 @@ Nur verdient (richtiger Tipp, Serien, Level), nie kaufbar, keine Auszahlung, kei
 - Credits einlösen gegen App-Funktionen ist der unkritischere Weg, solange sie nicht kaufbar oder auszahlbar sind.
 - Analysen nicht als sichere Tipps oder Gewinnversprechen bewerben. Keine Bookmaker-Links. 18+.
 - Offen für die Anwältin: Werbung (TikTok), Abo-Bedingungen und Widerruf, Impressum, Datenschutz, Nutzerinhalte.
+
+## Ergänzung 19.12. 03:12 (Wunsch des Betreibers)
+- Free soll großzügig sein, damit Nutzer davon erzählen: alle Spiele sehen, tägliche Tagesanalyse (Tagesüberblick) kostenlos, kostenloser Fortschrittspfad (Level, Serien, Credits).
+- Premium zieht über echten, sichtbaren Mehrwert (siehe oben), nicht über Druck. Umgesetzt wird ein ehrlicher Upsell: Premium-Bereiche sind in Free als Vorschau mit klarer Beschreibung zu sehen ("Das bekommst du mit Premium"), ohne künstliche Verknappung, ohne Fake-Countdowns, ohne Schuldgefühle.
+- Grund: Irreführende Dringlichkeit und Druck sind nach UWG angreifbar und kosten Vertrauen, das hier das Hauptkapital ist. Die Anwältin soll Preisangaben und Abo-Bedingungen prüfen.
+- Marketing-Ideen (TikTok): Wochenrückblick-Karte, "Überraschung der Woche", Bilanz offen zeigen, auch Fehlschläge. Keine Gewinnversprechen.
