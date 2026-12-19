@@ -1,0 +1,33 @@
+import { describe, it, expect } from "vitest";
+import { matchesQuery, quickDays, groupByTime, berlinYmd } from "../lib/home";
+import { parseSaved, pushRecent, toggleSaved, MAX_RECENT } from "../lib/saved";
+const m = { home: "FC Bayern München", away: "Köln", league: "Bundesliga" };
+describe("Suche", () => {
+  it("findet ohne Groß-/Kleinschreibung und Akzente", () => { expect(matchesQuery(m, "munchen")).toBe(true); expect(matchesQuery(m, "KOLN")).toBe(true); expect(matchesQuery(m, "bundes")).toBe(true); });
+  it("leer trifft alles, Unbekanntes nichts", () => { expect(matchesQuery(m, "  ")).toBe(true); expect(matchesQuery(m, "arsenal")).toBe(false); });
+});
+describe("Schnellfilter", () => {
+  it("Mittwoch: Wochenende ist Sa+So", () => { expect(quickDays("wochenende", new Date("2026-12-16T12:00:00Z"))).toEqual(["20261219", "20261220"]); });
+  it("Samstag: heute und morgen, Sonntag: nur heute", () => { expect(quickDays("wochenende", new Date("2026-12-19T12:00:00Z"))).toEqual(["20261219", "20261220"]); expect(quickDays("wochenende", new Date("2026-12-20T12:00:00Z"))).toEqual(["20261220"]); });
+  it("heute und morgen", () => { const n = new Date("2026-12-19T12:00:00Z"); expect(quickDays("heute", n)).toEqual(["20261219"]); expect(quickDays("morgen", n)).toEqual(["20261220"]); });
+  it("rechnet nach Berliner Zeit", () => { expect(berlinYmd(new Date("2026-12-19T23:30:00Z"))).toBe("20261220"); });
+});
+describe("Gruppierung nach Uhrzeit", () => {
+  it("sortiert und fasst gleiche Zeit zusammen, ungültige ans Ende", () => {
+    const g = groupByTime([{ kickoff: "2026-12-19T17:30:00Z" }, { kickoff: "kaputt" }, { kickoff: "2026-12-19T14:30:00Z" }, { kickoff: "2026-12-19T14:30:00Z" }]);
+    expect(g.map((x) => [x.label, x.matches.length])).toEqual([["15:30", 2], ["18:30", 1], ["Zeit unbekannt", 1]]);
+  });
+});
+describe("Gemerkte Spiele", () => {
+  const a = { id: "ger.1:123", title: "A – B", kickoff: "2026-12-19T14:30:00Z" };
+  it("verwirft Ungültiges beim Lesen", () => { expect(parseSaved("kein json", 5)).toEqual([]); expect(parseSaved(JSON.stringify([a, { id: "x", title: "t", kickoff: "2026-01-01" }, a]), 5)).toEqual([a]); });
+  it("zuletzt angesehen: neuester zuerst, keine Doppelten, Obergrenze", () => {
+    let l = [] as ReturnType<typeof parseSaved>;
+    for (let i = 0; i < 12; i++) l = pushRecent(l, { ...a, id: `ger.1:${i}` });
+    l = pushRecent(l, { ...a, id: "ger.1:5" });
+    expect(l.length).toBe(MAX_RECENT); expect(l[0].id).toBe("ger.1:5"); expect(new Set(l.map((x) => x.id)).size).toBe(l.length);
+  });
+  it("Merkliste schaltet um und entfernt Markup", () => {
+    const on = toggleSaved([], { ...a, title: "<b>X</b>" }); expect(on[0].title).toBe("bX/b"); expect(toggleSaved(on, a)).toEqual([]);
+  });
+});

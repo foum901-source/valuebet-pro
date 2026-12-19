@@ -3,6 +3,7 @@ import { getToday, timeOf } from "@/lib/data";
 import { Top, PickCard, MatchRow, Badge, pct } from "@/components/Ui";
 import Age from "@/components/Age";
 import VoteBox from "@/components/VoteBox";
+import { RecentTrack } from "@/components/Saved";
 import { rest, dbReady } from "@/lib/db";
 import { vorherSorted, statusText, type VorherRow } from "@/lib/vorher";
 import { lineupsStamped, LEAGUES as ESPN_LEAGUES } from "@/lib/providers/espn";
@@ -20,6 +21,7 @@ export default async function Spiel({ params }: { params: Promise<{ id: string }
   return (
     <>
       <Top updatedAt={t.updatedAt} />
+      <RecentTrack item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} />
       <div className="hero"><small>{m.league} · {timeOf(m.kickoff)}</small><h1>{m.home} – {m.away}</h1></div>
       <MatchRow m={m} />
       {vorher.length > 0 && <><h2>Vorher gesagt</h2><div className="card">{vorher.map((r) => <div key={r.selection} className="row"><span>{r.selection} <span className="mu">· {statusText(r.status)}</span></span><b>{pct(Number(r.model_prob))}</b></div>)}<div className="mu" style={{ marginTop: 6 }}>Diese Werte wurden vor Spielbeginn gespeichert und danach nicht verändert. Quelle: eigenes Tormodell.</div></div></>}

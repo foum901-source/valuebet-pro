@@ -94,3 +94,18 @@ nav.bottom .on:before{content:"";position:absolute;top:0;left:30%;right:30%;heig
 
 html[data-spoiler="1"] .score{filter:blur(7px);user-select:none}
 html[data-spoiler="1"] details[open] .score{filter:none}
+html[data-theme="light"]{--bg:#f4f6f9;--s1:#ffffff;--s2:#e8edf3;--bd:#d3dbe6;--tx:#1b2430;--mu:#5a6b7f;--ac:#dce4ef;--hd:#0e1620;--gold:#a9781c;--gold2:#8a5f0f;--sh:0 1px 0 rgba(255,255,255,.6) inset,0 8px 22px rgba(30,45,70,.12);color-scheme:light}
+html[data-theme="light"] .hero{color:#e9eef4}html[data-theme="light"] .hero h1,html[data-theme="light"] .hero small{color:#f3f6fa}
+html[data-theme="light"] .card{background:linear-gradient(180deg,#ffffff,#f7f9fc);border-top-color:#e3e9f1}
+html[data-theme="light"] nav.bottom{background:rgba(255,255,255,.88)}
+html[data-theme="light"] .bar{background:#dfe6ef}
+html[data-theme="light"] .bar:after,html[data-theme="light"] .tri:after{opacity:.35}
+html[data-theme="light"] .pill.on,html[data-theme="light"] .day.on,html[data-theme="light"] .odds{color:#fff;background:linear-gradient(180deg,#c28d2a,#a9781c)}
+html[data-theme="light"] .day.on small,html[data-theme="light"] .day.on b{color:#fff}
+.ptr{display:flex;align-items:flex-end;justify-content:center;color:var(--mu);font-size:13px;padding-bottom:6px;overflow:hidden}
+.loadlogo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:60vh}
+.loadlogo svg{width:64px;height:64px}.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.search{display:flex;gap:8px;margin:0 0 10px}.search input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:16px}.search button{padding:0 16px;border-radius:12px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-weight:600}
+.tgroup{border-bottom:2px solid var(--gold);padding:8px 4px;margin:14px 0 8px;font-weight:700;color:var(--hd)}

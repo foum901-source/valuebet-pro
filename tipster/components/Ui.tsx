@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Age from "@/components/Age";
+import { SaveStar } from "@/components/Saved";
 import { Match, Pick, timeOf } from "@/lib/data";
 import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
@@ -53,7 +54,7 @@ export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: bool
   return (
     <details className="card mx">
       <summary>
-        <div className="row"><b className="tm"><Logo src={m.homeLogo} />{m.home}</b>{live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{whenOf(m.kickoff)}</span>}</div>
+        <div className="row"><b className="tm"><Logo src={m.homeLogo} />{m.home}</b><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{whenOf(m.kickoff)}</span>}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
         <div className="row"><b className="tm"><Logo src={m.awayLogo} />{m.away}</b>{m.state !== "pre" && <b className="score">{m.homeScore} : {m.awayScore}</b>}</div>
         {showLeague && <div className="mu" style={{ marginTop: 4 }}>{m.league}</div>}
         {m.state === "pre" && h !== undefined && d !== undefined && a !== undefined && (<>
