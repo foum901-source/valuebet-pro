@@ -1,6 +1,7 @@
 import { cronAllowed, denied } from "@/lib/cron";
 import { rest, dbReady } from "@/lib/db";
 import { getDay, topPicks, timeOf } from "@/lib/data";
+import { pollUpdates } from "@/lib/tgpoll";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 type State = { chat_id: number | null; update_offset: number; last_sent: string | null };
@@ -12,13 +13,9 @@ export async function GET(req: Request) {
   if (!dbReady()) return Response.json({ status: "Datenbank nicht verbunden" });
   try {
     const [st] = await rest<State[]>("tg_state?id=eq.1&select=chat_id,update_offset,last_sent");
-    let { chat_id, update_offset } = st;
-    const u = await (await api("getUpdates", { offset: update_offset, timeout: 0, allowed_updates: ["message"] })).json();
-    if (!u.ok) return Response.json({ status: "Telegram lehnt den Token ab" });
-    for (const x of u.result ?? []) {
-      update_offset = x.update_id + 1;
-      if (chat_id == null && x.message?.chat?.type === "private") { chat_id = x.message.chat.id; await api("sendMessage", { chat_id, text: "Verbunden. Ab jetzt bekommst du hier die Alarme von ValueBet Pro." }); }
-    }
+    const pu = await pollUpdates(st);
+    if (!pu.ok) return Response.json({ status: "Telegram lehnt den Token ab" });
+    const { chat_id, update_offset } = pu;
     const today = new Date().toISOString().slice(0, 10);
     let sent = false;
     if (chat_id != null && st.last_sent !== today) {
