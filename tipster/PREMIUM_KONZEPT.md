@@ -35,3 +35,8 @@ Rechtlich kritisch: Bezahlter Pass plus erspielbare Echtgeld-Gutscheine kann als
 - Echtgeld-Auszahlung pro Spiel (wie bei Token-Seiten): nicht bauen. Steuer, Zahlungsdienste-Recht, Jugendschutz und Plattform-Regeln machen das ohne Fachleute zu riskant.
 - Pass+ als eigenes Produkt (kaufbar, auch für Free-Nutzer): Pfad aus Aufgaben, Credits und Rahmen/Titeln; Belohnungen ohne Geldwert. Gutscheine nur nach Anwaltsfreigabe.
 - Bindung ja, Sucht-Mechanik nein: kein Dauerdruck, keine Verlust-Angst-Timer, keine Streak-Strafen, die zum Spielen nötigen. Das zielt auf ein Publikum mit Glücksspiel-Nähe und ist ethisch und rechtlich (Jugend-/Spielerschutz) heikel; Streaks bleiben Bonus, kein Verlust.
+
+## Kosmetik und VIP (Ergänzung 19.12. 03:23)
+Optional und nur Optik: Namensfarben, VIP-Abzeichen, Avatare, Rahmen (`lib/kosmetik.ts`, inaktiv). Kaufbar mit Credits oder später für Geld. Kein Vorteil bei Punkten oder Analysen. Analysen bleiben nur im Abo.
+Credits gegen echte Waren (z. B. PSN-Gutschein): bewusst noch NICHT gebaut. Das ist Auszahlung mit Geldwert, wenn auch über Aufgaben statt Zufall: vorher Anwalt (Werbe-/Glücksspielrecht, Steuer, Jugendschutz, Anbieter-Bedingungen der Gutscheine). Wenn freigegeben, kommt es als weiterer Eintrag in `REWARDS`, nur im Pfad mit festen Aufgaben.
+Besprechung mit Noah morgen ab 19 Uhr.
