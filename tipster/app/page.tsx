@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LEAGUES, getDay, topPicks, topCombos } from "@/lib/data";
 import { Top, PickCard, MatchRow, pct } from "@/components/Ui";
+import PollCard from "@/components/PollCard";
 import { FavStar, FavOnlyPill, FavSection, FavEmpty } from "@/components/Fav";
 export const revalidate = 120;
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
@@ -20,6 +21,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   return (
     <>
       <Top updatedAt={t.updatedAt} />
+      <PollCard />
       <div className="scroll days">{days.map((d, i) => { const k = ymd(d); return (
         <Link key={k} href={href({ d: k })} className={`day ${k === sel ? "on" : ""}`}><small>{i === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short", timeZone: "Europe/Berlin" })}</small><b>{d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })}</b></Link>); })}</div>
       <div className="scroll">{SPORTS.map(([k, l]) => <Link key={k} href={href({ s: k })} className={`pill ${k === sport ? "on" : ""}`}>{l}</Link>)}
