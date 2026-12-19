@@ -31,13 +31,15 @@ export async function POST(req: Request) {
     if (b.a === "like") {
       const author = await rest<{ device_id: string }[]>(`profiles?nick=eq.${encodeURIComponent(String(b.nick ?? "").slice(0, 20))}&select=device_id&limit=1`);
       const a = author[0]?.device_id; if (!a || a === d.id) return Response.json({ text: "Eigene Tipps kannst du nicht liken." }, { status: 400 });
+      const has = await rest<unknown[]>(`tips?device_id=eq.${a}&fixture_id=eq.${q}&select=device_id&limit=1`);
+      if (!has.length) return Response.json({ text: "Dieser Tipp existiert nicht." }, { status: 404 });
       const ex = await rest<unknown[]>(`tip_likes?author_id=eq.${a}&fixture_id=eq.${q}&voter_id=eq.${d.id}&select=voter_id&limit=1`);
       if (ex.length) await rest(`tip_likes?author_id=eq.${a}&fixture_id=eq.${q}&voter_id=eq.${d.id}`, { method: "DELETE", prefer: "return=minimal" });
-      else await rest("tip_likes", { method: "POST", prefer: "return=minimal", body: JSON.stringify({ author_id: a, fixture_id: b.f, voter_id: d.id }) });
+      else await rest("tip_likes", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: JSON.stringify({ author_id: a, fixture_id: b.f, voter_id: d.id }) });
       return Response.json({ ok: true });
     }
     const m = (await getToday().catch(() => null))?.matches.find((x) => x.id === b.f);
-    if (!m?.model || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit Modellrechnung möglich." }, { status: 409 });
+    if (!m?.model || m.slug === "nhl" || m.model.quality === "niedrig" || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit auswertbarer Modellrechnung möglich (nicht bei niedriger Datenqualität)." }, { status: 409 });
     let pick: unknown = b.pick, reason: string | null = null, copiedFrom: string | null = null;
     if (b.a === "copy") {
       const author = await rest<{ device_id: string }[]>(`profiles?nick=eq.${encodeURIComponent(String(b.nick ?? "").slice(0, 20))}&select=device_id&limit=1`);

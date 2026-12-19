@@ -12,7 +12,8 @@ export const nickMap = async (ids: string[]): Promise<Map<string, string>> => {
 import { isMuted, penaltyHours } from "@/lib/moderation";
 /** Ende der Stummschaltung (ISO) oder null. */
 export async function mutedUntil(id: string): Promise<string | null> {
-  const r = await rest<{ until: string | null }[]>(`penalties?device_id=eq.${id}&select=until&limit=1`).catch(() => []);
+  /* Bei Datenbankfehler wird geworfen (fail-closed): Aufrufer antworten dann mit 503 statt jemanden schreiben zu lassen. */
+  const r = await rest<{ until: string | null }[]>(`penalties?device_id=eq.${id}&select=until&limit=1`);
   return isMuted(r[0]?.until) ? r[0]!.until : null;
 }
 /** Neue Verwarnung: 1. Mal 1 Stunde, 2. Mal 3 Stunden, ab dem 3. Mal 6 Stunden. */

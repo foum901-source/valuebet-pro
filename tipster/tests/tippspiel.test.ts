@@ -30,3 +30,22 @@ describe("Moderation", () => {
   it("Strafstufen und Stummschaltung", () => { expect([1, 2, 3, 9].map(penaltyHours)).toEqual([1, 3, 6, 6]); expect(isMuted(new Date(Date.now() + 5000).toISOString())).toBe(true); expect(isMuted(null)).toBe(false); expect(isMuted("2020-01-01T00:00:00Z")).toBe(false); });
   it("Spitznamen", () => { expect(validNick("Noah_10")).toBe(true); expect(validNick("A")).toBe(false); expect(validNick("Admin")).toBe(false); expect(validNick("Host Max")).toBe(false); expect(validNick(" x ")).toBe(false); expect(validNick("<b>")).toBe(false); expect(validNick("Arschloch")).toBe(false); });
 });
+
+import { dayStreak as ds, scoreTips as st } from "../lib/tippspiel";
+import { validNick as vn } from "../lib/moderation";
+describe("Review-Fixes", () => {
+  it("Serie über Zeitumstellung (Herbst und Frühjahr)", () => {
+    expect(ds(["2027-10-30T10:00:00Z", "2027-10-31T10:00:00Z"], new Date("2027-10-31T22:30:00Z"))).toBe(2);
+    expect(ds(["2027-03-27T10:00:00Z", "2027-03-28T10:00:00Z", "2027-03-29T10:00:00Z"], new Date("2027-03-28T22:30:00Z"))).toBe(3);
+  });
+  it("gleicher Anstoß: Ergebnis hängt nicht von der Eingabereihenfolge ab", () => {
+    const t = (f: string, pick: "H" | "A") => ({ device_id: "d", fixture_id: f, pick, prob: 0.5, kickoff: "2026-12-19T15:00:00Z" });
+    const out = new Map<string, "H" | "A">([["a", "H"], ["b", "H"]]);
+    const x = st([t("a", "H"), t("b", "A")], out).map((s) => s.points), y = st([t("b", "A"), t("a", "H")], out).map((s) => s.points);
+    expect(x).toEqual(y);
+  });
+  it("reservierte Namen nur am Wortanfang", () => {
+    expect(vn("Ghost")).toBe(true); expect(vn("Badminton")).toBe(true);
+    expect(vn("Admin")).toBe(false); expect(vn("Der Admin")).toBe(false); expect(vn("Host_1")).toBe(false);
+  });
+});

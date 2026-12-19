@@ -18,7 +18,7 @@ export function scoreTips(tips: Tip[], outcomes: Map<string, TipPick>): Scored[]
   const out: Scored[] = [];
   for (const list of byDev.values()) {
     let run = 0;
-    for (const tip of list.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff))) {
+    for (const tip of list.sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff) || a.fixture_id.localeCompare(b.fixture_id))) {
       const correct = outcomes.get(tip.fixture_id) === tip.pick;
       run = correct ? run + 1 : 0;
       const base = correct ? pointsFor(tip.prob) : 0, mult = correct ? streakBoost(run) : 1;
@@ -54,7 +54,11 @@ export const tierName = (level: number) => TIERS[Math.min(TIERS.length - 1, Math
 /** Tage in Folge (Berliner Datum) mit mindestens einem Tipp, endend heute oder gestern. */
 export function dayStreak(createdAts: string[], now: Date = new Date()): number {
   const days = new Set(createdAts.filter((x) => Number.isFinite(Date.parse(x))).map(day));
-  let d = new Date(now.getTime()); if (!days.has(day(d.toISOString()))) d = new Date(d.getTime() - 86400e3);
-  let n = 0; while (days.has(day(d.toISOString()))) { n++; d = new Date(d.getTime() - 86400e3); }
+  // Über Kalenderdaten statt 24-Stunden-Schritte, damit Zeitumstellungen nichts verschieben.
+  const [y, m, d0] = day(now.toISOString()).split("-").map(Number);
+  let t = Date.UTC(y, m - 1, d0);
+  const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  if (!days.has(iso(t))) t -= 86400e3;
+  let n = 0; while (days.has(iso(t))) { n++; t -= 86400e3; }
   return n;
 }

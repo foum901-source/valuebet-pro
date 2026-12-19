@@ -10,8 +10,10 @@ export const hasLink = (text: string) => /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|
 export const penaltyHours = (strikes: number) => (strikes <= 1 ? 1 : strikes === 2 ? 3 : 6);
 export const isMuted = (until: string | null | undefined, now = Date.now()) => !!until && Date.parse(until) > now;
 const RESERVED = ["admin", "host", "valuebet", "claude", "moderator", "support", "tipster"];
+/** Reservierte Namen nur am Wortanfang (Admin, Admin123, Der Admin), nicht mitten im Wort (Ghost, Badminton). */
+export const reserved = (t: string) => { const n = normalizeText(t); return RESERVED.some((r) => n.replace(/\s/g, "").startsWith(r) || n.split(/[\s_-]+/).some((w) => w.startsWith(r))); };
 export function validNick(n: unknown): n is string {
   if (typeof n !== "string") return false;
   const t = n.trim();
-  return t === n && t.length >= 2 && t.length <= 20 && /^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(t) && !hasInsult(t) && !hasLink(t) && !RESERVED.some((r) => normalizeText(t).replace(/\s/g, "").includes(r));
+  return t === n && t.length >= 2 && t.length <= 20 && /^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(t) && !hasInsult(t) && !hasLink(t) && !reserved(t);
 }
