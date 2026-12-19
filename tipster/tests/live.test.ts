@@ -27,3 +27,28 @@ describe("live", () => {
     expect(liveDates("kaputt")).toEqual([]);
   });
 });
+import { resolveLive, liveFrom } from "../lib/live";
+describe("resolveLive", () => {
+  const known = new Set(["eng.1"]);
+  const m = (id: string, state: "pre" | "in" | "post" = "in") => ({ id, state, clock: "12'", homeScore: 1, awayScore: 0 });
+  const item = (id: string) => ({ id, kickoff: "2026-12-19T19:00:00Z" });
+  it("findet ein Spiel mit Abrufzeit seiner Quelle", async () => {
+    const r = await resolveLive([item("eng.1:111111")], known, async () => ({ matches: [m("eng.1:111111")], fetchedAt: "2026-12-19T20:00:05Z" }));
+    expect(r.items).toEqual([{ ...liveFrom(m("eng.1:111111")), fetchedAt: "2026-12-19T20:00:05Z" }]);
+    expect(r.missing).toEqual([]); expect(r.failed).toEqual([]);
+  });
+  it("sucht am Vortag weiter", async () => {
+    const r = await resolveLive([item("eng.1:111111")], known, async (_s, d) => d === "20261218" ? { matches: [m("eng.1:111111")], fetchedAt: "x" } : { matches: [], fetchedAt: "x" });
+    expect(r.items.length).toBe(1);
+  });
+  it("trennt nicht gefundene, fehlgeschlagene und unbekannte Ligen", async () => {
+    const r = await resolveLive([item("eng.1:111111"), item("eng.1:222222"), item("xx.9:333333")], known, async () => { throw new Error("down"); });
+    expect(r.items).toEqual([]); expect(r.failed.sort()).toEqual(["eng.1:111111", "eng.1:222222"]); expect(r.missing).toEqual(["xx.9:333333"]);
+    const r2 = await resolveLive([item("eng.1:111111")], known, async () => ({ matches: [], fetchedAt: "x" }));
+    expect(r2.missing).toEqual(["eng.1:111111"]); expect(r2.items).toEqual([]);
+  });
+  it("Teilausfall: ein Spiel gefunden, eines fehlt", async () => {
+    const r = await resolveLive([item("eng.1:111111"), item("eng.1:222222")], known, async () => ({ matches: [m("eng.1:111111")], fetchedAt: "t" }));
+    expect(r.items.map((x) => x.id)).toEqual(["eng.1:111111"]); expect(r.missing).toEqual(["eng.1:222222"]);
+  });
+});

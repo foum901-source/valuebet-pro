@@ -2,6 +2,7 @@ import { ueberblick, ueberblickOffen } from "@/lib/ueberblick";
 import Link from "next/link";
 import { LEAGUES, getDay, topPicks, topCombos } from "@/lib/data";
 import { Top, PickCard, MatchRow, pct } from "@/components/Ui";
+import { LiveStamp } from "@/components/LiveScore";
 import PollCard from "@/components/PollCard";
 import SpoilerToggle from "@/components/Spoiler";
 import { FavStar, FavOnlyPill, FavSection, FavEmpty } from "@/components/Fav";
@@ -28,6 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   return (
     <>
       <Top updatedAt={t.updatedAt} />
+      <LiveStamp />
       <PollCard />
       <form className="search" action="/" role="search">
         <input type="search" name="q" defaultValue={q} placeholder="Team oder Liga suchen" aria-label="Team oder Liga suchen" maxLength={60} />

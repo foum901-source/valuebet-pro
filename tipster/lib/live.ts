@@ -1,5 +1,5 @@
 // Live-Stand eines Spiels: reine Hilfsfunktionen (ohne Netzwerk), damit sie testbar sind.
-export type LiveState = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number };
+export type LiveState = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; fetchedAt?: string };
 export type LiveItem = { id: string; kickoff: string };
 /** Spiel-ID wie "eng.1:123456". Nur diese Form darf zum Datenanbieter durchgereicht werden. */
 export const LIVE_ID = /^[a-z0-9._-]{1,40}:\d{4,12}$/i;
@@ -31,3 +31,25 @@ export const liveDates = (kickoff: string): string[] => {
   const t = Date.parse(kickoff), f = (ms: number) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
   return Number.isFinite(t) ? [f(t), f(t - day)] : [];
 };
+
+export type DayResult = { matches: { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number }[]; fetchedAt: string } | null;
+export type LiveResult = { items: LiveState[]; missing: string[]; failed: string[] };
+/** Sucht jedes Spiel in der Tagesliste (Anstoßtag, dann Vortag). Jedes gefundene Spiel trägt den Abrufzeitpunkt seiner Quelle; nicht gefundene und fehlgeschlagene stehen getrennt in missing/failed. */
+export async function resolveLive(items: LiveItem[], known: Set<string>, fetchDay: (slug: string, date: string) => Promise<DayResult>): Promise<LiveResult> {
+  const cache = new Map<string, Promise<DayResult>>();
+  const day = (slug: string, d: string) => { const k = `${slug}/${d}`; if (!cache.has(k)) cache.set(k, fetchDay(slug, d).catch(() => null)); return cache.get(k)!; };
+  const out: LiveState[] = [], missing: string[] = [], failed: string[] = [];
+  await Promise.all(items.map(async (it) => {
+    const slug = it.id.split(":")[0];
+    if (!known.has(slug)) { missing.push(it.id); return; }
+    let err = false;
+    for (const d of liveDates(it.kickoff)) {
+      const r = await day(slug, d);
+      if (!r) { err = true; continue; }
+      const m = r.matches.find((x) => x.id === it.id);
+      if (m) { out.push({ ...liveFrom(m), fetchedAt: r.fetchedAt }); return; }
+    }
+    (err ? failed : missing).push(it.id);
+  }));
+  return { items: out, missing, failed };
+}

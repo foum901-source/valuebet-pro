@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEAGUES, getLeague } from "@/lib/data";
 import { Top, MatchRow } from "@/components/Ui";
+import { LiveStamp } from "@/components/LiveScore";
 export const revalidate = 300;
 const dayLabel = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", timeZone: "Europe/Berlin" });
 const dayKey = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
@@ -15,6 +16,7 @@ export default async function Liga({ params, searchParams }: { params: Promise<{
   t.matches.forEach((m) => groups.set(dayKey(m.kickoff), [...(groups.get(dayKey(m.kickoff)) ?? []), m]));
   return (<>
     <Top updatedAt={t.updatedAt} />
+    <LiveStamp />
     <h2 style={{ marginTop: 0 }}>{l.country} · {l.name}</h2>
     <div className="seg">{RANGES.map((r) => <Link key={r} href={`/ligen/${slug}?tage=${r}`} className={r === days ? "on" : ""}>{r} Tage</Link>)}</div>
     <div className="mu" style={{ margin: "6px 0 10px" }}>{t.matches.length} Spiele in den nächsten {days} Tagen</div>

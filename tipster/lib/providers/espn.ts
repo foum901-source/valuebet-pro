@@ -40,10 +40,10 @@ export async function scoreboardDay(slug: string, date: string, revalidate = 600
     const c = ev.competitions?.[0];
     const h = c?.competitors?.find((x: any) => x.homeAway === "home"), a = c?.competitors?.find((x: any) => x.homeAway === "away");
     if (!h || !a) continue;
-    const state = ev.status?.type?.state;
+    const state = ev.status?.type?.state, num = (x: unknown) => { const v = Number(x); return Number.isFinite(v) ? v : undefined; };
     out.push({ id: `${slug}:${ev.id}`, slug, home: h.team?.displayName, away: a.team?.displayName, kickoff: ev.date,
       state: state === "in" || state === "post" ? state : "pre", clock: ev.status?.displayClock,
-      homeScore: state === "pre" ? undefined : Number(h.score), awayScore: state === "pre" ? undefined : Number(a.score),
+      homeScore: state === "pre" ? undefined : num(h.score), awayScore: state === "pre" ? undefined : num(a.score),
       homeLogo: h.team?.logo, awayLogo: a.team?.logo, homeTop: top(h), awayTop: top(a) });
   }
   return out;
