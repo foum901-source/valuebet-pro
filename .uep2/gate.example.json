@@ -1,0 +1,22 @@
+{
+  "required": [
+    "tests",
+    "build"
+  ],
+  "checks": [
+    {
+      "id": "tests",
+      "argv": [
+        "REPLACE_WITH_APPROVED_TEST_COMMAND"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "id": "build",
+      "argv": [
+        "REPLACE_WITH_APPROVED_BUILD_COMMAND"
+      ],
+      "timeout_seconds": 180
+    }
+  ]
+}

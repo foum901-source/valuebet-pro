@@ -1,0 +1,19 @@
+# EXAMPLE: review first, configure project dependencies and gate.json.
+# Copy into .github/workflows/ only with explicit approval.
+name: UEP MAX reviewed gate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      # Before enabling, verify and pin actions to trusted commit SHAs.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Add stack-specific dependency installation, using reviewed lockfiles.
+      - name: Run project-specific configured checks
+        run: python3 .uep2/tools/gate.py --config .uep2/gate.json --run

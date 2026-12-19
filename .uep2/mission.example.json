@@ -1,0 +1,24 @@
+{
+  "goal": "REPLACE: measurable owner objective",
+  "scope": "REPLACE: project area and allowed changes",
+  "mode": "guided",
+  "approved": false,
+  "stop_condition": "REPLACE: time/checkpoints/budget and boundaries",
+  "tasks": [
+    {
+      "id": "M1",
+      "title": "REPLACE: first verified task",
+      "priority": 1,
+      "status": "todo",
+      "depends_on": [],
+      "acceptance": [
+        {
+          "text": "REPLACE: observable success condition",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}

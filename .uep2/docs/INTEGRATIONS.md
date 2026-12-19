@@ -1,0 +1,2 @@
+# Integration decisions
+Use existing project stack first; do not add services indiscriminately. Suggested candidates to investigate, only after official-doc review and owner approval: source-control/CI integration, browser testing, language server, database read-only test connection, observability, data-provider sandbox. For each record purpose, read/write permissions, secret location, costs/limits, legal/data terms, alternative and rollback. No MCP servers, plugins or paid accounts are connected by installer.
