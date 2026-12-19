@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LiveClock, LiveScoreNum } from "@/components/LiveScore";
+import { liveFrom, shouldPoll } from "@/lib/live";
 import Age from "@/components/Age";
 import { SaveStar } from "@/components/Saved";
 import { Match, Pick, timeOf } from "@/lib/data";
@@ -48,14 +50,14 @@ function MatchDetail({ m }: { m: Match }) {
   );
 }
 export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: boolean }) {
-  const live = m.state === "in", done = m.state === "post";
+  const live = m.state === "in", done = m.state === "post", poll = shouldPoll(m.state, m.kickoff), ini = liveFrom(m);
   const pr = (k: string) => m.model?.picks.find((p) => p.pick === k)?.prob;
   const h = pr("Heimsieg"), d = pr("Unentschieden"), a = pr("Auswärtssieg");
   return (
     <details className="card mx">
       <summary>
-        <div className="row"><b className="tm"><Logo src={m.homeLogo} />{m.home}</b><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{whenOf(m.kickoff)}</span>}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
-        <div className="row"><b className="tm"><Logo src={m.awayLogo} />{m.away}</b>{m.state !== "pre" && <b className="score">{m.homeScore} : {m.awayScore}</b>}</div>
+        <div className="row"><b className="tm"><Logo src={m.homeLogo} />{m.home}</b><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{poll ? <LiveClock initial={ini} kickoff={m.kickoff} when={whenOf(m.kickoff)} /> : live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu">{whenOf(m.kickoff)}</span>}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
+        <div className="row"><b className="tm"><Logo src={m.awayLogo} />{m.away}</b>{poll ? <LiveScoreNum initial={ini} kickoff={m.kickoff} /> : m.state !== "pre" && <b className="score">{m.homeScore} : {m.awayScore}</b>}</div>
         {showLeague && <div className="mu" style={{ marginTop: 4 }}>{m.league}</div>}
         {m.state === "pre" && h !== undefined && d !== undefined && a !== undefined && (<>
           <div className="tri"><i style={{ width: `${h * 100}%` }} /><i style={{ width: `${d * 100}%` }} /><i style={{ width: `${a * 100}%` }} /></div>

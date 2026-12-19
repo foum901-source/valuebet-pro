@@ -1,0 +1,33 @@
+// Live-Stand eines Spiels: reine Hilfsfunktionen (ohne Netzwerk), damit sie testbar sind.
+export type LiveState = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number };
+export type LiveItem = { id: string; kickoff: string };
+/** Spiel-ID wie "eng.1:123456". Nur diese Form darf zum Datenanbieter durchgereicht werden. */
+export const LIVE_ID = /^[a-z0-9._-]{1,40}:\d{4,12}$/i;
+export const MAX_LIVE_ITEMS = 30;
+export const LIVE_INTERVAL_MS = 15000;
+const day = 86400e3;
+/** Aus "id|kickoff,id|kickoff" geprüfte Einträge. Ungültige Einträge werden verworfen, nicht repariert. */
+export function parseLiveItems(raw: string | null, nowMs = Date.now()): LiveItem[] {
+  if (!raw) return [];
+  const seen = new Set<string>(), out: LiveItem[] = [];
+  for (const part of raw.split(",").slice(0, MAX_LIVE_ITEMS)) {
+    const [id = "", kickoff = ""] = part.split("|");
+    const t = Date.parse(kickoff);
+    if (!LIVE_ID.test(id) || !Number.isFinite(t) || Math.abs(t - nowMs) > 3 * day || seen.has(id)) continue;
+    seen.add(id); out.push({ id, kickoff });
+  }
+  return out;
+}
+/** Soll die Seite diesen Spielstand selbst aktualisieren? Läuft das Spiel, oder müsste es laut Plan gerade laufen (5 Min vor Anpfiff bis 3 Std danach). */
+export function shouldPoll(state: LiveState["state"], kickoff: string, nowMs = Date.now()): boolean {
+  if (state === "in") return true;
+  const t = Date.parse(kickoff);
+  return state === "pre" && Number.isFinite(t) && nowMs >= t - 5 * 60e3 && nowMs <= t + 3 * 3600e3;
+}
+export const liveFrom = (m: { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number }): LiveState =>
+  ({ id: m.id, state: m.state, clock: m.clock, homeScore: m.homeScore, awayScore: m.awayScore });
+/** Die Tage, an denen ein Spiel in der Tageslisten-Quelle stehen kann: Anstoßtag und der Tag davor (Zeitzonen-Unterschied). */
+export const liveDates = (kickoff: string): string[] => {
+  const t = Date.parse(kickoff), f = (ms: number) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
+  return Number.isFinite(t) ? [f(t), f(t - day)] : [];
+};

@@ -33,8 +33,8 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
 /** Die Tage ab heute (ESPN nimmt nur einzelne Tage an, keinen Bereich). */
 export const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + i * 86400e3)));
 const top = (c: any): Scorer | undefined => { const l = c?.leaders?.find((x: any) => x.name === "goals")?.leaders?.[0]; const g = Number(l?.value); return l?.athlete?.displayName && Number.isFinite(g) && g > 0 ? { name: l.athlete.displayName, goals: g } : undefined; };
-export async function scoreboardDay(slug: string, date: string): Promise<RawMatch[]> {
-  const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, 600);
+export async function scoreboardDay(slug: string, date: string, revalidate = 600): Promise<RawMatch[]> {
+  const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, revalidate);
   const out: RawMatch[] = [];
   for (const ev of j.events ?? []) {
     const c = ev.competitions?.[0];
@@ -119,3 +119,6 @@ export const lineupsStamped = unstable_cache(async (slug: string, eventId: strin
 import { parseSchedule } from "../formh2h";
 /** Spielplan einer Mannschaft (diese Saison), mit echter Abrufzeit. Nur Zahlen-IDs werden angefragt. */
 export const scheduleStamped = unstable_cache(async (slug: string, teamId: string) => ({ games: /^\d{1,8}$/.test(teamId) ? parseSchedule(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/teams/${teamId}/schedule`, 0)) : [], fetchedAt: new Date().toISOString() }), ["espn-schedule-stamped"], { revalidate: 3600 });
+
+/** Frischer Tagesstand für Live-Abfragen: 10 Sekunden gemerkt und von allen Nutzern geteilt, damit der Anbieter nicht pro Nutzer gefragt wird. */
+export const scoreboardDayLive = unstable_cache(async (slug: string, date: string) => ({ matches: await scoreboardDay(slug, date, 0), fetchedAt: new Date().toISOString() }), ["espn-scoreboard-live"], { revalidate: 10 });
