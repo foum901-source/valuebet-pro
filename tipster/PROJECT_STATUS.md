@@ -1,20 +1,16 @@
-# ValueBet Pro v2 – Projektstatus (Stand 2026-12-18)
-Zweig: `tipster-v2` (Produktion `main` bleibt unverändert). Ordner: `tipster/` (Next.js 15, TypeScript).
+# ValueBet Pro (Tipster) – Projektstatus (Stand 2026-12-19, 01:20)
+Arbeitszweig lokal `main-tipster`, Auslieferung per `git push origin main-tipster:main` (Vercel-Projekt `valuebet-pro-u1wo`, Root `tipster`). Positionierung: reine Analyse-/Info-App, keine Wetten, keine Buchmacher-Links, keine Einsatzempfehlungen.
 
 | Bereich | Status |
 |---|---|
-| Mathematische Engine (Quoten, Marge, EV, Kelly, Poisson/Dixon-Coles, Bankroll, Abrechnung) | FERTIG UND GETESTET (15 Tests, inkl. der 5 verbindlichen Testfälle) |
-| ESPN-Provider (Spielplan, Live-Stand, Tabellen) | IMPLEMENTIERT, TEST AUSSTEHEND (Testumgebung hat ESPN gesperrt; Feldnamen der Tabelle sind Annahmen) |
-| Neues Design, Home, Ligen, Spielseite, Quellen-Seite | TEILWEISE IMPLEMENTIERT (Build ok, visuell nicht geprüft) |
-| Demo-Daten | ENTFERNT (nichts Erfundenes wird angezeigt) |
-| Quoten / Value Scanner / manuelle Quoteneingabe | NOCH OFFEN (Engine vorhanden, UI fehlt) |
-| Wetttagebuch, Bankroll-UI, Migration der alten localStorage-Daten (`vb_bets_v*`) | NOCH OFFEN |
-| Login (serverseitig, 4 Nutzer), Datenbank (Supabase) | EXTERNER ZUGANG BENÖTIGT |
-| KI (Gemini/OpenAI, Briefing, Chat) | EXTERNER ZUGANG BENÖTIGT |
-| News, Benachrichtigungen, PWA, Admin, Team-Bereich | NOCH OFFEN |
-Hinweis: Die alte App (`index.html`, `api/`) prüft die PIN nur im Browser und muss abgelöst werden.
-
-## Stand 18.12.2026 (Abend)
-- Stake-Quoten über OddsPapi live geprüft (132 Märkte pro Spiel). Zugeordnet: 1X2, Doppelte Chance, Beide treffen, Über/Unter 0,5-4,5.
-- Value Scanner (/value) für Premier League gebaut; Quoten erst beim Öffnen eines Spiels (Kontingent 250/Monat).
-- Offen: weitere Liga-IDs bei OddsPapi, Deployment der Next-App (eigenes Vercel-Projekt, Root `tipster`), Wettbuch, Login, ESPN-Feldnamen live prüfen.
+| Engine (Quoten, Marge, Poisson, Abrechnung), Kennzahlen (Brier, LogLoss, Wilson) | FERTIG, 37 Tests grün (5 Dateien) |
+| Startseite im Flashscore-Stil, Liga-Seiten (7/14/30 Tage), Spielseite | LIVE, visuell nicht geprüft (kein Screenshot-Zugriff hinter Login) |
+| Sportarten | Fußball (inkl. 3. Liga), NHL, NBA (ohne Modell) |
+| Value-Seite | Premier League, Quoten max. 30 Min. alt, keine Einsatzempfehlung |
+| Bilanz-Seite | GEBAUT; leer bis die erste Auswertung (settle-Cron) Ergebnisse einträgt |
+| Chat-Bot | LIVE; Web-Suche UNGETESTET; Antwortsicherheit = Selbsteinschätzung der KI |
+| Telegram | Verbunden, tägliche Top-3 per Cron |
+| Sicherheit | Gerätefreigabe, Sicherheits-Header, Cron-Schutz per `CRON_SECRET` (gesetzt 19.12.) |
+| News, Aufstellungen, Favoriten, dunkles Design, PWA-Icon | OFFEN (Mission M3, M5, M7) |
+| Ecken/Karten, Tennis, NBA-Modell, weitere OddsPapi-Ligen | OFFEN |
+| Rechtliches (Anwalt, Impressum, Datenschutz, 18+, Datenlizenzen ESPN/OddsPapi), App Store | OFFEN, vor Veröffentlichung klären |
