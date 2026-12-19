@@ -1,3 +1,4 @@
+import { ueberblick, ueberblickOffen } from "@/lib/ueberblick";
 import Link from "next/link";
 import { LEAGUES, getDay, topPicks, topCombos } from "@/lib/data";
 import { Top, PickCard, MatchRow, pct } from "@/components/Ui";
@@ -34,6 +35,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <button type="submit">Suchen</button>
       </form>
       <RecentBar />
+      {sel === ymd(days[0]) && !q && !quick && ueberblickOffen() && (() => { const u = ueberblick(t.matches.filter((m) => sportOf(m.slug) === "fussball")); return u.spiele > 0 ? (
+        <div className="card"><div className="row"><b>Tagesüberblick</b><span className="mu">{u.spiele} Spiele · {u.ligen} Wettbewerbe</span></div>
+          {u.klarste.length > 0 ? u.klarste.map((x) => <div key={x.id} className="row" style={{ marginTop: 6 }}><a href={`/spiel/${x.id}`}>{x.home} – {x.away}</a><span className="mu">{x.pick} {Math.round(x.prob * 100)} %</span></div>) : <div className="mu" style={{ marginTop: 6 }}>Für heute gibt es noch keine Modellrechnung mit ausreichender Datenqualität.</div>}
+          <div className="mu" style={{ marginTop: 8 }}>Wahrscheinlichkeiten laut Modell, keine Sicherheit und keine Wettempfehlung.</div></div>) : null; })()}
       <div className="scroll">{([["heute", "Heute"], ["morgen", "Morgen"], ["wochenende", "Wochenende"]] as const).map(([k, l]) => <Link key={k} href={href({ k: quick === k ? "0" : k })} className={`pill ${quick === k ? "on" : ""}`}>{l}</Link>)}
         <Link href={href({ g: byTime ? "0" : "zeit" })} className={`pill ${byTime ? "on" : ""}`}>Nach Uhrzeit</Link><ThemeToggle /></div>
       <div className="scroll days">{days.map((d, i) => { const k = ymd(d); return (
