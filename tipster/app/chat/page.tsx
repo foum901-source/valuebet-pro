@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Top } from "@/components/Ui";
-type Msg = { who: "du" | "bot"; text: string };
+type Msg = { who: "du" | "bot"; text: string; sicherheit?: number | null; quelle?: string };
 const cmds = [
   { c: "/tipps", i: "🎯", t: "Beste Tipps", d: "Favoriten und Value" },
   { c: "/bilanz", i: "📊", t: "Bilanz", d: "Wie gut war das Modell?" },
@@ -16,7 +16,7 @@ export default function Chat() {
   async function send(m: string) {
     if (!m.trim() || busy) return;
     setMsgs((x) => [...x, { who: "du", text: m }]); setTxt(""); setBusy(true);
-    try { const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: m, ...(ctx.current ?? {}) }) }); const j = await r.json(); setMsgs((x) => [...x, { who: "bot", text: j.text }]); }
+    try { const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: m, ...(ctx.current ?? {}) }) }); const j = await r.json(); setMsgs((x) => [...x, { who: "bot", text: j.text, sicherheit: j.sicherheit, quelle: j.quelle }]); }
     catch { setMsgs((x) => [...x, { who: "bot", text: "Keine Verbindung." }]); }
     setBusy(false);
   }
@@ -24,7 +24,7 @@ export default function Chat() {
     <Top />
     <div className="bothead"><div className="botav">🤖</div><div><b>Tipster-Bot</b><div className="mu">Antwortet nur mit den echten Daten der App</div></div></div>
     <div className="cmdgrid">{cmds.map((x) => <button key={x.c} onClick={() => send(x.c)} className="cmd"><span style={{ fontSize: 22 }}>{x.i}</span><b>{x.t}</b><span className="mu">{x.d}</span></button>)}</div>
-    <div className="msgs">{msgs.map((m, i) => <div key={i} className={`bub ${m.who}`}>{m.text}</div>)}{busy && <div className="bub bot mu">Denkt nach …</div>}<div ref={end} /></div>
+    <div className="msgs">{msgs.map((m, i) => <div key={i} className={`bub ${m.who}`}>{m.text}{m.sicherheit != null && <div className="conf"><div className="bar"><i style={{ width: `${m.sicherheit}%` }} /></div><span>Antwortsicherheit {m.sicherheit} % · Quelle: {m.quelle || "?"} <i>(Einschätzung der KI, keine gemessene Trefferquote)</i></span></div>}</div>)}{busy && <div className="bub bot mu">Denkt nach …</div>}<div ref={end} /></div>
     <div className="composer">
       <input value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(txt)} placeholder="Frage oder /warum Arsenal" />
       <button onClick={() => send(txt)} disabled={busy}>Senden</button>

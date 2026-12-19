@@ -54,3 +54,4 @@ details.mx>summary::after{content:"▾";float:right;color:var(--gold);margin-top
 .day.on{background:var(--ac);border-color:var(--ac);box-shadow:var(--sh)}.day.on small{color:var(--gold2)}.day.on b{color:#fff}
 .lgbox{margin-bottom:14px}.lghead{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:2px solid var(--gold);margin-bottom:8px}
 .lghead small{color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-right:6px}
+.conf{margin-top:8px;font-size:12px;color:var(--mu)}.conf .bar{margin-bottom:4px}.conf i{font-style:normal;opacity:.8}

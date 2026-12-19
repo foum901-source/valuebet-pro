@@ -1,7 +1,8 @@
-import { ask, SYSTEM, aiReady } from "@/lib/ai";
+import { ask, askWeb, SYSTEM, aiReady } from "@/lib/ai";
 import { getToday, topPicks, timeOf, getMatch, describeMatch } from "@/lib/data";
 import { loadCalibration, openTips, recentSettled, dbReady, rest } from "@/lib/db";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 const pc = (x: number) => `${(x * 100).toFixed(0)} %`;
 const DAILY_LIMIT = 60; // Schutz vor Missbrauch: höchstens 60 Fragen pro Tag für alle zusammen (schützt dein OpenAI-Guthaben)
 export async function POST(req: Request) {
@@ -16,11 +17,15 @@ export async function POST(req: Request) {
     if (used.length >= DAILY_LIMIT) return Response.json({ text: `Das Tageslimit von ${DAILY_LIMIT} Fragen ist erreicht. Morgen geht es weiter.` }, { status: 429 });
     await rest("chat_log", { method: "POST", prefer: "return=minimal", body: JSON.stringify({ message: msg }) });
     const match = typeof b.spiel === "string" ? await getMatch(b.spiel.slice(0, 80), String(b.d ?? "")).catch(() => null) : null;
-    if (match) return Response.json({ text: await ask(SYSTEM, `DATEN:\n${describeMatch(match)}\n\nAUFGABE: Der Nutzer redet über genau dieses Spiel. Beantworte seine Frage nur mit diesen Daten. Fehlt etwas (zum Beispiel Aufstellung oder Rückennummer), sage klar, dass die App das nicht hat. Frage: ${msg}`) });
+    if (match) return Response.json({ ...(await askWeb(describeMatch(match), `Der Nutzer redet über genau dieses Spiel. Frage: ${msg}`)) });
     const [tips, cal, hist, today] = await Promise.all([openTips(8), loadCalibration(), recentSettled(10), getToday().catch(() => null)]);
     const pre = (today?.matches ?? []).filter((m) => m.state === "pre" && m.model);
     const fav = today ? topPicks(today.matches, 8) : [];
+    const nowList = (today?.matches ?? []).filter((m) => m.state !== "pre").slice(0, 40).map((m) => `- ${m.home} ${m.homeScore}:${m.awayScore} ${m.away} (${m.league}, ${m.state === "in" ? "LIVE " + (m.clock ?? "") : "beendet"})`);
+    const alle = (today?.matches ?? []).filter((m) => m.state === "pre").slice(0, 80).map((m) => `- ${m.home} – ${m.away} (${m.league}, ${m.kickoff.slice(0, 10)} ${timeOf(m.kickoff)})`);
     const daten = [
+      "LIVE UND GERADE BEENDET (aus ESPN):", ...nowList, nowList.length ? "" : "(keine)",
+      "ALLE KOMMENDEN SPIELE (Auswahl):", ...alle, "",
       "MODELL-FAVORITEN DER NÄCHSTEN TAGE (nur Wahrscheinlichkeit, ohne Quote):", ...fav.map((p) => `- ${p.m.home} – ${p.m.away} (${p.m.league}, ${p.m.kickoff.slice(0, 10)} ${timeOf(p.m.kickoff)}) ${p.market}: ${p.pick}, ${(p.prob * 100).toFixed(0)} %`), fav.length ? "" : "(keine)",
       "NÄCHSTE SPIELE MIT 1X2-WAHRSCHEINLICHKEIT:", ...pre.slice(0, 25).map((m) => { const g = (k: string) => ((m.model!.picks.find((p) => p.pick === k)?.prob ?? 0) * 100).toFixed(0); return `- ${m.home} – ${m.away} (${m.league}, ${m.kickoff.slice(0, 10)} ${timeOf(m.kickoff)}): Heim ${g("Heimsieg")} %, Remis ${g("Unentschieden")} %, Auswärts ${g("Auswärtssieg")} %${m.model!.scorers.length ? ", Torjäger: " + m.model!.scorers.map((x) => `${x.name} ${(x.p * 100).toFixed(0)} % (geschätzt)`).join(", ") : ""}`; }),
       "OFFENE TIPPS (Modell gegen Stake-Quote):", ...tips.map((t) => `- ${t.home} – ${t.away} (${t.kickoff.slice(0, 16).replace("T", " ")} UTC) ${t.market}: ${t.selection}, Quote ${t.odds}, Modell ${pc(t.model_prob)}, Value ${((t.ev ?? 0) * 100).toFixed(1)} %`), tips.length ? "" : "(keine offenen Tipps gespeichert)",
@@ -34,6 +39,6 @@ export async function POST(req: Request) {
       : cmd === "/warum" ? `Erkläre, warum das Modell bei diesem Thema so rechnet: ${arg || "(nichts angegeben, bitte um ein Spiel oder Team)"}`
       : cmd === "/hilfe" ? "Erkläre kurz diese Befehle: /tipps, /bilanz, /risiko, /warum <Team>, /hilfe, und dass man auch frei Fragen stellen kann."
       : `Beantworte diese Frage des Nutzers: ${msg}`;
-    return Response.json({ text: await ask(SYSTEM, `DATEN:\n${daten}\n\nAUFGABE: ${task}`) });
+    return Response.json({ ...(await askWeb(daten, task)) });
   } catch (e) { return Response.json({ text: `Fehler: ${(e as Error).message}` }, { status: 500 }); }
 }
