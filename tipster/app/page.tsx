@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LEAGUES, getDay, topPicks, topCombos } from "@/lib/data";
 import { Top, PickCard, MatchRow, pct } from "@/components/Ui";
 import PollCard from "@/components/PollCard";
+import SpoilerToggle from "@/components/Spoiler";
 import { FavStar, FavOnlyPill, FavSection, FavEmpty } from "@/components/Fav";
 export const revalidate = 120;
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
@@ -25,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <div className="scroll days">{days.map((d, i) => { const k = ymd(d); return (
         <Link key={k} href={href({ d: k })} className={`day ${k === sel ? "on" : ""}`}><small>{i === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short", timeZone: "Europe/Berlin" })}</small><b>{d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })}</b></Link>); })}</div>
       <div className="scroll">{SPORTS.map(([k, l]) => <Link key={k} href={href({ s: k })} className={`pill ${k === sport ? "on" : ""}`}>{l}</Link>)}
-        <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link><FavOnlyPill /></div>
+        <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link><FavOnlyPill /><SpoilerToggle /></div>
       <div className="mu" style={{ margin: "2px 0 8px" }}>{shown.length} Spiele in {order.length} Wettbewerben (Filter "Favoriten" blendet Ligen aus)</div>
       {t.errors.length > 0 && <div className="note" style={{ marginBottom: 12 }}><b>NICHT VERFÜGBAR:</b> {t.errors.slice(0, 4).join(" · ")}{t.errors.length > 4 ? ` · +${t.errors.length - 4} weitere` : ""}</div>}
       {order.map((slug) => { const lg = LEAGUES.find((l) => l.slug === slug)!; return (

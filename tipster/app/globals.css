@@ -91,3 +91,6 @@ nav.bottom .on:before{content:"";position:absolute;top:0;left:30%;right:30%;heig
 .sheetitem .ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sheetitem b{display:block;color:var(--hd);font-size:15px}.sheetitem small{color:var(--mu);font-size:12.5px}
 .sheetitem.on .ic{background:rgba(212,169,79,.16)}
+
+html[data-spoiler="1"] .score{filter:blur(7px);user-select:none}
+html[data-spoiler="1"] details[open] .score{filter:none}
