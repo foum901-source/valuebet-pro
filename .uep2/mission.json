@@ -1,0 +1,193 @@
+{
+  "goal": "ValueBet Pro (tipster) zu einer vertrauenswürdigen, schnellen Analyse-App mit nachprüfbarer Modellgüte ausbauen",
+  "scope": "Nur Ordner tipster; Pushs und Deployments nach grünen Prüfungen erlaubt; kein Geld, keine neuen Zugänge, nichts löschen, altes Projekt valuebet-pro unberührt",
+  "mode": "autopilot",
+  "approved": true,
+  "stop_condition": "ca. 2 Stunden ab 19.12.2026 00:45 oder bei Unsicherheit, fehlgeschlagenen Tests, Risiko; Design erst am Ende",
+  "tasks": [
+    {
+      "id": "M1",
+      "title": "Sicherheit und Datenschutz prüfen",
+      "priority": 1,
+      "status": "todo",
+      "depends_on": [],
+      "acceptance": [
+        {
+          "text": "Zugang, Admin-API, Cookie, Middleware geprüft",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Supabase-Sicherheitsprüfung (Advisors) ohne offene kritische Funde",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Keine Schlüssel im Code",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M2",
+      "title": "Vertrauen in die Zahlen: Alter und Quelle sichtbar",
+      "priority": 2,
+      "status": "todo",
+      "depends_on": [
+        "M1"
+      ],
+      "acceptance": [
+        {
+          "text": "Quote und Modellwerte zeigen Alter",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Veraltete Daten markiert",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Tests für Fehlerfälle",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M3",
+      "title": "News und Aufstellungen aus öffentlichen Quellen",
+      "priority": 3,
+      "status": "todo",
+      "depends_on": [
+        "M1"
+      ],
+      "acceptance": [
+        {
+          "text": "Quelle, Zeit, Link je Eintrag",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Fehlerfall getestet",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Keine kopierten Volltexte",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M4",
+      "title": "Modell v2 nur bei Nachweis",
+      "priority": 4,
+      "status": "todo",
+      "depends_on": [
+        "M2"
+      ],
+      "acceptance": [
+        {
+          "text": "Chronologischer Holdout",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Brier besser als Basis, sonst nicht ausgeliefert",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M5",
+      "title": "Favoriten und Merkliste",
+      "priority": 5,
+      "status": "todo",
+      "depends_on": [
+        "M2"
+      ],
+      "acceptance": [
+        {
+          "text": "Funktion getestet",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M6",
+      "title": "Zuverlässigkeit: Ausfallschutz, Gesundheits-Check, KI-Kostenwächter",
+      "priority": 6,
+      "status": "todo",
+      "depends_on": [
+        "M2"
+      ],
+      "acceptance": [
+        {
+          "text": "Tests",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Limit dokumentiert",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M7",
+      "title": "Design dunkel und installierbare App-Ansicht",
+      "priority": 7,
+      "status": "todo",
+      "depends_on": [
+        "M5"
+      ],
+      "acceptance": [
+        {
+          "text": "Build grün",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Icon und Manifest vorhanden",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    },
+    {
+      "id": "M8",
+      "title": "Dokumentation und Abschlussbericht",
+      "priority": 8,
+      "status": "todo",
+      "depends_on": [
+        "M1"
+      ],
+      "acceptance": [
+        {
+          "text": "Status-Dateien aktuell",
+          "done": false,
+          "evidence": ""
+        },
+        {
+          "text": "Bericht",
+          "done": false,
+          "evidence": ""
+        }
+      ],
+      "notes": ""
+    }
+  ]
+}
