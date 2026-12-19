@@ -48,7 +48,7 @@ function useLive(initial: LiveState, kickoff: string): LiveState {
   return s;
 }
 /** Anzeige links oben im Spiel: LIVE mit Minute, Abgeschlossen oder Anstoßzeit (wird selbst aktualisiert). */
-export function LiveClock({ initial, kickoff, when }: { initial: LiveState; kickoff: string; when: string }) {
+export function LiveClock({ initial, kickoff, when }: { initial: LiveState; kickoff: string; when: React.ReactNode }) {
   const s = useLive(initial, kickoff);
   return s.state === "in" ? <span className="live">LIVE {s.clock}</span> : s.state === "post" ? <span className="chip">ABGESCHLOSSEN</span> : <span className="mu">{when}</span>;
 }
@@ -61,7 +61,7 @@ export function LiveStamp() {
   const [i, setI] = useState<Info | null>(null);
   useEffect(() => { setI(last); infoCbs.add(setI); return () => { infoCbs.delete(setI); }; }, []);
   if (!i) return null;
-  const at = i.at ? new Date(i.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Europe/Berlin" }) : "";
+  const at = i.at ? new Date(i.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "";
   const warn = i.halted || !i.ok || i.problems > 0 || !i.found;
   const text = i.halted ? `Live-Aktualisierung gestoppt, bitte Seite neu laden${at ? ` · letzter Stand ${at} Uhr` : ""}`
     : !i.ok ? `Live-Aktualisierung gerade gestört${at ? ` · letzter Stand ${at} Uhr` : ""}`

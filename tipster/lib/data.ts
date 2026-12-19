@@ -2,6 +2,7 @@ import { LEAGUES, scoreboard, scoreboardDay, standings, RawMatch } from "./provi
 import { scoreMatrix, markets, lambdas } from "./engine/poisson";
 import { fairOdds, combo } from "./engine/odds";
 export { LEAGUES };
+import { shiftYmd, ymdIn } from "./tz";
 export type Pick = { id: string; matchId: string; market: string; pick: string; prob: number; fair: number };
 export type Scorer = { team: "home" | "away"; name: string; goals: number; p: number };
 export type Model = { quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[] };
@@ -83,6 +84,14 @@ export async function getDay(date: string): Promise<Today> {
   }));
   matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   return { matches, errors, updatedAt: new Date().toISOString() };
+}
+
+/** Alle Ligen an einem Kalendertag in der Zeitzone der Person. Holt die Nachbartage dazu und behält nur Spiele, deren Anpfiff in dieser Zeitzone auf den Tag fällt. */
+export async function getLocalDay(date: string, tz: string): Promise<Today> {
+  const parts = await Promise.all([shiftYmd(date, -1), date, shiftYmd(date, 1)].map((d) => getDay(d)));
+  const seen = new Set<string>(), matches = parts.flatMap((p) => p.matches).filter((m) => ymdIn(new Date(m.kickoff), tz) === date && !seen.has(m.id) && !!seen.add(m.id));
+  matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+  return { matches, errors: [...new Set(parts.flatMap((p) => p.errors))], updatedAt: parts.map((p) => p.updatedAt).sort()[0] ?? new Date().toISOString() };
 }
 
 /** Ein einzelnes Spiel (Id "liga:nummer") an einem Tag (YYYYMMDD) mit Modellrechnung. */

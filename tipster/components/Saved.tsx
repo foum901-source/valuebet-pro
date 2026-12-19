@@ -10,7 +10,7 @@ function useSaved(key: string, max: number) {
   useEffect(() => { const u = () => set(read(key, max)); u(); window.addEventListener(SAVED_EVENT, u); window.addEventListener("storage", u); return () => { window.removeEventListener(SAVED_EVENT, u); window.removeEventListener("storage", u); }; }, [key, max]);
   return l;
 }
-const when = (iso: string) => new Date(iso).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+const when = (iso: string) => new Date(iso).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 /** Stern am Spiel: merkt es in der eigenen Merkliste (nur dieses Gerät). */
 export function SaveStar({ item }: { item: SavedMatch }) {

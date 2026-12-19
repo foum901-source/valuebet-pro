@@ -3,7 +3,7 @@ import { fixtures, stakeOddsStamped } from "@/lib/providers/oddspapi";
 import { analyse } from "@/lib/value";
 import { Top, Badge, pct } from "@/components/Ui";
 import Age from "@/components/Age";
-import { timeOf } from "@/lib/data";
+import { LocalTime } from "@/components/LocalTime";
 import { loadCalibration, saveTips, dbReady } from "@/lib/db";
 export const revalidate = 1800;
 export default async function ValueMatch({ params }: { params: Promise<{ id: string }> }) {
@@ -18,7 +18,7 @@ export default async function ValueMatch({ params }: { params: Promise<{ id: str
   if (an && dbReady()) await saveTips(an.rows.filter((r) => r.ev > 0.03).map((r) => ({ fixture_id: id, league: "eng.1", home: f.home, away: f.away, kickoff: f.start, market: r.market, selection: r.pick, odds: r.odds, model_prob: r.prob, ev: r.ev, stake_pct: null }))).catch(() => {});
   return (<>
     <Top />
-    <div className="hero"><small>Stake · {timeOf(f.start)}</small><h1>{f.home} – {f.away}</h1></div>
+    <div className="hero"><small>Stake · <LocalTime iso={f.start} mode="when" /></small><h1>{f.home} – {f.away}</h1></div>
     {fetchedAt && <div style={{ marginBottom: 8 }}><Age iso={fetchedAt} label="Marktquoten (Stake via OddsPapi) abgerufen" maxMinutes={45} /></div>}
     {err && <div className="note"><Badge t="NICHT VERFÜGBAR" /> {err}</div>}
     {odds && !an?.rows.length && <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es Stake-Quoten, aber keine passenden Tabellenwerte für das Modell. Es werden daher keine Value-Werte berechnet.</div>}

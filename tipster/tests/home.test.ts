@@ -31,3 +31,12 @@ describe("Gemerkte Spiele", () => {
     const on = toggleSaved([], { ...a, title: "<b>X</b>" }); expect(on[0].title).toBe("bX/b"); expect(toggleSaved(on, a)).toEqual([]);
   });
 });
+import { validTz, ymdIn, timeIn, whenIn, shiftYmd } from "../lib/tz";
+describe("Zeitzone", () => {
+  it("nur echte Zeitzonen, sonst Berlin", () => { expect(validTz("Africa/Casablanca")).toBe("Africa/Casablanca"); expect(validTz("Mars/Olympus")).toBe("Europe/Berlin"); expect(validTz("<script>")).toBe("Europe/Berlin"); expect(validTz(undefined)).toBe("Europe/Berlin"); });
+  it("gleicher Anstoß, andere Uhrzeit je Zeitzone", () => { const iso = "2026-12-19T12:30:00Z"; expect(timeIn(iso, "Europe/Berlin")).toBe("13:30"); expect(timeIn(iso, "Africa/Casablanca")).toBe("12:30"); });
+  it("Tagesgrenze richtet sich nach der Zeitzone", () => { const d = new Date("2026-12-19T23:30:00Z"); expect(ymdIn(d, "Africa/Casablanca")).toBe("20261219"); expect(ymdIn(d, "Europe/Berlin")).toBe("20261220"); });
+  it("whenIn: heute nur Uhrzeit, sonst mit Datum", () => { const now = new Date("2026-12-19T10:00:00Z"); expect(whenIn("2026-12-19T12:30:00Z", "Africa/Casablanca", now)).toBe("12:30"); expect(whenIn("2026-12-20T12:30:00Z", "Africa/Casablanca", now)).toContain("20.12."); });
+  it("shiftYmd über Monatsgrenze", () => { expect(shiftYmd("20261231", 1)).toBe("20270101"); expect(shiftYmd("20270101", -1)).toBe("20261231"); });
+  it("groupByTime nutzt die Zeitzone", () => { expect(groupByTime([{ kickoff: "2026-12-19T12:30:00Z" }], "Africa/Casablanca")[0].label).toBe("12:30"); });
+});

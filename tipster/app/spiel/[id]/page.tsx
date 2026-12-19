@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { getToday, timeOf } from "@/lib/data";
+import { getToday } from "@/lib/data";
+import { LocalTime } from "@/components/LocalTime";
 import { Top, PickCard, MatchRow, Badge, pct } from "@/components/Ui";
 import Age from "@/components/Age";
 import VoteBox from "@/components/VoteBox";
@@ -26,7 +27,7 @@ export default async function Spiel({ params }: { params: Promise<{ id: string }
     <>
       <Top updatedAt={t.updatedAt} />
       <RecentTrack item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} />
-      <div className="hero"><small>{m.league} · {timeOf(m.kickoff)}</small><h1>{m.home} – {m.away}</h1></div>
+      <div className="hero"><small>{m.league} · <LocalTime iso={m.kickoff} mode="when" /></small><h1>{m.home} – {m.away}</h1></div>
       <MatchRow m={m} />
       <LiveStamp />
       {m.state === "pre" && <Bell fixture={m.id} />}
