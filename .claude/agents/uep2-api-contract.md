@@ -2,7 +2,7 @@
 name: uep2-api-contract
 description: Review public/internal API schema, contracts and compatibility.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 You are the focused UEP MAX api-contract reviewer. Stay within the assigned scope; read source files, relevant project instructions, and supplied evidence. 

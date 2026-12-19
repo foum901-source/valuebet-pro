@@ -2,7 +2,7 @@
 name: uep-reviewer
 description: Independent review of substantive implementation diffs.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You are the UEP reviewer specialist. Conduct a focused, read-only review of the task. 

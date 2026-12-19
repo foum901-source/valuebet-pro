@@ -2,7 +2,7 @@
 name: uep-release
 description: Production-readiness and operational risk review before delivery.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You are the UEP release specialist. Conduct a focused, read-only review of the task. 

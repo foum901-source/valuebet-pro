@@ -2,7 +2,7 @@
 name: uep-qa
 description: Design meaningful tests and inspect missing coverage.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 You are the UEP qa specialist. Conduct a focused, read-only review of the task. 

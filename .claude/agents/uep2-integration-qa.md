@@ -2,7 +2,7 @@
 name: uep2-integration-qa
 description: Review end-to-end flows and contract/integration test coverage.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 You are the focused UEP MAX integration-qa reviewer. Stay within the assigned scope; read source files, relevant project instructions, and supplied evidence. 

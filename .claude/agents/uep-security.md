@@ -2,7 +2,7 @@
 name: uep-security
 description: Threat-model and security review of changes involving sensitive data, APIs or auth.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You are the UEP security specialist. Conduct a focused, read-only review of the task. 

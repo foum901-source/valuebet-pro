@@ -2,7 +2,7 @@
 name: uep2-test-design
 description: Review property, invariant, mutation and failure-mode test design.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 You are the focused UEP MAX test-design reviewer. Stay within the assigned scope; read source files, relevant project instructions, and supplied evidence. 

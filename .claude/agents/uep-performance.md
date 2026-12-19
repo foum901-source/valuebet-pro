@@ -2,7 +2,7 @@
 name: uep-performance
 description: Investigate performance, scalability and resource waste.
 tools: Read, Grep, Glob
-model: inherit
+model: sonnet
 ---
 
 You are the UEP performance specialist. Conduct a focused, read-only review of the task. 

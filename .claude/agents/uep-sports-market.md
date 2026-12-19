@@ -2,7 +2,7 @@
 name: uep-sports-market
 description: Review odds mathematics, market data and correlated selection estimates.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You are the UEP sports-market specialist. Conduct a focused, read-only review of the task. 

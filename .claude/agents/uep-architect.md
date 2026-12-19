@@ -2,7 +2,7 @@
 name: uep-architect
 description: Architecture and tradeoffs for substantial feature requests.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You are the UEP architect specialist. Conduct a focused, read-only review of the task. 

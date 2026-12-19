@@ -2,7 +2,7 @@
 name: uep2-sports-simulation
 description: Review sport-specific match simulation and correlated outcome modeling.
 tools: Read, Grep, Glob
-model: inherit
+model: opus
 ---
 
 You are the focused UEP MAX sports-simulation reviewer. Stay within the assigned scope; read source files, relevant project instructions, and supplied evidence. 
