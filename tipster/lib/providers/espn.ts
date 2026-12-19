@@ -64,3 +64,45 @@ export async function scoreboard(slug: string, days = 7): Promise<RawMatch[]> {
   const seen = new Set<string>();
   return ok.flatMap((r) => r.value).filter((m) => !seen.has(m.id) && !!seen.add(m.id));
 }
+
+// ---- News und Aufstellungen -------------------------------------------------
+// News-Struktur am 19.12.2026 live über ESPN geprüft (Felder: headline, published, links.web.href, byline).
+// Aufstellungs-Struktur (rosters[].roster[].starter/athlete/position/jersey, formation) ist eine ANNAHME und live NICHT geprüft:
+// fehlt sie, zeigt die App ehrlich "nicht geliefert" statt etwas zu erfinden.
+export type NewsItem = { id: string; headline: string; published: string; url: string; byline?: string };
+const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
+const safeUrl = (u: unknown): string => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.toString() : ""; } catch { return ""; } };
+/** Nur Überschrift, Zeit, Quelle und Link (keine Artikeltexte). Ungültige Einträge werden verworfen. */
+export function parseNews(j: any, limit = 12): NewsItem[] {
+  const out: NewsItem[] = [];
+  for (const a of Array.isArray(j?.articles) ? j.articles : []) {
+    const headline = clean(a?.headline, 200), url = safeUrl(a?.links?.web?.href), t = Date.parse(a?.published);
+    if (!headline || !url || !Number.isFinite(t) || a?.premium === true) continue;
+    out.push({ id: String(a?.id ?? url), headline, published: new Date(t).toISOString(), url, byline: clean(a?.byline, 60) || undefined });
+    if (out.length >= limit) break;
+  }
+  return out.sort((x, y) => y.published.localeCompare(x.published));
+}
+export async function news(slug: string, limit = 12): Promise<NewsItem[]> {
+  return parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=${Math.min(limit, 25)}`, 600), limit);
+}
+export type LineupPlayer = { name: string; pos?: string; no?: string };
+export type LineupSide = { formation?: string; starters: LineupPlayer[]; bench: LineupPlayer[] };
+export type Lineups = { home?: LineupSide; away?: LineupSide };
+/** Gibt null zurück, wenn die Quelle (noch) keine Startelf liefert. */
+export function parseLineups(j: any): Lineups | null {
+  const out: Lineups = {};
+  for (const r of Array.isArray(j?.rosters) ? j.rosters : []) {
+    const side = r?.homeAway === "home" ? "home" : r?.homeAway === "away" ? "away" : null;
+    if (!side || !Array.isArray(r?.roster)) continue;
+    const pl = (p: any): LineupPlayer | null => { const name = clean(p?.athlete?.displayName, 60); return name ? { name, pos: clean(p?.position?.abbreviation, 6) || undefined, no: clean(String(p?.jersey ?? ""), 3) || undefined } : null; };
+    const starters = r.roster.filter((p: any) => p?.starter === true).map(pl).filter(Boolean) as LineupPlayer[];
+    const bench = r.roster.filter((p: any) => p?.starter === false).map(pl).filter(Boolean) as LineupPlayer[];
+    if (starters.length >= 9) out[side] = { formation: clean(r?.formation, 12) || undefined, starters, bench };
+  }
+  return out.home || out.away ? out : null;
+}
+export async function lineups(slug: string, eventId: string): Promise<Lineups | null> {
+  if (!/^\d{4,12}$/.test(eventId)) return null;
+  return parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 300));
+}
