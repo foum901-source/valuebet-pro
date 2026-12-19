@@ -10,12 +10,13 @@ const cmds = [
 ];
 export default function Chat() {
   const [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [msgs, setMsgs] = useState<Msg[]>([{ who: "bot", text: "Hi, ich bin der Tipster-Bot. Ich kenne die Spiele der nächsten Tage, die Modell-Wahrscheinlichkeiten und unsere Bilanz. Tippe auf einen Befehl oder frag mich etwas, zum Beispiel „/warum Arsenal“." }]);
-  const end = useRef<HTMLDivElement>(null);
+  const end = useRef<HTMLDivElement>(null), ctx = useRef<{ spiel: string; d: string } | null>(null);
+  useEffect(() => { const q = new URLSearchParams(location.search), sp = q.get("spiel"), d = q.get("d"), t = q.get("t"); if (sp && d) { ctx.current = { spiel: sp, d }; setMsgs([{ who: "bot", text: `Ich habe das Spiel ${t ?? ""} geladen. Frag mich zum Beispiel: Wie wahrscheinlich ist Über 2,5 Tore? Wer trifft am ehesten? Was weiß das Modell nicht?` }]); } }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
   async function send(m: string) {
     if (!m.trim() || busy) return;
     setMsgs((x) => [...x, { who: "du", text: m }]); setTxt(""); setBusy(true);
-    try { const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: m }) }); const j = await r.json(); setMsgs((x) => [...x, { who: "bot", text: j.text }]); }
+    try { const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: m, ...(ctx.current ?? {}) }) }); const j = await r.json(); setMsgs((x) => [...x, { who: "bot", text: j.text }]); }
     catch { setMsgs((x) => [...x, { who: "bot", text: "Keine Verbindung." }]); }
     setBusy(false);
   }

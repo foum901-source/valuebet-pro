@@ -16,10 +16,12 @@ export function PickCard({ p, m }: { p: Pick; m: Match }) {
     </Link>
   );
 }
+const ymd8 = (iso: string) => iso.slice(0, 10).replaceAll("-", "");
 const dk = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 /** Uhrzeit, bei anderen Tagen mit Wochentag und Datum. */
 const whenOf = (iso: string) => dk(new Date(iso)) === dk(new Date()) ? timeOf(iso) : `${new Date(iso).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })} ${timeOf(iso)}`;
 const Logo = ({ src }: { src?: string }) => src ? <img src={src} alt="" width={22} height={22} loading="lazy" className="lg" /> : <span className="lg" />;
+const AskBtn = ({ m }: { m: Match }) => <Link href={`/chat?spiel=${encodeURIComponent(m.id)}&d=${ymd8(m.kickoff)}&t=${encodeURIComponent(`${m.home} – ${m.away}`)}`} className="more">💬 Frag Tipster zu diesem Spiel ›</Link>;
 function MatchDetail({ m }: { m: Match }) {
   if (!m.model) return <div className="dt"><div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es keine Tabellenwerte (zum Beispiel Pokalspiel), deshalb keine Rechnung.</div><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Spielseite ›</Link></div>;
   if (m.state !== "pre") return <div className="dt"><div className="note">Das Spiel läuft oder ist beendet. Die Vorab-Wahrscheinlichkeiten gelten nur vor Anpfiff.</div><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Spielseite ›</Link></div>;
@@ -38,7 +40,7 @@ function MatchDetail({ m }: { m: Match }) {
       {md.scorers.length > 0 && <><h3>Torjäger <Badge t="GESCHÄTZT" /></h3>
         {md.scorers.map((x) => row(`${x.name} (${x.goals} Saisontore)`, x.p))}
         <div className="mu" style={{ fontSize: 12 }}>Grobe Schätzung aus dem Toranteil des besten Torschützen. Einsatzzeit, Elfmeter, Verletzung und Aufstellung sind nicht berücksichtigt.</div></>}
-      <Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Alle Märkte ›</Link>
+      <AskBtn m={m} /><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Alle Märkte ›</Link>
     </div>
   );
 }

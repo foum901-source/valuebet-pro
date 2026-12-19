@@ -84,3 +84,26 @@ export async function getDay(date: string): Promise<Today> {
   matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   return { matches, errors, updatedAt: new Date().toISOString() };
 }
+
+/** Ein einzelnes Spiel (Id "liga:nummer") an einem Tag (YYYYMMDD) mit Modellrechnung. */
+export async function getMatch(id: string, date: string): Promise<Match | null> {
+  const slug = id.split(":")[0], lg = LEAGUES.find((l) => l.slug === slug);
+  if (!lg || !/^\d{8}$/.test(date)) return null;
+  const prev = new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8)) - 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+  const m = (await scoreboardDay(slug, date)).find((x) => x.id === id) ?? (await scoreboardDay(slug, prev).catch(() => [])).find((x) => x.id === id);
+  if (!m) return null;
+  const st = lg.cup || lg.noModel ? [] : await standings(slug).catch(() => []);
+  return { ...m, league: lg.name, country: lg.country, model: build(m, st) };
+}
+export function describeMatch(m: Match): string {
+  const L = [`SPIEL: ${m.home} – ${m.away} (${m.league}), Anpfiff ${m.kickoff.slice(0, 10)} ${timeOf(m.kickoff)} Uhr (Berlin), Status: ${m.state === "pre" ? "noch nicht gestartet" : m.state === "in" ? `läuft (${m.clock})` : "beendet"}${m.state !== "pre" ? `, Stand ${m.homeScore}:${m.awayScore}` : ""}`];
+  if (m.model) {
+    const md = m.model, g = (k: string) => ((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100).toFixed(0);
+    L.push(`MODELL (Poisson aus Tabellenwerten, GESCHÄTZT): erwartete Tore ${md.lh.toFixed(2)} : ${md.la.toFixed(2)}, Datenqualität ${md.quality}`);
+    L.push(`Sieg Heim ${g("Heimsieg")} %, Remis ${g("Unentschieden")} %, Sieg Auswärts ${g("Auswärtssieg")} %`);
+    md.picks.filter((p) => p.market !== "Ergebnis").forEach((p) => L.push(`${p.market} ${p.pick}: ${(p.prob * 100).toFixed(0)} %`));
+    md.scorers.forEach((x) => L.push(`Torjäger-Schätzung: ${x.name} (${x.goals} Saisontore) ${(x.p * 100).toFixed(0)} %`));
+  } else L.push("MODELL: für dieses Spiel nicht verfügbar (keine Tabellenwerte).");
+  L.push("NICHT VORHANDEN: Aufstellung, Verletzungen, Rückennummern, Form der letzten Spiele, Ecken, Karten, Quoten.");
+  return L.join("\n");
+}

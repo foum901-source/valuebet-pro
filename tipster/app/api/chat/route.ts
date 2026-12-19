@@ -1,5 +1,5 @@
 import { ask, SYSTEM, aiReady } from "@/lib/ai";
-import { getToday, topPicks, timeOf } from "@/lib/data";
+import { getToday, topPicks, timeOf, getMatch, describeMatch } from "@/lib/data";
 import { loadCalibration, openTips, recentSettled, dbReady, rest } from "@/lib/db";
 export const dynamic = "force-dynamic";
 const pc = (x: number) => `${(x * 100).toFixed(0)} %`;
@@ -15,6 +15,8 @@ export async function POST(req: Request) {
     const used = await rest<{ id: string }[]>(`chat_log?select=id&created_at=gte.${day.toISOString()}&limit=${DAILY_LIMIT + 1}`);
     if (used.length >= DAILY_LIMIT) return Response.json({ text: `Das Tageslimit von ${DAILY_LIMIT} Fragen ist erreicht. Morgen geht es weiter.` }, { status: 429 });
     await rest("chat_log", { method: "POST", prefer: "return=minimal", body: JSON.stringify({ message: msg }) });
+    const match = typeof b.spiel === "string" ? await getMatch(b.spiel.slice(0, 80), String(b.d ?? "")).catch(() => null) : null;
+    if (match) return Response.json({ text: await ask(SYSTEM, `DATEN:\n${describeMatch(match)}\n\nAUFGABE: Der Nutzer redet über genau dieses Spiel. Beantworte seine Frage nur mit diesen Daten. Fehlt etwas (zum Beispiel Aufstellung oder Rückennummer), sage klar, dass die App das nicht hat. Frage: ${msg}`) });
     const [tips, cal, hist, today] = await Promise.all([openTips(8), loadCalibration(), recentSettled(10), getToday().catch(() => null)]);
     const pre = (today?.matches ?? []).filter((m) => m.state === "pre" && m.model);
     const fav = today ? topPicks(today.matches, 8) : [];
