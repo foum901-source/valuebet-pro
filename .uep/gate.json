@@ -1,0 +1,6 @@
+{
+  "checks": [
+    { "name": "typecheck", "argv": ["npx", "--prefix", "tipster", "tsc", "--noEmit", "-p", "tipster"], "timeout_seconds": 120 },
+    { "name": "tests", "argv": ["npx", "--prefix", "tipster", "vitest", "run", "--root", "tipster"], "timeout_seconds": 120 }
+  ]
+}

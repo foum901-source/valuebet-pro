@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "name": "tests",
+      "argv": [
+        "REPLACE_WITH_REAL_TEST_EXECUTABLE"
+      ],
+      "timeout_seconds": 120
+    },
+    {
+      "name": "build",
+      "argv": [
+        "REPLACE_WITH_REAL_BUILD_EXECUTABLE"
+      ],
+      "timeout_seconds": 180
+    }
+  ]
+}
