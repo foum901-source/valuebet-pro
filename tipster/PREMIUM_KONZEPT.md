@@ -23,3 +23,7 @@ Nur verdient (richtiger Tipp, Serien, Level), nie kaufbar, keine Auszahlung, kei
 - Premium zieht über echten, sichtbaren Mehrwert (siehe oben), nicht über Druck. Umgesetzt wird ein ehrlicher Upsell: Premium-Bereiche sind in Free als Vorschau mit klarer Beschreibung zu sehen ("Das bekommst du mit Premium"), ohne künstliche Verknappung, ohne Fake-Countdowns, ohne Schuldgefühle.
 - Grund: Irreführende Dringlichkeit und Druck sind nach UWG angreifbar und kosten Vertrauen, das hier das Hauptkapital ist. Die Anwältin soll Preisangaben und Abo-Bedingungen prüfen.
 - Marketing-Ideen (TikTok): Wochenrückblick-Karte, "Überraschung der Woche", Bilanz offen zeigen, auch Fehlschläge. Keine Gewinnversprechen.
+
+## Pass (Ergänzung 19.12. 03:15)
+Drei Ebenen: Free (alles Wichtige plus kostenloser Pfad), Premium (Analysen, Marktquote), optionaler Pass für Spieler (zweiter Belohnungspfad, gekauft, durch richtige Tipps erspielt). Config: `lib/pass.ts`, inaktiv.
+Rechtlich kritisch: Bezahlter Pass plus erspielbare Echtgeld-Gutscheine kann als Glücksspiel gelten (Entgelt, Gewinn, Ausgang überwiegend vom Zufall abhängig; Sporttipps gelten eher als Zufall). Deshalb im Pass nur In-App-Belohnungen ohne Geldwert (Rahmen, Titel, Boosts, Credits, Premium-Tage). Gutscheine nur im kostenlosen Pfad, ohne Bezahlung, mit Teilnahmebedingungen, und erst nach Anwaltsfreigabe. Alternative: Anwalt fragt, ob ein Modell mit festen Schwellen (Skill-Meilensteine statt Verlosung) zulässig ist.
