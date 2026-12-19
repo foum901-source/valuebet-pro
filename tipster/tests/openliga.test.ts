@@ -14,9 +14,10 @@ describe("OpenLigaDB", () => {
     const [a] = parseOpenLiga([{ ...base, matchID: 7, matchDateTimeUTC: "2026-12-19T14:00:00Z", goals: g }], "ger.3", NOW); expect(a).toMatchObject({ state: "in", homeScore: 1, awayScore: 1 });
     const [b] = parseOpenLiga([{ ...base, matchID: 8, matchDateTimeUTC: "2026-12-19T14:00:00Z" }], "ger.3", NOW); expect(b.state).toBe("in"); expect(b.homeScore).toBeUndefined();
   });
-  it("nicht gemeldet nach über 3 Stunden, nach 24 Stunden beendet ohne Ergebnis", () => {
+  it("nicht gemeldet nach über 3 Stunden, nach 24 Stunden kein beendet behaupten", () => {
     const [a] = parseOpenLiga([{ ...base, matchID: 9, matchDateTimeUTC: "2026-12-19T10:00:00Z" }], "ger.3", NOW); expect(a.clock).toBe("Ergebnis noch nicht gemeldet");
-    const [b] = parseOpenLiga([{ ...base, matchID: 10, matchDateTimeUTC: "2026-12-18T10:00:00Z" }], "ger.3", NOW); expect(b).toMatchObject({ state: "post" }); expect(b.homeScore).toBeUndefined();
+    const [b] = parseOpenLiga([{ ...base, matchID: 10, matchDateTimeUTC: "2026-12-18T10:00:00Z" }], "ger.3", NOW); expect(b.state).toBe("pre"); expect(b.homeScore).toBeUndefined();
+    const [c] = parseOpenLiga([{ ...base, matchID: 14, matchDateTimeUTC: "2026-12-19T13:00:00Z", matchIsFinished: true, matchResults: [{ resultTypeID: 1, pointsTeam1: 1, pointsTeam2: 0 }] }], "ger.3", NOW); expect(c.state).toBe("post"); expect(c.homeScore).toBeUndefined();
   });
   it("verwirft kaputte Einträge und unsichere Bild-Links", () => {
     const r = parseOpenLiga([null, { matchID: "x" }, { ...base, matchID: 11, matchDateTimeUTC: "kaputt" }, { ...base, matchID: 12, matchDateTimeUTC: "2026-12-20T10:00:00Z", team1: t("A", "javascript:alert(1)") }, { ...base, matchID: 13, matchDateTimeUTC: "2026-12-20T10:00:00Z", team1: { teamName: "" } }], "ger.3", NOW);

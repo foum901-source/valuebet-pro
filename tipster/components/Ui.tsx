@@ -6,6 +6,7 @@ import { SaveStar } from "@/components/Saved";
 import { Match, Pick } from "@/lib/data";
 import { LocalTime } from "@/components/LocalTime";
 import { TeamStar } from "@/components/Teams";
+import { QuoteCell } from "@/components/Schein";
 import { klarheit, isTopspiel } from "@/lib/klarheit";
 import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
@@ -56,7 +57,8 @@ export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: bool
   const kl = klarheit(m.model), top = isTopspiel(m);
   const KL = { klar: "Modell sieht klares Bild", mittel: "Modell mäßig sicher", unsicher: "Modell unsicher" } as const;
   const status = poll ? <LiveClock initial={ini} kickoff={m.kickoff} when={<LocalTime iso={m.kickoff} mode="when" />} /> : live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu"><LocalTime iso={m.kickoff} mode="when" /></span>;
-  const col = (p: Pick) => <div className="c3"><b className="pc">{pct(p.prob)}</b><span className="q" title="Faire Modellquote (1 geteilt durch Wahrscheinlichkeit), keine Marktquote">{p.fair.toFixed(2)}</span></div>;
+  const title = `${m.home} – ${m.away}`;
+  const col = (p: Pick) => <QuoteCell leg={{ id: m.id, title, pick: p.pick, odds: p.fair, kickoff: m.kickoff }}><b className="pc">{pct(p.prob)}</b><span className="q" title="Faire Modellquote (1 geteilt durch Wahrscheinlichkeit), keine Marktquote. Tippen legt den Ausgang auf den Schein.">{p.fair.toFixed(2)}</span></QuoteCell>;
   return (
     <details className={`card mx mc${three && kl ? ` k-${kl}` : ""}`}>
       <summary>

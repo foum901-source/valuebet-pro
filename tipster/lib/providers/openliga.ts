@@ -21,13 +21,12 @@ export function parseOpenLiga(j: unknown, slug: string, now: Date = new Date()):
     if (!Number.isInteger(id) || id <= 0 || !Number.isFinite(t) || !home || !away) continue;
     const finished = x?.matchIsFinished === true, age = now.getTime() - t;
     const results: any[] = Array.isArray(x?.matchResults) ? x.matchResults : [], goals: any[] = Array.isArray(x?.goals) ? x.goals : [];
-    const end = results.find((r) => r?.resultTypeID === 2) ?? results[results.length - 1];
+    const end = results.find((r) => r?.resultTypeID === 2); // nur das Endergebnis, nie die Halbzeit
     const lastGoal = goals.length ? [...goals].sort((a, b) => (num(a?.scoreTeam1) ?? 0) + (num(a?.scoreTeam2) ?? 0) - ((num(b?.scoreTeam1) ?? 0) + (num(b?.scoreTeam2) ?? 0))).pop() : undefined;
     let state: RawMatch["state"], clock: string | undefined, hs: number | undefined, as: number | undefined;
     if (finished) { state = "post"; hs = num(end?.pointsTeam1); as = num(end?.pointsTeam2); }
     else if (age >= 0 && age < MAX_OPEN_MS) { state = "in"; clock = age < MAX_LIVE_MS ? "läuft" : "Ergebnis noch nicht gemeldet"; hs = num(lastGoal?.scoreTeam1); as = num(lastGoal?.scoreTeam2); }
-    else if (age >= MAX_OPEN_MS) { state = "post"; }
-    else state = "pre";
+    else state = "pre"; // später als 24 h ohne Meldung: kein "beendet" behaupten (verlegt oder Daten fehlen)
     out.push({ id: `${slug}:${id}`, slug, home, away, kickoff: new Date(t).toISOString(), state, clock, homeScore: hs, awayScore: as, homeLogo: img(x?.team1?.teamIconUrl), awayLogo: img(x?.team2?.teamIconUrl) });
   }
   return out;
