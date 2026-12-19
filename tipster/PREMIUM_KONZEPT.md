@@ -40,3 +40,7 @@ Rechtlich kritisch: Bezahlter Pass plus erspielbare Echtgeld-Gutscheine kann als
 Optional und nur Optik: Namensfarben, VIP-Abzeichen, Avatare, Rahmen (`lib/kosmetik.ts`, inaktiv). Kaufbar mit Credits oder später für Geld. Kein Vorteil bei Punkten oder Analysen. Analysen bleiben nur im Abo.
 Credits gegen echte Waren (z. B. PSN-Gutschein): bewusst noch NICHT gebaut. Das ist Auszahlung mit Geldwert, wenn auch über Aufgaben statt Zufall: vorher Anwalt (Werbe-/Glücksspielrecht, Steuer, Jugendschutz, Anbieter-Bedingungen der Gutscheine). Wenn freigegeben, kommt es als weiterer Eintrag in `REWARDS`, nur im Pfad mit festen Aufgaben.
 Besprechung mit Noah morgen ab 19 Uhr.
+
+## Designs und Profilbilder (Ergänzung 19.12. 03:26)
+- Akzent-Designs (Gold, Stadion, Ozean, Rubin, Karbon) sind gebaut, pro Gerät wählbar unter Einstellungen. Später: Teil des Premium-/VIP-Pakets oder per Credits freischalten (Kosmetik, kein Vorteil).
+- Profilbilder mit echten Prominenten (z. B. Fußballstars): NICHT bauen. Persönlichkeits- und Bildrechte, Lizenzen und Marken (Vereine, Verbände) machen das ohne Verträge angreifbar. Stattdessen: eigene, erwachsen gestaltete Avatare (abstrakte Sport-Silhouetten, Wappen-Stil, Trikotnummern, Stadionlicht), kein Kinder-Comic-Look, Ton: seriös, locker, modern.

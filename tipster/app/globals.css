@@ -109,3 +109,8 @@ html[data-theme="light"] .day.on small,html[data-theme="light"] .day.on b{color:
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 .search{display:flex;gap:8px;margin:0 0 10px}.search input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-size:16px}.search button{padding:0 16px;border-radius:12px;border:1px solid var(--bd);background:var(--s1);color:var(--tx);font-weight:600}
 .tgroup{border-bottom:2px solid var(--gold);padding:8px 4px;margin:14px 0 8px;font-weight:700;color:var(--hd)}
+/* Akzent-Designs (nur Optik, pro Gerät) */
+html[data-accent="stadion"]{--gold:#3fbf8a;--gold2:#7fe0b4}
+html[data-accent="ozean"]{--gold:#4aa3ff;--gold2:#8cc6ff}
+html[data-accent="rubin"]{--gold:#e5584e;--gold2:#f28b83}
+html[data-accent="karbon"]{--gold:#b8c2cf;--gold2:#e1e7ee}
