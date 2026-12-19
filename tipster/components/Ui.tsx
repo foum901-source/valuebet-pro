@@ -5,6 +5,8 @@ import Age from "@/components/Age";
 import { SaveStar } from "@/components/Saved";
 import { Match, Pick } from "@/lib/data";
 import { LocalTime } from "@/components/LocalTime";
+import { TeamStar } from "@/components/Teams";
+import { klarheit, isTopspiel } from "@/lib/klarheit";
 import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
 export const LogoMark = () => (<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e8c777" /><stop offset="1" stopColor="#b8892b" /></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0f1a2a" stroke="#2c3b50" /><circle cx="16" cy="16" r="9" fill="none" stroke="#2c3b50" strokeWidth="1.6" /><path d="M16 7a9 9 0 0 1 8.6 6.3" fill="none" stroke="url(#lg)" strokeWidth="2.6" strokeLinecap="round" /><path d="M7 16h18" stroke="#2c3b50" strokeWidth="1.4" /><circle cx="24.6" cy="13.3" r="2.2" fill="url(#lg)" /></svg>);
@@ -49,17 +51,28 @@ function MatchDetail({ m }: { m: Match }) {
 }
 export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: boolean }) {
   const live = m.state === "in", done = m.state === "post", poll = shouldPoll(m.state, m.kickoff), ini = liveFrom(m);
-  const pr = (k: string) => m.model?.picks.find((p) => p.pick === k)?.prob;
-  const h = pr("Heimsieg"), d = pr("Unentschieden"), a = pr("Auswärtssieg");
+  const pk = (k: string) => m.model?.picks.find((p) => p.pick === k);
+  const H = pk("Heimsieg"), D = pk("Unentschieden"), A = pk("Auswärtssieg"), three = m.state === "pre" && !!H && !!D && !!A;
+  const kl = klarheit(m.model), top = isTopspiel(m);
+  const KL = { klar: "Modell sieht klares Bild", mittel: "Modell mäßig sicher", unsicher: "Modell unsicher" } as const;
+  const status = poll ? <LiveClock initial={ini} kickoff={m.kickoff} when={<LocalTime iso={m.kickoff} mode="when" />} /> : live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu"><LocalTime iso={m.kickoff} mode="when" /></span>;
+  const col = (p: Pick) => <div className="c3"><b className="pc">{pct(p.prob)}</b><span className="q" title="Faire Modellquote (1 geteilt durch Wahrscheinlichkeit), keine Marktquote">{p.fair.toFixed(2)}</span></div>;
   return (
-    <details className="card mx">
+    <details className={`card mx mc${three && kl ? ` k-${kl}` : ""}`}>
       <summary>
-        <div className="row"><b className="tm"><Logo src={m.homeLogo} />{m.home}</b><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{poll ? <LiveClock initial={ini} kickoff={m.kickoff} when={<LocalTime iso={m.kickoff} mode="when" />} /> : live ? <span className="live">LIVE {m.clock}</span> : done ? <Badge t="ABGESCHLOSSEN" /> : <span className="mu"><LocalTime iso={m.kickoff} mode="when" /></span>}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
-        <div className="row"><b className="tm"><Logo src={m.awayLogo} />{m.away}</b>{poll ? <LiveScoreNum initial={ini} kickoff={m.kickoff} /> : m.state !== "pre" && <b className="score">{m.homeScore ?? "–"} : {m.awayScore ?? "–"}</b>}</div>
-        {showLeague && <div className="mu" style={{ marginTop: 4 }}>{m.league}</div>}
-        {m.state === "pre" && h !== undefined && d !== undefined && a !== undefined && (<>
-          <div className="tri"><i style={{ width: `${h * 100}%` }} /><i style={{ width: `${d * 100}%` }} /><i style={{ width: `${a * 100}%` }} /></div>
-          <div className="tl"><span>1 · {pct(h)}</span><span>X · {pct(d)}</span><span>2 · {pct(a)}</span></div>
+        <div className="mh"><span className="mu">{showLeague ? m.league : ""}{top && <span className="topb">Topspiel</span>}</span><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{status}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
+        {three ? (<>
+          <div className="m3">
+            <div className="c3t"><TeamStar team={m.home} /><Logo src={m.homeLogo} /><span>{m.home}</span></div>
+            <div className="c3t mid"><span>Unentschieden</span></div>
+            <div className="c3t"><TeamStar team={m.away} /><Logo src={m.awayLogo} /><span>{m.away}</span></div>
+            {col(H!)}{col(D!)}{col(A!)}
+          </div>
+          <div className="tri"><i style={{ width: `${H!.prob * 100}%` }} /><i style={{ width: `${D!.prob * 100}%` }} /><i style={{ width: `${A!.prob * 100}%` }} /></div>
+          <div className="mf"><span className={`kl kl-${kl ?? "none"}`}>{kl ? KL[kl] : "Keine Einordnung"}</span><span className="mu">Quote = faire Modellquote</span></div>
+        </>) : (<>
+          <div className="row"><b className="tm"><TeamStar team={m.home} /><Logo src={m.homeLogo} />{m.home}</b></div>
+          <div className="row"><b className="tm"><TeamStar team={m.away} /><Logo src={m.awayLogo} />{m.away}</b>{poll ? <LiveScoreNum initial={ini} kickoff={m.kickoff} /> : m.state !== "pre" && <b className="score">{m.homeScore ?? "–"} : {m.awayScore ?? "–"}</b>}</div>
         </>)}
       </summary>
       <MatchDetail m={m} />

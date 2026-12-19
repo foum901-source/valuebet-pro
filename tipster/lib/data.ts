@@ -5,7 +5,7 @@ export { LEAGUES };
 import { shiftYmd, ymdIn } from "./tz";
 export type Pick = { id: string; matchId: string; market: string; pick: string; prob: number; fair: number };
 export type Scorer = { team: "home" | "away"; name: string; goals: number; p: number };
-export type Model = { quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[] };
+export type Model = { quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[]; ranks?: { home: number; away: number; teams: number } };
 export type Match = RawMatch & { league: string; country: string; model?: Model };
 export type Today = { matches: Match[]; errors: string[]; updatedAt: string };
 
@@ -25,7 +25,8 @@ function build(m: RawMatch, st: Awaited<ReturnType<typeof standings>>): Model | 
   const scorers: Scorer[] = [];
   if (m.homeTop && h.gf > 0) scorers.push({ team: "home", name: m.homeTop.name, goals: m.homeTop.goals, p: 1 - Math.exp(-l.lh * Math.min(0.6, m.homeTop.goals / h.gf)) });
   if (m.awayTop && a.gf > 0) scorers.push({ team: "away", name: m.awayTop.name, goals: m.awayTop.goals, p: 1 - Math.exp(-l.la * Math.min(0.6, m.awayTop.goals / a.gf)) });
-  return { quality: l.quality, sample: l.sample, lh: l.lh, la: l.la, picks: shown, scorers: soccer ? scorers : [] };
+  const ranks = h.rank !== undefined && a.rank !== undefined ? { home: h.rank, away: a.rank, teams: st.length } : undefined;
+  return { quality: l.quality, sample: l.sample, lh: l.lh, la: l.la, picks: shown, scorers: soccer ? scorers : [], ranks };
 }
 /** Alle Spiele der nächsten Tage mit Modellrechnung. Fehlende Quellen werden gemeldet, nichts wird erfunden. */
 export async function getToday(): Promise<Today> {

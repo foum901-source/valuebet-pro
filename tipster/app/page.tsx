@@ -10,18 +10,24 @@ import { FavStar, FavOnlyPill, FavSection, FavEmpty } from "@/components/Fav";
 import { RecentBar } from "@/components/Saved";
 import ThemeToggle from "@/components/Theme";
 import { matchesQuery, groupByTime } from "@/lib/home";
+import { klarheit, isTopspiel, maxProb } from "@/lib/klarheit";
+import { MyTeams } from "@/components/Teams";
 import { TZ_COOKIE, validTz, ymdIn } from "@/lib/tz";
 const SPORTS = [["alle", "Alle"], ["fussball", "Fußball"], ["eishockey", "Eishockey"], ["basketball", "Basketball"]] as const;
 const sportOf = (slug: string) => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : "fussball"; };
 export default async function Home({ searchParams }: { searchParams: Promise<{ d?: string; s?: string; live?: string; q?: string; g?: string }> }) {
   const sp = await searchParams, tz = validTz((await cookies()).get(TZ_COOKIE)?.value), ymd = (d: Date) => ymdIn(d, tz), days = Array.from({ length: 14 }, (_, i) => new Date(Date.now() + i * 86400e3));
   const sel = days.map(ymd).includes(sp.d ?? "") ? sp.d! : ymd(days[0]), sport = SPORTS.some(([k]) => k === sp.s) ? sp.s! : "alle", onlyLive = sp.live === "1";
-  const q = (sp.q ?? "").slice(0, 60), byLeague = sp.g === "liga";
+  const q = (sp.q ?? "").slice(0, 60), mode = (["liga", "klar", "unsicher"] as const).find((x) => x === sp.g) ?? "zeit", byLeague = mode === "liga";
   const t = await getLocalDay(sel, tz);
   const all = t.matches.filter((m) => (sport === "alle" || sportOf(m.slug) === sport) && matchesQuery(m, q)), liveN = all.filter((m) => m.state === "in").length;
-  const shown = all.filter((m) => !onlyLive || m.state === "in");
+  const base = all.filter((m) => !onlyLive || m.state === "in");
+  const ranked = (k: "klar" | "unsicher") => base.filter((m) => m.state === "pre" && klarheit(m.model) === k).sort((a, b) => k === "klar" ? (maxProb(b.model) ?? 0) - (maxProb(a.model) ?? 0) : (maxProb(a.model) ?? 1) - (maxProb(b.model) ?? 1));
+  const shown = mode === "klar" || mode === "unsicher" ? ranked(mode) : base;
+  const tops = mode === "zeit" ? shown.filter((m) => m.state === "pre" && isTopspiel(m)).slice(0, 6) : [];
+  const topIds = new Set(tops.map((m) => m.id)), rest = shown.filter((m) => !topIds.has(m.id));
   const picks = topPicks(t.matches.filter((m) => sportOf(m.slug) === "fussball"), 5), combos = topCombos(picks);
-  const href = (o: { d?: string; s?: string; live?: string; g?: string }) => { const base: Record<string, string> = { d: sel, s: sport, ...(onlyLive ? { live: "1" } : {}), ...(q ? { q } : {}), ...(byLeague ? { g: "liga" } : {}), ...o }; for (const k of ["live", "g"]) if (!base[k] || base[k] === "0") delete base[k]; return `/?${new URLSearchParams(base)}`; };
+  const href = (o: { d?: string; s?: string; live?: string; g?: string }) => { const base: Record<string, string> = { d: sel, s: sport, ...(onlyLive ? { live: "1" } : {}), ...(q ? { q } : {}), ...(mode !== "zeit" ? { g: mode } : {}), ...o }; for (const k of ["live", "g"]) if (!base[k] || base[k] === "0") delete base[k]; return `/?${new URLSearchParams(base)}`; };
   const groups = new Map<string, typeof shown>();
   shown.forEach((m) => groups.set(m.slug, [...(groups.get(m.slug) ?? []), m]));
   const order = [...groups.keys()].sort((a, b) => LEAGUES.findIndex((l) => l.slug === a) - LEAGUES.findIndex((l) => l.slug === b));
@@ -32,7 +38,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <PollCard />
       <form className="search" action="/" role="search">
         <input type="search" name="q" defaultValue={q} placeholder="Team oder Liga suchen" aria-label="Team oder Liga suchen" maxLength={60} />
-        <input type="hidden" name="d" value={sel} /><input type="hidden" name="s" value={sport} />{byLeague && <input type="hidden" name="g" value="liga" />}{onlyLive && <input type="hidden" name="live" value="1" />}
+        <input type="hidden" name="d" value={sel} /><input type="hidden" name="s" value={sport} />{mode !== "zeit" && <input type="hidden" name="g" value={mode} />}{onlyLive && <input type="hidden" name="live" value="1" />}
         <button type="submit">Suchen</button><ThemeToggle />
       </form>
       <RecentBar />
@@ -43,10 +49,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <div className="scroll days">{days.map((d, i) => { const k = ymd(d); return (
         <Link key={k} href={href({ d: k })} className={`day ${k === sel ? "on" : ""}`}><small>{i === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short", timeZone: tz })}</small><b>{d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: tz })}</b></Link>); })}</div>
       <div className="scroll">{SPORTS.map(([k, l]) => <Link key={k} href={href({ s: k })} className={`pill ${k === sport ? "on" : ""}`}>{l}</Link>)}
-        <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link><Link href={href({ g: byLeague ? "0" : "liga" })} className={`pill ${byLeague ? "on" : ""}`}>Nach Liga</Link><FavOnlyPill /><SpoilerToggle /></div>
+        <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link><Link href={href({ g: "zeit" })} className={`pill ${mode === "zeit" ? "on" : ""}`}>Nach Uhrzeit</Link><Link href={href({ g: "liga" })} className={`pill ${byLeague ? "on" : ""}`}>Nach Liga</Link><Link href={href({ g: mode === "klar" ? "zeit" : "klar" })} className={`pill ${mode === "klar" ? "on" : ""}`}>Klarstes Bild</Link><Link href={href({ g: mode === "unsicher" ? "zeit" : "unsicher" })} className={`pill ${mode === "unsicher" ? "on" : ""}`}>Unsichere Spiele</Link><FavOnlyPill /><SpoilerToggle /></div>
       <div className="mu" style={{ margin: "2px 0 8px" }}>{shown.length} Spiele in {order.length} Wettbewerben (Filter "Favoriten" blendet Ligen aus)</div>
       {t.errors.length > 0 && <div className="note" style={{ marginBottom: 12 }}><b>NICHT VERFÜGBAR:</b> {t.errors.slice(0, 4).join(" · ")}{t.errors.length > 4 ? ` · +${t.errors.length - 4} weitere` : ""}</div>}
-      {!byLeague && groupByTime(shown, tz).map((g) => (
+      <MyTeams items={shown.map((m) => ({ id: m.id, home: m.home, away: m.away, node: <MatchRow m={m} /> }))} />
+      {tops.length > 0 && <section className="lgbox"><div className="tgroup">Topspiele</div>{tops.map((m) => <MatchRow key={m.id} m={m} />)}</section>}
+      {(mode === "klar" || mode === "unsicher") && <div className="mu" style={{ margin: "0 0 8px" }}>{mode === "klar" ? "Sortiert nach höchster Modellwahrscheinlichkeit. Das ist eine Einordnung des Modells, keine Wettempfehlung." : "Spiele, bei denen das Modell wenig Halt hat (dünne Datenlage oder ausgeglichen). Verletzungen und Aufstellungen fließen nicht ein."}</div>}
+      {(mode === "klar" || mode === "unsicher") && shown.map((m) => <MatchRow key={m.id} m={m} />)}
+      {mode === "zeit" && groupByTime(rest, tz).map((g) => (
         <section key={g.label} className="lgbox"><div className="tgroup">{g.label}{g.label === "Zeit unbekannt" ? "" : " Uhr"}</div>
           {g.matches.map((m) => <FavSection key={m.id} slug={m.slug}><MatchRow m={m} /></FavSection>)}</section>))}
       {byLeague && order.map((slug) => { const lg = LEAGUES.find((l) => l.slug === slug)!; return (
