@@ -4,6 +4,7 @@ import { Top, PickCard, MatchRow, Badge, pct } from "@/components/Ui";
 import Age from "@/components/Age";
 import VoteBox from "@/components/VoteBox";
 import { RecentTrack } from "@/components/Saved";
+import MatchFacts from "@/components/MatchFacts";
 import { rest, dbReady } from "@/lib/db";
 import { vorherSorted, statusText, type VorherRow } from "@/lib/vorher";
 import { lineupsStamped, LEAGUES as ESPN_LEAGUES } from "@/lib/providers/espn";
@@ -24,6 +25,7 @@ export default async function Spiel({ params }: { params: Promise<{ id: string }
       <RecentTrack item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} />
       <div className="hero"><small>{m.league} · {timeOf(m.kickoff)}</small><h1>{m.home} – {m.away}</h1></div>
       <MatchRow m={m} />
+      {isSoccer && <MatchFacts m={m} />}
       {vorher.length > 0 && <><h2>Vorher gesagt</h2><div className="card">{vorher.map((r) => <div key={r.selection} className="row"><span>{r.selection} <span className="mu">· {statusText(r.status)}</span></span><b>{pct(Number(r.model_prob))}</b></div>)}<div className="mu" style={{ marginTop: 6 }}>Diese Werte wurden vor Spielbeginn gespeichert und danach nicht verändert. Quelle: eigenes Tormodell.</div></div></>}
       {isSoccer && <><h2>Community gegen Modell</h2><VoteBox fixture={m.id} home={m.home} away={m.away} model={md ? (() => { const g = (k: string) => Math.round((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100); return { H: g("Heimsieg"), D: g("Unentschieden"), A: g("Auswärtssieg") }; })() : undefined} /></>}
       {md && <a className="more" href={`/api/karte?f=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">Teilen-Karte öffnen (Bild zum Speichern)</a>}

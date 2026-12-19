@@ -21,7 +21,7 @@ export const LEAGUES: League[] = [
 ];
 export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeTop?: Scorer; awayTop?: Scorer };
 export type Scorer = { name: string; goals: number };
-export type Standing = { team: string; gp: number; gf: number; ga: number };
+export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
 const B = "https://site.api.espn.com/apis";
 async function getJson(url: string, revalidate: number) {
   const r = await fetch(url, revalidate === 0 ? { cache: "no-store", signal: AbortSignal.timeout(8000) } : { next: { revalidate }, signal: AbortSignal.timeout(8000) });
@@ -52,7 +52,8 @@ export async function standings(slug: string): Promise<Standing[]> {
   const entries = (j.children ?? []).flatMap((c: any) => c.standings?.entries ?? []);
   return entries.map((e: any) => {
     const s = (n: string) => Number((e.stats ?? []).find((x: any) => x.name === n)?.value);
-    return { team: e.team?.displayName, gp: s("gamesPlayed"), gf: s("pointsFor"), ga: s("pointsAgainst") };
+    const o = (n: string) => { const v = s(n); return Number.isFinite(v) ? v : undefined; };
+    return { team: e.team?.displayName, gp: s("gamesPlayed"), gf: s("pointsFor"), ga: s("pointsAgainst"), id: e.team?.id ? String(e.team.id) : undefined, rank: o("rank"), pts: o("points"), w: o("wins"), d: o("ties"), l: o("losses") };
   }).filter((x: Standing) => x.team && [x.gp, x.gf, x.ga].every(Number.isFinite) && x.gp > 0);
 }
 
@@ -113,3 +114,7 @@ export async function lineups(slug: string, eventId: string): Promise<Lineups | 
 import { unstable_cache } from "next/cache";
 export const newsStamped = unstable_cache(async (slug: string) => ({ items: parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=12`, 0), 12), fetchedAt: new Date().toISOString() }), ["espn-news-stamped"], { revalidate: 600 });
 export const lineupsStamped = unstable_cache(async (slug: string, eventId: string) => ({ data: /^\d{4,12}$/.test(eventId) ? parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 0)) : null, fetchedAt: new Date().toISOString() }), ["espn-lineups-stamped"], { revalidate: 300 });
+
+import { parseSchedule } from "../formh2h";
+/** Spielplan einer Mannschaft (diese Saison), mit echter Abrufzeit. Nur Zahlen-IDs werden angefragt. */
+export const scheduleStamped = unstable_cache(async (slug: string, teamId: string) => ({ games: /^\d{1,8}$/.test(teamId) ? parseSchedule(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/teams/${teamId}/schedule`, 0)) : [], fetchedAt: new Date().toISOString() }), ["espn-schedule-stamped"], { revalidate: 3600 });
