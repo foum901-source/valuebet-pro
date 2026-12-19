@@ -25,3 +25,8 @@ Unabhaengiges Review (Opus-Agent, read-only) hat 10 Befunde geliefert, davon 9 b
 - OddsPapi: nur Premier League verifiziert, 250 Anfragen/Monat.
 - Verletzungen/Sperren nicht angebunden.
 - Rechtliches (Gluecksspiel-/Werberecht) vor Veroeffentlichung mit Anwalt klaeren.
+
+## Nachtrag 19.12.2026 ~03:25
+Lokal committed (nicht gepusht, Push geplant 20.12. 01:30 UTC): Tippspiel + Community, Bilanz-Erweiterungen, Erinnerungs-Glocke + Telegram, Wochenrückblick, Einstellungen, Rechtliches (Entwurf), Einführungstour, Tagesüberblick, WM/EM/Nations League/Länderspiele, Credits (Tabelle `redemptions` in Supabase angelegt), Premium-Vorschau (Gating aus), Review-Fixes.
+Checks: tsc sauber, 123 Tests grün, Build ok. Nicht geprüft: Aussehen auf dem iPad, Live-Verhalten der neuen APIs, Telegram-Verknüpfung, Nationalmannschafts-Modelle.
+Wichtig: Erinnerungen vor Anpfiff brauchen einen Zeitgeber (alle 5 bis 10 Min). Auf Vercel Hobby nicht möglich.
