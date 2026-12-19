@@ -16,3 +16,6 @@
 ## Stand 19.12.2026 03:15 (lokal committed, noch nicht gepusht)
 Neu seit Paket 2: Bilanz-Erweiterungen, Tippspiel + Community (Kommentare, Reaktionen, Moderation), Erinnerungs-Glocke + Telegram-Verknüpfung + Endstand-Meldung (braucht Zeitgeber alle 5 bis 10 Min), Wochenrückblick + Karte, Einstellungen, Rechtliches (Entwurf), Einführungstour, Plan/Credits-Konfiguration (inaktiv), WM/EM/Nations League/Länderspiele (Slugs per ESPN-Abruf geprüft, Modellqualität für Nationalteams ungeprüft). Review-Fixes eingearbeitet.
 Offen: Tagesüberblick ab 12 Uhr, Host-Tipp-Rolle, Ecken/Karten, NBA/NHL-Modelle, Aufstellungs-Ticker, Credits-Ledger in DB, Gating, Tennis, Geräte-Sichtprüfung, Anwaltsprüfung, Zeitgeber-Entscheidung.
+
+## 19.12. 21:30 Aufstellungs-Ticker: blockiert bis Quelle geprüft
+ESPN-Scoreboard hat keine Aufstellungs-/Verletzungsfelder. Das Summary-Endpoint wurde nur zur Hälfte gelesen (193907 Zeichen, nur 100000 gesehen, Kopie aus dem Cache); in diesem Teil keine rosters/injuries. Nicht angenommen, nicht gebaut. Nächster Schritt: zweite Hälfte (offset 100000) prüfen, oder eine andere verifizierbare Quelle wählen. Bis dahin zeigt die App "Aufstellung nicht verfügbar", nie geratene Daten.
