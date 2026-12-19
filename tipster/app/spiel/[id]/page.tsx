@@ -5,6 +5,7 @@ import Age from "@/components/Age";
 import VoteBox from "@/components/VoteBox";
 import { RecentTrack } from "@/components/Saved";
 import MatchFacts from "@/components/MatchFacts";
+import { TipBox, Reactions, Comments } from "@/components/Social";
 import { rest, dbReady } from "@/lib/db";
 import { vorherSorted, statusText, type VorherRow } from "@/lib/vorher";
 import { lineupsStamped, LEAGUES as ESPN_LEAGUES } from "@/lib/providers/espn";
@@ -27,8 +28,11 @@ export default async function Spiel({ params }: { params: Promise<{ id: string }
       <MatchRow m={m} />
       {isSoccer && <MatchFacts m={m} />}
       {vorher.length > 0 && <><h2>Vorher gesagt</h2><div className="card">{vorher.map((r) => <div key={r.selection} className="row"><span>{r.selection} <span className="mu">· {statusText(r.status)}</span></span><b>{pct(Number(r.model_prob))}</b></div>)}<div className="mu" style={{ marginTop: 6 }}>Diese Werte wurden vor Spielbeginn gespeichert und danach nicht verändert. Quelle: eigenes Tormodell.</div></div></>}
+      {isSoccer && m.model && <><h2>Tippspiel</h2><TipBox fixture={m.id} home={m.home} away={m.away} open={m.state === "pre"} /></>}
       {isSoccer && <><h2>Community gegen Modell</h2><VoteBox fixture={m.id} home={m.home} away={m.away} model={md ? (() => { const g = (k: string) => Math.round((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100); return { H: g("Heimsieg"), D: g("Unentschieden"), A: g("Auswärtssieg") }; })() : undefined} /></>}
       {md && <a className="more" href={`/api/karte?f=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">Teilen-Karte öffnen (Bild zum Speichern)</a>}
+      <Reactions fixture={m.id} />
+      <h2>Kommentare</h2><Comments fixture={m.id} />
       <h2>Aufstellung</h2>
       {!isSoccer ? <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für diese Sportart ist die Aufstellung nicht angebunden.</div>
         : lu ? <>{(["home", "away"] as const).map((k) => lu![k] && <div key={k} className="card"><b>{k === "home" ? m.home : m.away}{lu![k]!.formation ? ` · ${lu![k]!.formation}` : ""}</b><div className="mu" style={{ marginTop: 6 }}>{lu![k]!.starters.map((p) => `${p.no ? p.no + " " : ""}${p.name}${p.pos ? ` (${p.pos})` : ""}`).join(", ")}</div></div>)}

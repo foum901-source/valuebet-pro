@@ -1,0 +1,62 @@
+import { who, nickMap, mutedUntil, addStrike, hoursText } from "@/lib/community";
+import { rest } from "@/lib/db";
+import { getToday } from "@/lib/data";
+import { isFixtureId, votingOpen } from "@/lib/votes";
+import { isTipPick, type TipPick } from "@/lib/tippspiel";
+import { hasInsult, hasLink } from "@/lib/moderation";
+export const dynamic = "force-dynamic";
+type T = { device_id: string; pick: TipPick; reason: string | null; copied_from: string | null; kickoff: string };
+const NAME = { H: "Heimsieg", D: "Unentschieden", A: "Auswärtssieg" } as const;
+/** Öffentliche Tipps zu einem Spiel mit Name, Begründung, Likes und Übernahmen. Keine Geräte-IDs nach außen. */
+export async function GET(req: Request) {
+  const d = await who(); if (!d) return Response.json({ text: "Kein Zugang." }, { status: 401 });
+  const f = new URL(req.url).searchParams.get("f");
+  if (!isFixtureId(f)) return Response.json({ text: "Ungültiges Spiel." }, { status: 400 });
+  try {
+    const q = encodeURIComponent(f);
+    const [tips, likes, prof] = await Promise.all([rest<T[]>(`tips?fixture_id=eq.${q}&select=device_id,pick,reason,copied_from,kickoff&order=created_at.asc&limit=200`), rest<{ author_id: string; voter_id: string }[]>(`tip_likes?fixture_id=eq.${q}&select=author_id,voter_id&limit=2000`), rest<{ nick: string }[]>(`profiles?device_id=eq.${d.id}&select=nick&limit=1`)]);
+    const nicks = await nickMap(tips.map((t) => t.device_id));
+    const out = tips.map((t) => ({ nick: nicks.get(t.device_id) ?? "Gast", pick: t.pick, reason: t.reason, mine: t.device_id === d.id, copied: !!t.copied_from, likes: likes.filter((l) => l.author_id === t.device_id).length, liked: likes.some((l) => l.author_id === t.device_id && l.voter_id === d.id), copies: tips.filter((x) => x.copied_from === t.device_id).length }));
+    return Response.json({ aktiv: true, nick: prof[0]?.nick ?? null, tips: out.sort((a, b) => b.likes + b.copies - (a.likes + a.copies)) });
+  } catch { return Response.json({ aktiv: false }); }
+}
+export async function POST(req: Request) {
+  const d = await who(); if (!d) return Response.json({ text: "Kein Zugang." }, { status: 401 });
+  const b = await req.json().catch(() => ({}));
+  if (!isFixtureId(b.f)) return Response.json({ text: "Ungültiges Spiel." }, { status: 400 });
+  try {
+    const mine = await rest<{ nick: string }[]>(`profiles?device_id=eq.${d.id}&select=nick&limit=1`);
+    if (!mine[0]) return Response.json({ text: "Wähle zuerst einen Namen (Seite Tippspiel)." }, { status: 409 });
+    const q = encodeURIComponent(b.f);
+    if (b.a === "like") {
+      const author = await rest<{ device_id: string }[]>(`profiles?nick=eq.${encodeURIComponent(String(b.nick ?? "").slice(0, 20))}&select=device_id&limit=1`);
+      const a = author[0]?.device_id; if (!a || a === d.id) return Response.json({ text: "Eigene Tipps kannst du nicht liken." }, { status: 400 });
+      const ex = await rest<unknown[]>(`tip_likes?author_id=eq.${a}&fixture_id=eq.${q}&voter_id=eq.${d.id}&select=voter_id&limit=1`);
+      if (ex.length) await rest(`tip_likes?author_id=eq.${a}&fixture_id=eq.${q}&voter_id=eq.${d.id}`, { method: "DELETE", prefer: "return=minimal" });
+      else await rest("tip_likes", { method: "POST", prefer: "return=minimal", body: JSON.stringify({ author_id: a, fixture_id: b.f, voter_id: d.id }) });
+      return Response.json({ ok: true });
+    }
+    const m = (await getToday().catch(() => null))?.matches.find((x) => x.id === b.f);
+    if (!m?.model || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit Modellrechnung möglich." }, { status: 409 });
+    let pick: unknown = b.pick, reason: string | null = null, copiedFrom: string | null = null;
+    if (b.a === "copy") {
+      const author = await rest<{ device_id: string }[]>(`profiles?nick=eq.${encodeURIComponent(String(b.nick ?? "").slice(0, 20))}&select=device_id&limit=1`);
+      const a = author[0]?.device_id; if (!a || a === d.id) return Response.json({ text: "Diesen Tipp kannst du nicht übernehmen." }, { status: 400 });
+      const t = await rest<{ pick: string }[]>(`tips?device_id=eq.${a}&fixture_id=eq.${q}&select=pick&limit=1`);
+      pick = t[0]?.pick; copiedFrom = a;
+    } else if (typeof b.reason === "string" && b.reason.trim()) {
+      const rt = b.reason.trim().slice(0, 140); reason = rt;
+      const until = await mutedUntil(d.id);
+      if (until) return Response.json({ text: `Du bist stummgeschaltet (noch ${hoursText(until)}).` }, { status: 403 });
+      if (hasInsult(rt) || hasLink(rt)) {
+        const s = await addStrike(d.id);
+        return Response.json({ text: `Abgelehnt: Beleidigungen und Links sind nicht erlaubt. Verwarnung ${Math.min(s.strikes, 3)} von 3, Pause ${hoursText(s.until)}.` }, { status: 422 });
+      }
+    }
+    if (!isTipPick(pick)) return Response.json({ text: "Ungültiger Tipp." }, { status: 400 });
+    const prob = m.model.picks.find((p) => p.pick === NAME[pick])?.prob;
+    if (!(typeof prob === "number" && prob > 0 && prob <= 1)) return Response.json({ text: "Für dieses Spiel gibt es keine Modellwerte." }, { status: 409 });
+    await rest("tips?on_conflict=device_id,fixture_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: JSON.stringify({ device_id: d.id, fixture_id: b.f, pick, prob, reason, kickoff: m.kickoff, home: m.home, away: m.away, league: m.league, copied_from: copiedFrom }) });
+    return Response.json({ ok: true });
+  } catch { return Response.json({ text: "Tippspiel ist gerade nicht verfügbar." }, { status: 503 }); }
+}
