@@ -1,3 +1,4 @@
+import { cronAllowed, denied } from "@/lib/cron";
 import { rest, dbReady } from "@/lib/db";
 import { getDay, topPicks, timeOf } from "@/lib/data";
 export const dynamic = "force-dynamic";
@@ -5,7 +6,8 @@ export const maxDuration = 60;
 type State = { chat_id: number | null; update_offset: number; last_sent: string | null };
 const api = (method: string, body: object) => fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
 /** Täglich per Cron: merkt sich den ersten Chat, der dem Bot schreibt (nur dieser bekommt Nachrichten), und schickt einmal pro Tag die Modell-Favoriten. */
-export async function GET() {
+export async function GET(req: Request) {
+  if (!cronAllowed(req)) return denied();
   if (!process.env.TELEGRAM_BOT_TOKEN) return Response.json({ status: "TELEGRAM_BOT_TOKEN fehlt" });
   if (!dbReady()) return Response.json({ status: "Datenbank nicht verbunden" });
   try {

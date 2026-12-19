@@ -1,9 +1,11 @@
+import { cronAllowed, denied } from "@/lib/cron";
 import { rest } from "@/lib/db";
 import { getToday } from "@/lib/data";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 /** Speichert täglich die Modell-Wahrscheinlichkeiten aller Spiele der nächsten 48 Stunden. Daraus lernt die App, sobald die Ergebnisse da sind. */
-export async function GET() {
+export async function GET(req: Request) {
+  if (!cronAllowed(req)) return denied();
   try {
     const t = await getToday(), until = Date.now() + 48 * 3600e3;
     const rows = t.matches.filter((m) => m.state === "pre" && m.slug !== "nhl" && m.model && m.model.quality !== "niedrig" && Date.parse(m.kickoff) < until)

@@ -1,3 +1,4 @@
+import { cronAllowed, denied } from "@/lib/cron";
 import { rest, type Prediction } from "@/lib/db";
 import { scoreboardDay } from "@/lib/providers/espn";
 import { sameTeam } from "@/lib/value";
@@ -5,7 +6,8 @@ import { won } from "@/lib/settle";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 /** Trägt nach Spielende die Ergebnisse ein (täglich per Vercel-Cron, kann auch von Hand aufgerufen werden). */
-export async function GET() {
+export async function GET(req: Request) {
+  if (!cronAllowed(req)) return denied();
   try {
     const cutoff = new Date(Date.now() - 3 * 3600e3).toISOString();
     // Nur die letzten 4 Tage (verlegte oder abgesagte Spiele sollen die Warteschlange nicht verstopfen), älteste zuerst, bis 2000 pro Lauf.
