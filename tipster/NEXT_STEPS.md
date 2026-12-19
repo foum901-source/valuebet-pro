@@ -12,3 +12,7 @@
 5. Telegram-Alarme, Ecken/Karten, NBA, Tennis, 3. Liga (siehe IDEAS.md).
 ## Wartet auf Noahs Ja
 - (erledigt 19.12., Tabellen votes, polls, poll_votes angelegt, additiv)
+
+## Stand 19.12.2026 03:15 (lokal committed, noch nicht gepusht)
+Neu seit Paket 2: Bilanz-Erweiterungen, Tippspiel + Community (Kommentare, Reaktionen, Moderation), Erinnerungs-Glocke + Telegram-Verknüpfung + Endstand-Meldung (braucht Zeitgeber alle 5 bis 10 Min), Wochenrückblick + Karte, Einstellungen, Rechtliches (Entwurf), Einführungstour, Plan/Credits-Konfiguration (inaktiv), WM/EM/Nations League/Länderspiele (Slugs per ESPN-Abruf geprüft, Modellqualität für Nationalteams ungeprüft). Review-Fixes eingearbeitet.
+Offen: Tagesüberblick ab 12 Uhr, Host-Tipp-Rolle, Ecken/Karten, NBA/NHL-Modelle, Aufstellungs-Ticker, Credits-Ledger in DB, Gating, Tennis, Geräte-Sichtprüfung, Anwaltsprüfung, Zeitgeber-Entscheidung.
