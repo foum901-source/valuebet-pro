@@ -1,3 +1,12 @@
-# Nächste Schritte (Stand 2026-12-19)
-1. M2: Alter und Quelle bei allen Zahlen anzeigen. 2. M3: News und Aufstellungen (nur Titel, Quelle, Link, Zeit). 3. M4: Modell v2 nur bei Nachweis (chronologisches Holdout). 4. M5: Favoriten. 5. M6: Ausfallschutz, Gesundheits-Check, KI-Kostenwächter. 6. M7: dunkles Design, PWA-Icon. 7. M8: Doku und Bericht.
-Vorher klären: Rechtsberatung, erste Bilanz-Auswertung prüfen, Quote 2.40 vs 1.50 (welches Spiel/Markt?).
+# Naechste Schritte
+## Noah (nicht dringend)
+1. Vercel: pro Projekt (u1wo, valuebet-pro, g8x8) Settings -> Git -> Ignored Build Step: `[ "$VERCEL_GIT_COMMIT_REF" != "main" ]`
+2. 2FA bei Vercel einschalten.
+3. Entscheiden: Vercel Pro (Kosten) erst bei kommerzieller Nutzung noetig.
+4. Rechtliche Beratung vor Veroeffentlichung/Werbung.
+## Claude
+1. 20.12. ca. 01:30 UTC: pruefen (tsc/Tests/Build), `git push origin main-tipster:main`, Deployment pruefen, Cron-Schutz testen (ohne Key muss 401 kommen).
+2. Nach dem ersten Settle-Lauf: Bilanz pruefen.
+3. Aufstellungs-Format am Spieltag pruefen.
+4. Modell v2 nur mit Nachweis (lib/backtest.ts).
+5. Telegram-Alarme, Ecken/Karten, NBA, Tennis, 3. Liga (siehe IDEAS.md).

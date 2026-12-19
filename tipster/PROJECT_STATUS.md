@@ -1,16 +1,24 @@
-# ValueBet Pro (Tipster) – Projektstatus (Stand 2026-12-19, 01:20)
-Arbeitszweig lokal `main-tipster`, Auslieferung per `git push origin main-tipster:main` (Vercel-Projekt `valuebet-pro-u1wo`, Root `tipster`). Positionierung: reine Analyse-/Info-App, keine Wetten, keine Buchmacher-Links, keine Einsatzempfehlungen.
+# Projektstatus ValueBet Pro (Tipster)
+Stand: 19.12.2026, 01:50 UTC
 
-| Bereich | Status |
-|---|---|
-| Engine (Quoten, Marge, Poisson, Abrechnung), Kennzahlen (Brier, LogLoss, Wilson) | FERTIG, 37 Tests grün (5 Dateien) |
-| Startseite im Flashscore-Stil, Liga-Seiten (7/14/30 Tage), Spielseite | LIVE, visuell nicht geprüft (kein Screenshot-Zugriff hinter Login) |
-| Sportarten | Fußball (inkl. 3. Liga), NHL, NBA (ohne Modell) |
-| Value-Seite | Premier League, Quoten max. 30 Min. alt, keine Einsatzempfehlung |
-| Bilanz-Seite | GEBAUT; leer bis die erste Auswertung (settle-Cron) Ergebnisse einträgt |
-| Chat-Bot | LIVE; Web-Suche UNGETESTET; Antwortsicherheit = Selbsteinschätzung der KI |
-| Telegram | Verbunden, tägliche Top-3 per Cron |
-| Sicherheit | Gerätefreigabe, Sicherheits-Header, Cron-Schutz per `CRON_SECRET` (gesetzt 19.12.) |
-| News, Aufstellungen, Favoriten, dunkles Design, PWA-Icon | OFFEN (Mission M3, M5, M7) |
-| Ecken/Karten, Tennis, NBA-Modell, weitere OddsPapi-Ligen | OFFEN |
-| Rechtliches (Anwalt, Impressum, Datenschutz, 18+, Datenlizenzen ESPN/OddsPapi), App Store | OFFEN, vor Veröffentlichung klären |
+## Live (auf main, Vercel-Projekt valuebet-pro-u1wo)
+- Sicherheit: Cron-Endpunkte mit CRON_SECRET geschuetzt (wirksam erst nach dem naechsten erfolgreichen Deployment), Sicherheits-Header.
+
+## Lokal fertig, noch NICHT gepusht (Vercel-Build-Limit der Hobby-Stufe erreicht, Push gesammelt am 20.12. ca. 01:30 UTC)
+| Commit | Inhalt | Pruefung |
+|---|---|---|
+| 4ca5998 M2 | Alter/Quelle der Zahlen sichtbar, Quoten max. 30 Min. alt, "veraltet"-Markierung | tsc, Tests, Build gruen |
+| 312e4aa M3 | News-Tab (ESPN, nur Ueberschrift/Quelle/Zeit/Link), Aufstellung auf Spielseite | Aufstellungs-Format NICHT live geprueft (Annahme) |
+| a607bb1 M5 | Favoriten (Ligen, nur im Browser des Geraets) | Tests gruen |
+| d5024cc M6 | /api/health (nur freigegebene Geraete) | Tests gruen |
+| d5fae0d M4 | Walk-forward-Test + Freigabe-Schranke fuer Modell v2. Modell selbst unveraendert | Tests mit synthetischen Daten, keine echte Modellaussage |
+| 6b2d821 M7 | Dunkles Design, Logo, SVG-Icons, Skala auf Balken, App-Icon, Manifest | Optisch NICHT auf einem Geraet geprueft |
+
+Letzter Stand der Pruefungen: Typecheck 0 Fehler, 58 Tests gruen, Build ok.
+
+## Bekannte Grenzen
+- Modell v2 wird erst gebaut, wenn genug echte Ergebnisse da sind (mind. 300 Spiele, Konfidenzintervall der Brier-Differenz unter 0).
+- Bilanz bleibt leer bis zum ersten Settle-Lauf (Cron 06:17 UTC).
+- OddsPapi: nur Premier League verifiziert, 250 Anfragen/Monat.
+- Verletzungen/Sperren nicht angebunden.
+- Rechtliches (Gluecksspiel-/Werberecht) vor Veroeffentlichung mit Anwalt klaeren.
