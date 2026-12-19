@@ -1,5 +1,5 @@
 // ESPN-Provider (inoffizielle, öffentliche Endpunkte). STATUS: Code geschrieben, live NICHT getestet (Testumgebung hat ESPN gesperrt).
-export type League = { slug: string; country: string; name: string; cup?: boolean; sport?: string; noModel?: boolean };
+export type League = { slug: string; country: string; name: string; cup?: boolean; sport?: string; noModel?: boolean; source?: string };
 export const sportPath = (slug: string) => LEAGUES.find((l) => l.slug === slug)?.sport ?? `soccer/${slug}`;
 export const LEAGUES: League[] = [
   { slug: "ger.1", country: "Deutschland", name: "Bundesliga" }, { slug: "ger.2", country: "Deutschland", name: "2. Bundesliga" },
@@ -11,7 +11,7 @@ export const LEAGUES: League[] = [
   { slug: "uefa.champions", country: "International", name: "Champions League" }, { slug: "uefa.europa", country: "International", name: "Europa League" },
   { slug: "uefa.europa.conf", country: "International", name: "Conference League" }, { slug: "usa.1", country: "USA", name: "MLS" },
   { slug: "nhl", country: "Eishockey", name: "NHL", sport: "hockey/nhl" }, { slug: "nba", country: "Basketball", name: "NBA", sport: "basketball/nba", noModel: true },
-  { slug: "eng.3", country: "England", name: "League One" }, { slug: "eng.fa", country: "England", name: "FA Cup", cup: true }, { slug: "eng.league_cup", country: "England", name: "League Cup", cup: true },
+  { slug: "ger.3", country: "Deutschland", name: "3. Liga", source: "OpenLigaDB" }, { slug: "eng.3", country: "England", name: "League One" }, { slug: "eng.fa", country: "England", name: "FA Cup", cup: true }, { slug: "eng.league_cup", country: "England", name: "League Cup", cup: true },
   { slug: "fifa.world", country: "International", name: "Weltmeisterschaft", cup: true }, { slug: "uefa.euro", country: "International", name: "Europameisterschaft", cup: true }, { slug: "uefa.nations", country: "International", name: "Nations League", cup: true }, { slug: "fifa.friendly", country: "International", name: "Länderspiele (Freundschaft)", cup: true },
   { slug: "ger.dfb_pokal", country: "Deutschland", name: "DFB-Pokal", cup: true }, { slug: "esp.copa_del_rey", country: "Spanien", name: "Copa del Rey", cup: true },
   { slug: "ita.coppa_italia", country: "Italien", name: "Coppa Italia", cup: true }, { slug: "fra.coupe_de_france", country: "Frankreich", name: "Coupe de France", cup: true },
@@ -23,6 +23,7 @@ export const LEAGUES: League[] = [
 export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeTop?: Scorer; awayTop?: Scorer };
 export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
+import { isOpenLiga, openLigaDay, openLigaTable } from "./openliga";
 const B = "https://site.api.espn.com/apis";
 async function getJson(url: string, revalidate: number) {
   const r = await fetch(url, revalidate === 0 ? { cache: "no-store", signal: AbortSignal.timeout(8000) } : { next: { revalidate }, signal: AbortSignal.timeout(8000) });
@@ -34,6 +35,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
 export const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + i * 86400e3)));
 const top = (c: any): Scorer | undefined => { const l = c?.leaders?.find((x: any) => x.name === "goals")?.leaders?.[0]; const g = Number(l?.value); return l?.athlete?.displayName && Number.isFinite(g) && g > 0 ? { name: l.athlete.displayName, goals: g } : undefined; };
 export async function scoreboardDay(slug: string, date: string, revalidate = 600): Promise<RawMatch[]> {
+  if (isOpenLiga(slug)) return openLigaDay(slug, date, revalidate);
   const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, revalidate);
   const out: RawMatch[] = [];
   for (const ev of j.events ?? []) {
@@ -49,6 +51,7 @@ export async function scoreboardDay(slug: string, date: string, revalidate = 600
   return out;
 }
 export async function standings(slug: string): Promise<Standing[]> {
+  if (isOpenLiga(slug)) return openLigaTable(slug);
   const j = await getJson(`${B}/v2/sports/${sportPath(slug)}/standings`, 3600);
   const entries = (j.children ?? []).flatMap((c: any) => c.standings?.entries ?? []);
   return entries.map((e: any) => {

@@ -19,6 +19,7 @@ export default async function Liga({ params, searchParams }: { params: Promise<{
     <Top updatedAt={t.updatedAt} />
     <LiveStamp />
     <h2 style={{ marginTop: 0 }}>{l.country} · {l.name}</h2>
+    {l.source && <div className="mu" style={{ margin: "-6px 0 8px", fontSize: 12 }}>Datenquelle: {l.source} (freie Community-Quelle, Live-Stand nur grob)</div>}
     <div className="seg">{RANGES.map((r) => <Link key={r} href={`/ligen/${slug}?tage=${r}`} className={r === days ? "on" : ""}>{r} Tage</Link>)}</div>
     <div className="mu" style={{ margin: "6px 0 10px" }}>{t.matches.length} Spiele in den nächsten {days} Tagen</div>
     {t.error && <div className="note">NICHT VERFÜGBAR: {t.error}</div>}

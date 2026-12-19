@@ -3,7 +3,7 @@ import { Top, Badge } from "@/components/Ui";
 import Age from "@/components/Age";
 import { newsStamped, LEAGUES } from "@/lib/providers/espn";
 export const revalidate = 600;
-const SHOW = ["eng.1", "ger.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "ger.2", "ger.3"];
+const SHOW = ["eng.1", "ger.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "ger.2"];
 export default async function Nachrichten({ searchParams }: { searchParams: Promise<{ l?: string }> }) {
   const { l } = await searchParams, slug = SHOW.includes(l ?? "") ? (l as string) : "eng.1";
   const lg = LEAGUES.find((x) => x.slug === slug)!;
