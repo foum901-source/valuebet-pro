@@ -27,3 +27,11 @@ Nur verdient (richtiger Tipp, Serien, Level), nie kaufbar, keine Auszahlung, kei
 ## Pass (Ergänzung 19.12. 03:15)
 Drei Ebenen: Free (alles Wichtige plus kostenloser Pfad), Premium (Analysen, Marktquote), optionaler Pass für Spieler (zweiter Belohnungspfad, gekauft, durch richtige Tipps erspielt). Config: `lib/pass.ts`, inaktiv.
 Rechtlich kritisch: Bezahlter Pass plus erspielbare Echtgeld-Gutscheine kann als Glücksspiel gelten (Entgelt, Gewinn, Ausgang überwiegend vom Zufall abhängig; Sporttipps gelten eher als Zufall). Deshalb im Pass nur In-App-Belohnungen ohne Geldwert (Rahmen, Titel, Boosts, Credits, Premium-Tage). Gutscheine nur im kostenlosen Pfad, ohne Bezahlung, mit Teilnahmebedingungen, und erst nach Anwaltsfreigabe. Alternative: Anwalt fragt, ob ein Modell mit festen Schwellen (Skill-Meilensteine statt Verlosung) zulässig ist.
+
+## Aufgaben, Einladungen, Pass+ (Ergänzung 19.12. 03:20)
+- Missionen statt Glücksspiel: feste Aufgaben (Tag/Woche) bringen Credits. Config `lib/aufgaben.ts`, inaktiv.
+- Einladungen: beide 1 Premium-Monat, sobald die eingeladene Person einen Monat bezahlt hat und nicht erstattet wurde; Deckel 6 Monate/Jahr; nur eine Stufe (kein Schneeball). Rechtlich prüfen lassen (Werberecht, Abo-Bedingungen).
+- Follower-Pflicht auf Plattformen: Plattform-Regeln (TikTok/Instagram verbieten oft Belohnung für Follows oder verlangen Kennzeichnung) und Werbekennzeichnung klären, deshalb zunächst nur freiwillige Bonus-Aufgabe, nicht Voraussetzung.
+- Echtgeld-Auszahlung pro Spiel (wie bei Token-Seiten): nicht bauen. Steuer, Zahlungsdienste-Recht, Jugendschutz und Plattform-Regeln machen das ohne Fachleute zu riskant.
+- Pass+ als eigenes Produkt (kaufbar, auch für Free-Nutzer): Pfad aus Aufgaben, Credits und Rahmen/Titeln; Belohnungen ohne Geldwert. Gutscheine nur nach Anwaltsfreigabe.
+- Bindung ja, Sucht-Mechanik nein: kein Dauerdruck, keine Verlust-Angst-Timer, keine Streak-Strafen, die zum Spielen nötigen. Das zielt auf ein Publikum mit Glücksspiel-Nähe und ist ethisch und rechtlich (Jugend-/Spielerschutz) heikel; Streaks bleiben Bonus, kein Verlust.
