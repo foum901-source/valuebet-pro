@@ -12,9 +12,12 @@ Stand: 19.12.2026, 01:50 UTC
 | a607bb1 M5 | Favoriten (Ligen, nur im Browser des Geraets) | Tests gruen |
 | d5024cc M6 | /api/health (nur freigegebene Geraete) | Tests gruen |
 | d5fae0d M4 | Walk-forward-Test + Freigabe-Schranke fuer Modell v2. Modell selbst unveraendert | Tests mit synthetischen Daten, keine echte Modellaussage |
+| 94b1d2f Review | Funde des unabhaengigen Reviews behoben (echter Abrufzeitpunkt, Link-Allowlist espn.com, Aufstellung nur Fussball, Favoriten-Leerzustand, Health nur Admin, Backtest mit Log Loss und Saison) | 63 Tests gruen |
 | 6b2d821 M7 | Dunkles Design, Logo, SVG-Icons, Skala auf Balken, App-Icon, Manifest | Optisch NICHT auf einem Geraet geprueft |
 
-Letzter Stand der Pruefungen: Typecheck 0 Fehler, 58 Tests gruen, Build ok.
+Letzter Stand der Pruefungen: Typecheck 0 Fehler, 63 Tests gruen, Build ok.
+Unabhaengiges Review (Opus-Agent, read-only) hat 10 Befunde geliefert, davon 9 behoben; offen: kein echter Browser-Test, keine Fixture mit echter ESPN-Aufstellung.
+"Seite erstellt" auf der Startseite ist die Renderzeit; die Spieldaten selbst koennen bis zu 10 Min. aelter sein (ESPN-Cache).
 
 ## Bekannte Grenzen
 - Modell v2 wird erst gebaut, wenn genug echte Ergebnisse da sind (mind. 300 Spiele, Konfidenzintervall der Brier-Differenz unter 0).
