@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LEAGUES, getDay, topPicks, topCombos } from "@/lib/data";
 import { Top, PickCard, MatchRow, pct } from "@/components/Ui";
+import { FavStar, FavOnlyPill, FavSection } from "@/components/Fav";
 export const revalidate = 120;
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
 const SPORTS = [["alle", "Alle"], ["fussball", "Fußball"], ["eishockey", "Eishockey"], ["basketball", "Basketball"]] as const;
@@ -22,14 +23,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <div className="scroll days">{days.map((d, i) => { const k = ymd(d); return (
         <Link key={k} href={href({ d: k })} className={`day ${k === sel ? "on" : ""}`}><small>{i === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short", timeZone: "Europe/Berlin" })}</small><b>{d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })}</b></Link>); })}</div>
       <div className="scroll">{SPORTS.map(([k, l]) => <Link key={k} href={href({ s: k })} className={`pill ${k === sport ? "on" : ""}`}>{l}</Link>)}
-        <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link></div>
+        <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link><FavOnlyPill /></div>
       <div className="mu" style={{ margin: "2px 0 8px" }}>{shown.length} Spiele in {order.length} Wettbewerben</div>
       {t.errors.length > 0 && <div className="note" style={{ marginBottom: 12 }}><b>NICHT VERFÜGBAR:</b> {t.errors.slice(0, 4).join(" · ")}{t.errors.length > 4 ? ` · +${t.errors.length - 4} weitere` : ""}</div>}
       {order.map((slug) => { const lg = LEAGUES.find((l) => l.slug === slug)!; return (
-        <section key={slug} className="lgbox">
-          <Link href={`/ligen/${slug}`} className="lghead"><span><small>{lg.country}</small> <b>{lg.name}</b></span><span className="mu">{groups.get(slug)!.length} ›</span></Link>
+        <FavSection key={slug} slug={slug}><section className="lgbox">
+          <Link href={`/ligen/${slug}`} className="lghead"><span><small>{lg.country}</small> <b>{lg.name}</b></span><span className="mu"><FavStar slug={slug} /> {groups.get(slug)!.length} ›</span></Link>
           {groups.get(slug)!.map((m) => <MatchRow key={m.id} m={m} showLeague={false} />)}
-        </section>); })}
+        </section></FavSection>); })}
       {!shown.length && <div className="note">Keine Spiele in dieser Ansicht.</div>}
       {picks.length > 0 && <><h2>Modell-Favoriten am Tag</h2>{picks.map((p) => <PickCard key={p.id} p={p} m={p.m} />)}</>}
       {combos.length > 0 && <h2>Kombis aus Modell-Favoriten</h2>}
