@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getToday, timeOf } from "@/lib/data";
 import { Top, PickCard, MatchRow, Badge, pct } from "@/components/Ui";
 import Age from "@/components/Age";
+import VoteBox from "@/components/VoteBox";
 import { lineupsStamped, LEAGUES as ESPN_LEAGUES } from "@/lib/providers/espn";
 export const revalidate = 120;
 export default async function Spiel({ params }: { params: Promise<{ id: string }> }) {
@@ -17,6 +18,7 @@ export default async function Spiel({ params }: { params: Promise<{ id: string }
       <Top updatedAt={t.updatedAt} />
       <div className="hero"><small>{m.league} · {timeOf(m.kickoff)}</small><h1>{m.home} – {m.away}</h1></div>
       <MatchRow m={m} />
+      {isSoccer && <><h2>Community gegen Modell</h2><VoteBox fixture={m.id} home={m.home} away={m.away} model={md ? (() => { const g = (k: string) => Math.round((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100); return { H: g("Heimsieg"), D: g("Unentschieden"), A: g("Auswärtssieg") }; })() : undefined} /></>}
       <h2>Aufstellung</h2>
       {!isSoccer ? <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für diese Sportart ist die Aufstellung nicht angebunden.</div>
         : lu ? <>{(["home", "away"] as const).map((k) => lu![k] && <div key={k} className="card"><b>{k === "home" ? m.home : m.away}{lu![k]!.formation ? ` · ${lu![k]!.formation}` : ""}</b><div className="mu" style={{ marginTop: 6 }}>{lu![k]!.starters.map((p) => `${p.no ? p.no + " " : ""}${p.name}${p.pos ? ` (${p.pos})` : ""}`).join(", ")}</div></div>)}

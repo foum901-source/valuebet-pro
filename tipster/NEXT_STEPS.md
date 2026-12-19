@@ -10,3 +10,5 @@
 3. Aufstellungs-Format am Spieltag pruefen.
 4. Modell v2 nur mit Nachweis (lib/backtest.ts).
 5. Telegram-Alarme, Ecken/Karten, NBA, Tennis, 3. Liga (siehe IDEAS.md).
+## Wartet auf Noahs Ja
+- Community-Abstimmung braucht eine neue Tabelle `votes` in Supabase (Datei supabase/votes.sql, nur additiv). Ohne sie zeigt die App "noch nicht freigeschaltet".
