@@ -1,9 +1,10 @@
 import Link from "next/link";
+import Age from "@/components/Age";
 import { Match, Pick, timeOf } from "@/lib/data";
 import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
 export function Top({ updatedAt }: { updatedAt?: string }) {
-  return <div className="top"><div className="logo">Value<b>Bet</b> Pro</div>{updatedAt && <span className="mu">Stand {timeOf(updatedAt)}</span>}</div>;
+  return <div className="top"><div className="logo">Value<b>Bet</b> Pro</div>{updatedAt && <Age iso={updatedAt} label="Spieldaten (ESPN) Stand" maxMinutes={30} />}</div>;
 }
 export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {

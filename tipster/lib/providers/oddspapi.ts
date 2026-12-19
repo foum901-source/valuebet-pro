@@ -1,11 +1,12 @@
 // OddsPapi-Provider (Stake.com-Quoten, Slug "stake"). Struktur live geprüft am 18.12.2026.
 // Kontingent Gratis-Tarif: 250 Anfragen pro Monat -> Spiele 6 h, Quoten 3 h gecacht, Quoten nur auf Abruf je Spiel.
+import { unstable_cache } from "next/cache";
 const BASE = "https://api.oddspapi.io/v4";
 export const PREMIER_LEAGUE = 17; // tournamentId, live bestätigt. Weitere Ligen: IDs noch nicht geprüft.
 const key = () => { const k = process.env.ODDSPAPI_KEY; if (!k) throw new Error("ODDSPAPI_KEY fehlt"); return k; };
 async function get(path: string, params: Record<string, string>, revalidate: number) {
   const url = `${BASE}/${path}?${new URLSearchParams({ ...params, apiKey: key() })}`;
-  const r = await fetch(url, { next: { revalidate }, signal: AbortSignal.timeout(10000) });
+  const r = await fetch(url, { ...(revalidate > 0 ? { next: { revalidate } } : { cache: "no-store" as const }), signal: AbortSignal.timeout(10000) });
   if (r.status === 404) return null;
   if (r.status === 429) throw new Error("OddsPapi: Monatslimit erreicht");
   if (!r.ok) throw new Error(`OddsPapi HTTP ${r.status}`);
@@ -39,3 +40,10 @@ export async function stakeOdds(fixtureId: string): Promise<StakeOdds | null> {
   const j = await get("odds", { fixtureId, bookmakers: "stake" }, 1800);
   return j ? parseStake(j) : null;
 }
+/** Quoten samt echtem Abrufzeitpunkt: Zeitstempel und Daten liegen im selben Cache-Eintrag (max. 30 Min. alt). */
+export type StampedOdds = { odds: StakeOdds | null; fetchedAt: string };
+export const stakeOddsStamped = unstable_cache(
+  async (fixtureId: string): Promise<StampedOdds> => {
+    const j = await get("odds", { fixtureId, bookmakers: "stake" }, 0);
+    return { odds: j ? parseStake(j) : null, fetchedAt: new Date().toISOString() };
+  }, ["stake-odds-stamped"], { revalidate: 1800 });

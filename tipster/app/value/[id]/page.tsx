@@ -1,16 +1,17 @@
 import { notFound } from "next/navigation";
-import { fixtures, stakeOdds } from "@/lib/providers/oddspapi";
+import { fixtures, stakeOddsStamped } from "@/lib/providers/oddspapi";
 import { analyse } from "@/lib/value";
 import { Top, Badge, pct } from "@/components/Ui";
+import Age from "@/components/Age";
 import { timeOf } from "@/lib/data";
 import { loadCalibration, saveTips, dbReady } from "@/lib/db";
-export const revalidate = 10800;
+export const revalidate = 1800;
 export default async function ValueMatch({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const f = (await fixtures().catch(() => [])).find((x) => x.id === id);
   if (!f) notFound();
-  let odds = null, err = "";
-  try { odds = await stakeOdds(id); } catch (e) { err = (e as Error).message; }
+  let odds = null, err = "", fetchedAt: string | undefined;
+  try { const r = await stakeOddsStamped(id); odds = r.odds; fetchedAt = r.fetchedAt; } catch (e) { err = (e as Error).message; }
   const cal = dbReady() ? await loadCalibration().catch(() => null) : null;
   const an = odds ? await analyse(f.home, f.away, odds, "eng.1", cal) : null;
   // Tipps mit positivem Value für das spätere Lernen speichern (doppelte werden ignoriert)
@@ -18,6 +19,7 @@ export default async function ValueMatch({ params }: { params: Promise<{ id: str
   return (<>
     <Top />
     <div className="hero"><small>Stake · {timeOf(f.start)}</small><h1>{f.home} – {f.away}</h1></div>
+    {fetchedAt && <div style={{ marginBottom: 8 }}><Age iso={fetchedAt} label="Marktquoten (Stake via OddsPapi) abgerufen" maxMinutes={45} /></div>}
     {err && <div className="note"><Badge t="NICHT VERFÜGBAR" /> {err}</div>}
     {odds && !an?.rows.length && <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es Stake-Quoten, aber keine passenden Tabellenwerte für das Modell. Es werden daher keine Value-Werte berechnet.</div>}
     {an && an.rows.length > 0 && <>
