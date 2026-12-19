@@ -25,3 +25,9 @@ export function FavSection({ slug, children }: { slug: string; children: ReactNo
   if (ready && only && !favs.includes(slug)) return null;
   return <>{children}</>;
 }
+/** Hinweis, wenn "nur Favoriten" aktiv ist, aber keine der gezeigten Ligen ein Favorit ist. */
+export function FavEmpty({ slugs }: { slugs: string[] }) {
+  const { favs, only, ready } = useFavs();
+  if (!ready || !only || slugs.some((s) => favs.includes(s))) return null;
+  return <div className="note">{favs.length ? "Keine Spiele deiner Favoriten in dieser Ansicht." : "Noch keine Favoriten gesetzt: Tippe bei einer Liga auf ☆."}</div>;
+}

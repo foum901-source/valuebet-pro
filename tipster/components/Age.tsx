@@ -5,7 +5,7 @@ import { ageLabel, isStale } from "@/lib/age";
 export default function Age({ iso, label = "Stand", maxMinutes }: { iso?: string; label?: string; maxMinutes?: number }) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => { setNow(Date.now()); const i = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(i); }, []);
-  const abs = iso ? new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }) : "unbekannt";
+  const ok = !!iso && Number.isFinite(Date.parse(iso)), abs = ok ? new Date(iso!).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }) : "";
   const stale = now !== null && maxMinutes !== undefined && isStale(iso, maxMinutes, now);
-  return <span className="mu" style={stale ? { color: "#f5a524" } : undefined}>{label} {abs} Uhr{now !== null ? ` · ${ageLabel(iso, now)}` : ""}{stale ? " · veraltet" : ""}</span>;
+  return <span className="mu" style={stale ? { color: "#f5a524" } : undefined}>{[label, ok ? `${abs} Uhr` : "Zeit unbekannt"].filter(Boolean).join(" ")}{now !== null ? ` · ${ageLabel(iso, now)}` : ""}{stale ? " · veraltet" : ""}</span>;
 }

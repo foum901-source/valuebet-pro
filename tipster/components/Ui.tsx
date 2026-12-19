@@ -5,7 +5,7 @@ import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
 export const LogoMark = () => (<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e8c777" /><stop offset="1" stopColor="#b8892b" /></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="#0f1a2a" stroke="#2c3b50" /><circle cx="16" cy="16" r="9" fill="none" stroke="#2c3b50" strokeWidth="1.6" /><path d="M16 7a9 9 0 0 1 8.6 6.3" fill="none" stroke="url(#lg)" strokeWidth="2.6" strokeLinecap="round" /><path d="M7 16h18" stroke="#2c3b50" strokeWidth="1.4" /><circle cx="24.6" cy="13.3" r="2.2" fill="url(#lg)" /></svg>);
 export function Top({ updatedAt }: { updatedAt?: string }) {
-  return <div className="top"><div className="logo"><LogoMark />Value<b>Bet</b> Pro</div>{updatedAt && <Age iso={updatedAt} label="Spieldaten (ESPN) Stand" maxMinutes={30} />}</div>;
+  return <div className="top"><div className="logo"><LogoMark />Value<b>Bet</b> Pro</div>{updatedAt && <Age iso={updatedAt} label="Seite erstellt" maxMinutes={30} />}</div>;
 }
 export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {

@@ -24,7 +24,7 @@ export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number };
 const B = "https://site.api.espn.com/apis";
 async function getJson(url: string, revalidate: number) {
-  const r = await fetch(url, { next: { revalidate }, signal: AbortSignal.timeout(8000) });
+  const r = await fetch(url, revalidate === 0 ? { cache: "no-store", signal: AbortSignal.timeout(8000) } : { next: { revalidate }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -70,15 +70,17 @@ export async function scoreboard(slug: string, days = 7): Promise<RawMatch[]> {
 // Aufstellungs-Struktur (rosters[].roster[].starter/athlete/position/jersey, formation) ist eine ANNAHME und live NICHT geprüft:
 // fehlt sie, zeigt die App ehrlich "nicht geliefert" statt etwas zu erfinden.
 export type NewsItem = { id: string; headline: string; published: string; url: string; byline?: string };
-const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
-const safeUrl = (u: unknown): string => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.toString() : ""; } catch { return ""; } };
+const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+/** Nur https-Links auf espn.com (die Quelle ist nicht vertrauenswuerdig; keine fremden oder werblichen Ziele). */
+export const safeUrl = (u: unknown): string => { try { const x = new URL(String(u)); return x.protocol === "https:" && (x.hostname === "espn.com" || x.hostname.endsWith(".espn.com")) ? x.toString() : ""; } catch { return ""; } };
 /** Nur Überschrift, Zeit, Quelle und Link (keine Artikeltexte). Ungültige Einträge werden verworfen. */
 export function parseNews(j: any, limit = 12): NewsItem[] {
-  const out: NewsItem[] = [];
+  const out: NewsItem[] = [], seen = new Set<string>();
   for (const a of Array.isArray(j?.articles) ? j.articles : []) {
     const headline = clean(a?.headline, 200), url = safeUrl(a?.links?.web?.href), t = Date.parse(a?.published);
     if (!headline || !url || !Number.isFinite(t) || a?.premium === true) continue;
-    out.push({ id: String(a?.id ?? url), headline, published: new Date(t).toISOString(), url, byline: clean(a?.byline, 60) || undefined });
+    const id = String(a?.id ?? url); if (seen.has(id)) continue; seen.add(id);
+    out.push({ id, headline, published: new Date(t).toISOString(), url, byline: clean(a?.byline, 60) || undefined });
     if (out.length >= limit) break;
   }
   return out.sort((x, y) => y.published.localeCompare(x.published));
@@ -106,3 +108,8 @@ export async function lineups(slug: string, eventId: string): Promise<Lineups | 
   if (!/^\d{4,12}$/.test(eventId)) return null;
   return parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 300));
 }
+
+// Mit Zeitstempel aus demselben Cache-Eintrag: Die angezeigte Abrufzeit ist die echte Zeit des ESPN-Abrufs, nicht die Renderzeit.
+import { unstable_cache } from "next/cache";
+export const newsStamped = unstable_cache(async (slug: string) => ({ items: parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=12`, 0), 12), fetchedAt: new Date().toISOString() }), ["espn-news-stamped"], { revalidate: 600 });
+export const lineupsStamped = unstable_cache(async (slug: string, eventId: string) => ({ data: /^\d{4,12}$/.test(eventId) ? parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 0)) : null, fetchedAt: new Date().toISOString() }), ["espn-lineups-stamped"], { revalidate: 300 });

@@ -2,25 +2,26 @@ import { notFound } from "next/navigation";
 import { getToday, timeOf } from "@/lib/data";
 import { Top, PickCard, MatchRow, Badge, pct } from "@/components/Ui";
 import Age from "@/components/Age";
-import { lineups } from "@/lib/providers/espn";
+import { lineupsStamped, LEAGUES as ESPN_LEAGUES } from "@/lib/providers/espn";
 export const revalidate = 120;
 export default async function Spiel({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params, t = await getToday(), m = t.matches.find((x) => x.id === decodeURIComponent(id));
   if (!m) notFound();
   const md = m.model;
   const [slug, eventId = ""] = m.id.split(":");
-  let lu: Awaited<ReturnType<typeof lineups>> = null, luErr = "";
-  try { lu = await lineups(slug, eventId); } catch (e) { luErr = (e as Error).message; }
-  const luAt = new Date().toISOString();
+  const sport = ESPN_LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer", isSoccer = sport.startsWith("soccer");
+  let lu: Awaited<ReturnType<typeof lineupsStamped>>["data"] = null, luErr = "", luAt = "";
+  if (isSoccer) { try { const r = await lineupsStamped(slug, eventId); lu = r.data; luAt = r.fetchedAt; } catch (e) { luErr = (e as Error).message; } }
   return (
     <>
       <Top updatedAt={t.updatedAt} />
       <div className="hero"><small>{m.league} · {timeOf(m.kickoff)}</small><h1>{m.home} – {m.away}</h1></div>
       <MatchRow m={m} />
       <h2>Aufstellung</h2>
-      {lu ? <>{(["home", "away"] as const).map((k) => lu![k] && <div key={k} className="card"><b>{k === "home" ? m.home : m.away}{lu![k]!.formation ? ` · ${lu![k]!.formation}` : ""}</b><div className="mu" style={{ marginTop: 6 }}>{lu![k]!.starters.map((p) => `${p.no ? p.no + " " : ""}${p.name}${p.pos ? ` (${p.pos})` : ""}`).join(", ")}</div></div>)}
-        <div className="mu" style={{ fontSize: 12 }}>Quelle: ESPN · <Age iso={luAt} label="Abgerufen" maxMinutes={10} /></div></>
-        : <div className="note"><Badge t="NICHT VERFÜGBAR" /> {luErr ? `Die Quelle hat die Aufstellung nicht geliefert (${luErr}).` : "Aufstellung noch nicht veröffentlicht oder von der Quelle nicht geliefert."} Quelle: ESPN · <Age iso={luAt} label="Abgefragt" maxMinutes={10} /></div>}
+      {!isSoccer ? <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für diese Sportart ist die Aufstellung nicht angebunden.</div>
+        : lu ? <>{(["home", "away"] as const).map((k) => lu![k] && <div key={k} className="card"><b>{k === "home" ? m.home : m.away}{lu![k]!.formation ? ` · ${lu![k]!.formation}` : ""}</b><div className="mu" style={{ marginTop: 6 }}>{lu![k]!.starters.map((p) => `${p.no ? p.no + " " : ""}${p.name}${p.pos ? ` (${p.pos})` : ""}`).join(", ")}</div></div>)}
+          <div className="mu" style={{ fontSize: 12 }}>Quelle: ESPN, Datenformat noch nicht im Live-Betrieb geprüft · <Age iso={luAt} label="Abgerufen" maxMinutes={10} /></div></>
+        : <div className="note"><Badge t="NICHT VERFÜGBAR" /> {luErr ? `Die Quelle hat die Aufstellung nicht geliefert (${luErr}).` : "Aufstellung noch nicht veröffentlicht oder von der Quelle nicht geliefert."} Quelle: ESPN{luAt && <> · <Age iso={luAt} label="Abgefragt" maxMinutes={10} /></>}</div>}
       <h2>Modellanalyse</h2>
       {md ? (<>
         <div className="note" style={{ marginBottom: 10 }}><Badge t="BERECHNET" /> Poisson-Modell · erwartete Tore {md.lh.toFixed(2)} : {md.la.toFixed(2)} · Stichprobe {md.sample} Spiele · Datenqualität {md.quality}. Quelle: ESPN-Tabelle. Keine Berücksichtigung von Verletzungen, Aufstellung oder Form.</div>

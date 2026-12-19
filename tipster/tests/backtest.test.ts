@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { walkForward, compare, currentModel, brier3, type HistMatch, type Predictor } from "../lib/backtest";
+import { walkForward, compare, DuplicateIdError, seasonOf, currentModel, brier3, type HistMatch, type Predictor } from "../lib/backtest";
 // SYNTHETISCHE Daten: prüfen nur, dass der Test korrekt rechnet. Sie sagen nichts über echte Modellgüte.
 function synth(n: number, seed = 1): HistMatch[] {
   let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -24,9 +24,18 @@ describe("Walk-forward", () => {
   it("brier3 Grenzwerte", () => { expect(brier3({ home: 1, draw: 0, away: 0 }, "home")).toBe(0); expect(brier3({ home: 1, draw: 0, away: 0 }, "away")).toBe(2); });
 });
 describe("Vergleich (Freigabe-Schranke)", () => {
-  const mk = (n: number, f: (i: number) => number) => Array.from({ length: n }, (_, i) => ({ date: "d", id: String(i), brier: f(i), ll: 0 }));
+  const mk = (n: number, f: (i: number) => number) => Array.from({ length: n }, (_, i) => ({ date: "d", id: String(i), brier: f(i), ll: f(i) * 2 }));
   it("kleine Stichprobe: nie 'belegt'", () => expect(compare(mk(100, () => 0.6), mk(100, () => 0.5)).verdict).toBe("kein Nachweis"));
   it("großer klarer Unterschied: belegt besser", () => expect(compare(mk(400, (i) => 0.6 + (i % 2) * 0.01), mk(400, (i) => 0.5 + (i % 2) * 0.01)).verdict).toBe("v2 besser (belegt)"));
   it("Rauschen: kein Nachweis", () => expect(compare(mk(400, (i) => 0.6 + (i % 2)), mk(400, (i) => 0.6 + ((i + 1) % 2))).verdict).toBe("kein Nachweis"));
   it("klar schlechter wird erkannt", () => expect(compare(mk(400, (i) => 0.5 + (i % 2) * 0.01), mk(400, (i) => 0.6 + (i % 2) * 0.01)).verdict).toBe("v2 schlechter (belegt)"));
+});
+
+describe("Schranken (Review-Funde)", () => {
+  const mk = (n: number, f: (i: number) => number, l: (i: number) => number) => Array.from({ length: n }, (_, i) => ({ date: "d", id: String(i), brier: f(i), ll: l(i) }));
+  it("Brier besser, aber Log Loss gegenläufig: kein Nachweis", () => {
+    expect(compare(mk(400, (i) => 0.6 + (i % 2) * 0.01, (i) => 1 + (i % 2) * 0.01), mk(400, (i) => 0.5 + (i % 2) * 0.01, (i) => 1.1 + (i % 2) * 0.01)).verdict).toBe("kein Nachweis");
+  });
+  it("doppelte IDs werden gemeldet", () => { const a = mk(5, () => 1, () => 1); expect(() => compare(a, [...a, a[0]])).toThrow(DuplicateIdError); });
+  it("Saisongrenze im Juli", () => { expect(seasonOf("2026-06-30")).toBe(2025); expect(seasonOf("2026-07-01")).toBe(2026); });
 });
