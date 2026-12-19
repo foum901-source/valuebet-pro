@@ -1,0 +1,9 @@
+{
+  "approved": false,
+  "allow_scheduled_edits": false,
+  "approved_branch": "REPLACE_WITH_OWNER_APPROVED_BRANCH",
+  "expires_at_utc": "REPLACE_WITH_ISO_UTC_EXPIRY",
+  "max_tasks_per_run": 1,
+  "max_agents_per_run": 3,
+  "max_minutes_per_run": 30
+}
