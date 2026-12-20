@@ -56,3 +56,31 @@ describe("Live-Vorrang", () => { it("laufende Spiele kommen bei Überlauf zuerst
   const ms = [...Array.from({ length: 35 }, (_, i) => M(`p${i}`, "pre", `2026-12-20T18:${String(i).padStart(2, "0")}:00Z`)), M("live", "in", "2026-12-20T19:30:00Z")];
   const r = liveCandidates(ms, NOW); expect(r[0].id).toBe("live"); expect(r).toHaveLength(30);
 }); });
+import { parseRss, DE_FEEDS } from "../lib/providers/rss";
+describe("RSS deutsche News", () => {
+  const f = DE_FEEDS[0];
+  const item = (o: { title?: string; link?: string; img?: string; date?: string; desc?: string } = {}) => `<item><title>${o.title ?? "Bayern gewinnt klar"}</title><link>${o.link ?? "https://www.sportschau.de/fussball/a.html"}</link><description>${o.desc ?? "&lt;b&gt;Ein längerer Kurztext&lt;/b&gt; zum Spiel am Samstag"}</description><pubDate>${o.date ?? "Sat, 19 Dec 2026 20:15:00 +0100"}</pubDate><content:encoded><![CDATA[<a href="x"><img src="${o.img ?? "https://images.sportschau.de/a.jpg"}" alt="x"></a><br/>Text]]></content:encoded></item>`;
+  it("liest Titel, Link, Bild, Zeit und bereinigten Kurztext", () => {
+    const r = parseRss(`<rss><channel>${item()}</channel></rss>`, f);
+    expect(r[0]).toMatchObject({ headline: "Bayern gewinnt klar", url: "https://www.sportschau.de/fussball/a.html", image: "https://images.sportschau.de/a.jpg", published: "2026-12-19T19:15:00.000Z", source: "Sportschau (ARD)" });
+    expect(r[0].teaser).toBe("Ein längerer Kurztext zum Spiel am Samstag");
+  });
+  it("verwirft fremde Links, http, fremde Bildhosts und ungültige Daten", () => {
+    expect(parseRss(`<rss>${item({ link: "https://evil.com/x" })}${item({ link: "http://www.sportschau.de/x" })}${item({ date: "kaputt" })}${item({ title: "" })}</rss>`, f)).toEqual([]);
+    expect(parseRss(`<rss>${item({ img: "https://evil.com/i.jpg" })}</rss>`, f)[0].image).toBeUndefined();
+    expect(parseRss(`<rss>${item({ img: "https://images.sportschau.de.evil.com/i.jpg" })}</rss>`, f)[0].image).toBeUndefined();
+  });
+  it("entfernt Tags aus Titeln und dedupliziert", () => {
+    const r = parseRss(`<rss>${item({ title: "&lt;script&gt;x&lt;/script&gt;Hallo" })}${item()}</rss>`, f);
+    expect(r).toHaveLength(1); expect(r[0].headline).toBe("x Hallo");
+  });
+});
+describe("RSS Härtung", () => {
+  const f = DE_FEEDS[0];
+  it("lehnt javascript:, user@host und kaputtes XML ohne Hänger ab", () => {
+    const it = (l: string) => `<item><title>Titel hier</title><link>${l}</link><pubDate>Sat, 19 Dec 2026 20:15:00 +0100</pubDate></item>`;
+    expect(parseRss(it("javascript:alert(1)") + it("https://sportschau.de@evil.com/x"), f)).toEqual([]);
+    const t0 = Date.now(); parseRss("<item>".repeat(100000), f); parseRss(`<item><title>${"<".repeat(500000)}</title>`, f);
+    expect(Date.now() - t0).toBeLessThan(1500);
+  });
+});

@@ -19,7 +19,7 @@ function Inner({ tree }: { tree: NavCat[] }) {
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [open]);
   const flip = async (v: View) => { setView(v); try { await fetch("/api/ansicht", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ view: v }) }); } catch { /* bleibt bei der Anzeige */ } router.refresh(); };
   const subOn = (s: NavLink) => (s.h.includes("?") ? here === s.h : p === s.h);
-  const item = (s: NavLink) => (<Link key={s.h + s.t} href={s.h} className={`subl ${subOn(s) ? "on" : ""}`}>{s.t}{s.premium && <span className="lk" title="Premium"><Icon n="lock" /></span>}</Link>);
+  const item = (s: NavLink) => (<Link key={s.h + s.t} href={s.h} className={`subl ${subOn(s) ? "on" : ""}`}>{s.t}{s.premium && <span className="ptag">Premium</span>}</Link>);
   return (<>
     {open && <div className="sidebg" onClick={() => setOpen(false)} />}
     <aside className={`side ${open ? "open" : ""}`} aria-label="Hauptnavigation">

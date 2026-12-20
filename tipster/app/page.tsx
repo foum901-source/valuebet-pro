@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import NewsStrip from "@/components/NewsStrip";
 import { isGuest } from "@/lib/guest";
 import { matchHref } from "@/lib/matchLink";
 import { LocalTime } from "@/components/LocalTime";
@@ -40,6 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <Top updatedAt={t.updatedAt} />
       <LiveStamp />
       {!guest && <PollCard />}
+      <Suspense fallback={null}><NewsStrip /></Suspense>
       <form className="search" action="/" role="search">
         <input type="search" name="q" defaultValue={q} placeholder="Team oder Liga suchen" aria-label="Team oder Liga suchen" maxLength={60} />
         <input type="hidden" name="d" value={sel} /><input type="hidden" name="s" value={sport} />{mode !== "zeit" && <input type="hidden" name="g" value={mode} />}{onlyLive && <input type="hidden" name="live" value="1" />}

@@ -1,5 +1,6 @@
 import { matchHref } from "@/lib/matchLink";
 import Link from "next/link";
+import { LEAGUES } from "@/lib/leagues";
 import { LiveClock, LiveScoreNum } from "@/components/LiveScore";
 import { liveFrom, shouldPoll } from "@/lib/live";
 import Age from "@/components/Age";
@@ -61,6 +62,7 @@ function MatchDetail({ m }: { m: Match }) {
     </div>
   );
 }
+const ctry = (slug: string) => { const c = LEAGUES.find((l) => l.slug === slug)?.country; return c ? ` · ${c}` : ""; };
 export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: boolean }) {
   const live = m.state === "in", done = m.state === "post", poll = shouldPoll(m.state, m.kickoff), ini = liveFrom(m);
   const pk = (k: string) => m.model?.picks.find((p) => p.pick === k);
@@ -73,7 +75,7 @@ export function MatchRow({ m, showLeague = true }: { m: Match; showLeague?: bool
   return (
     <details className={`card mx mc${three && kl ? ` k-${kl}` : ""}`}>
       <summary>
-        <div className="mh"><span className="mu">{showLeague ? m.league : ""}{top && <span className="topb">Topspiel</span>}</span><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{status}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
+        <div className="mh"><span className="mu">{showLeague ? `${m.league}${ctry(m.slug)}` : ""}{top && <span className="topb">Topspiel</span>}</span><span style={{ display: "flex", alignItems: "center", gap: 2 }}>{status}<SaveStar item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} /></span></div>
         {three ? (<>
           <div className="m3">
             <div className="c3t"><TeamStar team={m.home} /><Logo src={m.homeLogo} /><span>{m.home}</span></div>

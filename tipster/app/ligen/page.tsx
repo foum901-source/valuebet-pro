@@ -13,7 +13,7 @@ export default async function Ligen() {
     <Top updatedAt={t.updatedAt} />
     <div className="hero"><small>Ligen und Tabellen</small><h1>Alle Wettbewerbe</h1><p>Spielplan und Tabelle je Liga. Die Zahl zeigt die Spiele der nächsten 7 Tage; „–“ heißt: Quelle gerade nicht erreichbar.</p></div>
     <h2>Top-Ligen</h2>
-    <div className="tiles">{tops.map((l) => <Link key={l.slug} href={`/ligen/${l.slug}`} className="tile"><span className="flag">{flagOf(l.country)}</span><b>{l.name}</b><small>{n(l.slug, l.name)} Spiele</small></Link>)}</div>
+    <div className="tiles">{tops.map((l) => <Link key={l.slug} href={`/ligen/${l.slug}`} className="tile"><span className="flag">{flagOf(l.country)}</span><b>{l.name}</b><small>{l.country} · {n(l.slug, l.name)} Spiele</small></Link>)}</div>
     <h2>Nach Land</h2>
     {countries.map((c) => (<details key={c} className="card mx country" open={OPEN.has(c)}><summary><span className="flag">{flagOf(c)}</span> <b>{c}</b> <span className="mu">· {LEAGUES.filter((l) => l.country === c).length}</span></summary>
       <div className="dt">{LEAGUES.filter((l) => l.country === c).map((l) => <Link key={l.slug} href={`/ligen/${l.slug}`} className="lrow"><b>{l.name}</b><span className="mu">{n(l.slug, l.name)} Spiele ›</span></Link>)}</div></details>))}
