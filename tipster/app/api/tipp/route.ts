@@ -1,8 +1,9 @@
 import { who, nickMap, mutedUntil, addStrike, hoursText } from "@/lib/community";
+import { canTip } from "@/lib/ev";
 import { rest } from "@/lib/db";
 import { getToday } from "@/lib/data";
 import { isFixtureId, votingOpen } from "@/lib/votes";
-import { isTipPick, type TipPick } from "@/lib/tippspiel";
+import { isTipPick, outcomeOf, type TipPick } from "@/lib/tippspiel";
 import { hasInsult, hasLink } from "@/lib/moderation";
 export const dynamic = "force-dynamic";
 type T = { device_id: string; pick: TipPick; reason: string | null; copied_from: string | null; kickoff: string };
@@ -10,7 +11,16 @@ const NAME = { H: "Heimsieg", D: "Unentschieden", A: "Auswärtssieg" } as const;
 /** Öffentliche Tipps zu einem Spiel mit Name, Begründung, Likes und Übernahmen. Keine Geräte-IDs nach außen. */
 export async function GET(req: Request) {
   const d = await who(); if (!d) return Response.json({ text: "Kein Zugang." }, { status: 401 });
-  const f = new URL(req.url).searchParams.get("f");
+  const url = new URL(req.url), f = url.searchParams.get("f");
+  if (url.searchParams.get("mine") === "1") {
+    // Meine Tipps: nur die eigenen Tipps dieses Geräts, mit Auswertung, sobald das Ergebnis feststeht. Keine fremden Daten.
+    try {
+      const mine = await rest<{ fixture_id: string; pick: TipPick; kickoff: string; home: string | null; away: string | null; league: string | null }[]>(`tips?device_id=eq.${d.id}&select=fixture_id,pick,kickoff,home,away,league&order=kickoff.desc&limit=100`);
+      const ids = mine.map((t) => t.fixture_id).filter(isFixtureId);
+      const done = ids.length ? await rest<{ fixture_id: string; selection: string; status: string }[]>(`predictions?fixture_id=in.(${ids.map((i) => `"${i}"`).join(",")})&market=eq.Ergebnis&status=in.(gewonnen,verloren)&select=fixture_id,selection,status&limit=1000`).catch(() => []) : [];
+      return Response.json({ aktiv: true, tips: mine.map((t) => { const o = outcomeOf(done.filter((r) => r.fixture_id === t.fixture_id)); return { f: t.fixture_id, pick: t.pick, kickoff: t.kickoff, home: t.home, away: t.away, league: t.league, status: o ? (o === t.pick ? "richtig" : "falsch") : "offen" }; }) });
+    } catch { return Response.json({ aktiv: false }); }
+  }
   if (!isFixtureId(f)) return Response.json({ text: "Ungültiges Spiel." }, { status: 400 });
   try {
     const q = encodeURIComponent(f);
@@ -39,7 +49,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: true });
     }
     const m = (await getToday().catch(() => null))?.matches.find((x) => x.id === b.f);
-    if (!m?.model || m.slug === "nhl" || m.model.kind === "basketball" || m.model.quality === "niedrig" || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit auswertbarer Modellrechnung möglich (nicht bei niedriger Datenqualität)." }, { status: 409 });
+    if (!m?.model || !canTip(m) || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit auswertbarer Modellrechnung möglich (nicht bei niedriger Datenqualität)." }, { status: 409 });
     let pick: unknown = b.pick, reason: string | null = null, copiedFrom: string | null = null;
     if (b.a === "copy") {
       const author = await rest<{ device_id: string }[]>(`profiles?nick=eq.${encodeURIComponent(String(b.nick ?? "").slice(0, 20))}&select=device_id&limit=1`);

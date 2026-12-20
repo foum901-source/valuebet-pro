@@ -1,10 +1,17 @@
-import Link from "next/link";
-import { Top } from "@/components/Ui";
-import { MerkList } from "@/components/Saved";
-export default function MeineTipps() {
-  return (<><Top /><div className="hero"><small>Nur auf diesem Gerät</small><h1>Meine Tipps</h1><p>Gemerkte Spiele, Teams und Scheine. Favoriten, Erinnerungen und abgegebene Tipps werden getrennt gespeichert.</p></div>
-    <h2>Favoriten</h2><div className="note" style={{ marginBottom: 8 }}>Gemerkte Spiele und Teams. Das ist nur eine Merkliste, kein Tipp und keine Erinnerung.</div><MerkList />
-    <h2>Erinnerungen</h2><div className="note">Die Glocke an einem Spiel merkt es hier vor, ohne dass du tippen musst. Sie wird getrennt von Favoriten und Tipps gespeichert und braucht ein freigegebenes Gerät. Die Liste hier folgt in einem nächsten Schritt.</div>
-    <h2>Abgegebene Tipps</h2><Link href="/tippspiel" className="card"><b>Tippspiel</b><div className="mu">Deine Tipps, Punkte und Serien</div></Link>
-    <h2>Scheine</h2><Link href="/scheine" className="card"><b>Meine Scheine</b><div className="mu">Modellquoten zusammenstellen und speichern</div></Link></>);
+import { cookies } from "next/headers";
+import MyTips from "@/components/MyTips";
+import { getLocalDay } from "@/lib/data";
+import { one } from "@/lib/days";
+import { toEv } from "@/lib/ev";
+import { buildDemo } from "@/lib/demo";
+import { isGuest } from "@/lib/guest";
+import { logosOn } from "@/lib/media";
+import { TZ_COOKIE, shiftYmd, validTz, ymdIn } from "@/lib/tz";
+/** Meine Tipps: genau dieser Name in Navigation, Titel und Links. Ohne Wettbegriffe, Einsätze, Scheine oder Quoten. */
+export default async function MeineTipps({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams, guest = await isGuest(), tz = validTz((await cookies()).get(TZ_COOKIE)?.value), now = new Date(), today = ymdIn(now, tz), logos = logosOn(guest);
+  const days = await Promise.all([getLocalDay(today, tz), getLocalDay(shiftYmd(today, 1), tz)]);
+  const real = days.flatMap((d) => d.matches.map((m) => toEv(m, m.asOf ?? "", { logos }))).filter((e) => e.state !== "post").sort((a, b) => (a.kickoff ?? "").localeCompare(b.kickoff ?? ""));
+  // Gemerkte Demo-Events behalten ihren Stand aus dem Demo-Datensatz, damit die Liste auch für sie stimmt.
+  return <MyTips upcoming={[...real, ...buildDemo(now).events]} tz={tz} nowIso={now.toISOString()} initial={one(sp.f)} />;
 }

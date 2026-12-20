@@ -6,6 +6,8 @@ import { liveFrom, shouldPoll } from "@/lib/live";
 import Age from "@/components/Age";
 import Back from "@/components/Back";
 import { BRAND } from "@/lib/brand";
+import { Mark } from "@/components/SportIcon";
+import { MenuButton } from "@/components/Shell";
 import { SaveStar } from "@/components/Saved";
 import { Match, Pick } from "@/lib/data";
 import { LocalTime } from "@/components/LocalTime";
@@ -14,9 +16,10 @@ import { QuoteCell } from "@/components/Schein";
 import { klarheit, isTopspiel } from "@/lib/klarheit";
 import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
-export const LogoMark = () => (<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="9" fill="currentColor" /><circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--bg)" strokeWidth="1.8" /><path d="M16 7.5a8.5 8.5 0 0 1 8.1 6" fill="none" stroke="var(--bg)" strokeWidth="3" strokeLinecap="round" /><path d="M7.5 16h17" stroke="var(--bg)" strokeWidth="1.4" /></svg>);
+export const LogoMark = () => <Mark className="v-mark" />;
+/** Kopfzeile der Unterseiten: Zurück, Marke (nur schmal, breit steht sie in der Leiste), Datenstand und Menü. */
 export function Top({ updatedAt }: { updatedAt?: string }) {
-  return <div className="top"><div className="toprow"><Back /><div className="logo"><LogoMark />{BRAND.name}</div></div>{updatedAt && <Age iso={updatedAt} label="Seite erstellt" maxMinutes={30} />}</div>;
+  return <header className="v-bar"><Back /><Link href="/" className="brand" aria-label={`${BRAND.name}: zur Startseite`}><Mark className="" />{BRAND.name}</Link><span className="r">{updatedAt && <Age iso={updatedAt} label="Seite erstellt" maxMinutes={30} />}<MenuButton /></span></header>;
 }
 export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {

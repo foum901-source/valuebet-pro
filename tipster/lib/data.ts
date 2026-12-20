@@ -1,4 +1,4 @@
-import { LEAGUES, scoreboard, scoreboardDay, standings, RawMatch } from "./providers/espn";
+import { LEAGUES, scoreboard, scoreboardDay, standings, RawMatch, scoreboardDayStamped, scoreboardRange } from "./providers/espn";
 import { scoreMatrix, markets, lambdas } from "./engine/poisson";
 import { basketball } from "./engine/basketball";
 import { fairOdds, combo } from "./engine/odds";
@@ -6,9 +6,11 @@ export { LEAGUES };
 import { shiftYmd, ymdIn } from "./tz";
 export type Pick = { id: string; matchId: string; market: string; pick: string; prob: number; fair: number };
 export type Scorer = { team: "home" | "away"; name: string; goals: number; p: number };
-export type Model = { kind?: "basketball"; quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[]; ranks?: { home: number; away: number; teams: number } };
+export type Model = { kind?: "basketball"; neutral?: boolean; quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[]; ranks?: { home: number; away: number; teams: number } };
 export type Match = RawMatch & { league: string; country: string; model?: Model };
 export type Today = { matches: Match[]; errors: string[]; updatedAt: string };
+/** Fehlertext für Menschen: Netzfehler heißen "Quelle nicht erreichbar", alles andere bleibt wörtlich (zum Beispiel "HTTP 503"). */
+export const why = (e: unknown): string => { const m = e instanceof Error ? e.message : String(e ?? ""); return /fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|timeout|timed out|aborted/i.test(m) ? "Quelle nicht erreichbar" : m.slice(0, 120) || "unbekannter Fehler"; };
 
 function build(m: RawMatch, st: Awaited<ReturnType<typeof standings>>): Model | undefined {
   const h = st.find((x) => x.team === m.home), a = st.find((x) => x.team === m.away);
@@ -16,8 +18,8 @@ function build(m: RawMatch, st: Awaited<ReturnType<typeof standings>>): Model | 
   const avg = st.reduce((s, x) => s + x.gf, 0) / st.reduce((s, x) => s + x.gp, 0);
   if (!(avg > 0)) return undefined;
   if (LEAGUES.find((x) => x.slug === m.slug)?.sport?.startsWith("basketball")) {
-    const b = basketball(h, a, avg), P = (pick: string, prob: number): Pick => ({ id: `${m.id}|Ergebnis|${pick}`, matchId: m.id, market: "Ergebnis", pick, prob, fair: fairOdds(prob) });
-    return { kind: "basketball", quality: b.quality, sample: b.sample, lh: b.eh, la: b.ea, picks: [P("Heimsieg", b.pHome), P("Auswärtssieg", b.pAway)], scorers: [] };
+    const b = basketball(h, a, avg, m.neutral === true), P = (pick: string, prob: number): Pick => ({ id: `${m.id}|Ergebnis|${pick}`, matchId: m.id, market: "Ergebnis", pick, prob, fair: fairOdds(prob) });
+    return { kind: "basketball", neutral: b.neutral || undefined, quality: b.quality, sample: b.sample, lh: b.eh, la: b.ea, picks: [P("Heimsieg", b.pHome), P("Auswärtssieg", b.pAway)], scorers: [] };
   }
   const l = lambdas(h, a, avg), mk = markets(scoreMatrix(l.lh, l.la));
   const P = (market: string, pick: string, prob: number): Pick => ({ id: `${m.id}|${market}|${pick}`, matchId: m.id, market, pick, prob, fair: fairOdds(prob) });
@@ -42,7 +44,7 @@ export async function getToday(): Promise<Today> {
       if (!ms.length) return;
       const st = lg.cup || lg.noModel ? [] : await standings(lg.slug).catch(() => { errors.push(`${lg.name}: Tabelle nicht verfügbar`); return []; });
       ms.forEach((m) => matches.push({ ...m, league: lg.name, country: lg.country, model: build(m, st) }));
-    } catch (e) { errors.push(`${lg.name}: ${(e as Error).message}`); }
+    } catch (e) { errors.push(`${lg.name}: ${why(e)}`); }
   }));
   matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
   return { matches, errors, updatedAt: new Date().toISOString() };
@@ -66,30 +68,32 @@ export function topCombos(picks: ReturnType<typeof topPicks>, size = 3, k = 3) {
 export const timeOf = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
 
 /** Eine Liga über bis zu 30 Tage (ein Abruf pro Tag, 10 Minuten zwischengespeichert). */
-export async function getLeague(slug: string, days = 14): Promise<{ matches: Match[]; error?: string; updatedAt: string }> {
+export async function getLeague(slug: string, days = 14, from = 0): Promise<{ matches: Match[]; error?: string; failedDays?: number; updatedAt: string }> {
   const lg = LEAGUES.find((l) => l.slug === slug);
   if (!lg) return { matches: [], error: "Liga unbekannt", updatedAt: new Date().toISOString() };
   try {
-    const ms = await scoreboard(slug, days);
+    const { matches: ms, failedDays } = await scoreboardRange(slug, days, from);
     const st = lg.cup || lg.noModel ? [] : await standings(slug).catch(() => []);
     const matches = ms.map((m) => ({ ...m, league: lg.name, country: lg.country, model: build(m, st) })).sort((a, b) => a.kickoff.localeCompare(b.kickoff));
-    return { matches, updatedAt: new Date().toISOString() };
-  } catch (e) { return { matches: [], error: (e as Error).message, updatedAt: new Date().toISOString() }; }
+    return { matches, failedDays: failedDays || undefined, updatedAt: ms.map((m) => m.asOf).filter((x): x is string => !!x).sort()[0] ?? new Date().toISOString() };
+  } catch (e) { return { matches: [], error: why(e), updatedAt: new Date().toISOString() }; }
 }
 
 /** Alle Ligen an einem einzelnen Tag (YYYYMMDD). Ein Abruf pro Liga, 10 Minuten zwischengespeichert. */
 export async function getDay(date: string): Promise<Today> {
-  const errors: string[] = [], matches: Match[] = [];
+  const errors: string[] = [], matches: Match[] = [], stamps: string[] = [];
   await Promise.all(LEAGUES.map(async (lg) => {
     try {
-      const ms = await scoreboardDay(lg.slug, date);
+      const r = await scoreboardDayStamped(lg.slug, date), ms = r.matches.map((m) => ({ ...m, asOf: r.fetchedAt }));
       if (!ms.length) return;
+      stamps.push(r.fetchedAt);
       const st = lg.cup || lg.noModel ? [] : await standings(lg.slug).catch(() => []);
       ms.forEach((m) => matches.push({ ...m, league: lg.name, country: lg.country, model: build(m, st) }));
-    } catch (e) { errors.push(`${lg.name}: ${(e as Error).message}`); }
+    } catch (e) { errors.push(`${lg.name}: ${why(e)}`); }
   }));
   matches.sort((a, b) => a.kickoff.localeCompare(b.kickoff));
-  return { matches, errors, updatedAt: new Date().toISOString() };
+  // updatedAt ist die älteste echte Abrufzeit der gezeigten Wettbewerbe, nicht der Zeitpunkt des Seitenaufbaus.
+  return { matches, errors, updatedAt: stamps.sort()[0] ?? new Date().toISOString() };
 }
 
 /** Alle Ligen an einem Kalendertag in der Zeitzone der Person. Holt die Nachbartage dazu und behält nur Spiele, deren Anpfiff in dieser Zeitzone auf den Tag fällt. */
@@ -105,7 +109,8 @@ export async function getMatch(id: string, date: string): Promise<Match | null> 
   const slug = id.split(":")[0], lg = LEAGUES.find((l) => l.slug === slug);
   if (!lg || !/^\d{8}$/.test(date)) return null;
   const prev = new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8)) - 864e5).toISOString().slice(0, 10).replaceAll("-", "");
-  const m = (await scoreboardDay(slug, date)).find((x) => x.id === id) ?? (await scoreboardDay(slug, prev).catch(() => [])).find((x) => x.id === id);
+  const pick = async (d: string) => { const r = await scoreboardDayStamped(slug, d), hit = r.matches.find((x) => x.id === id); return hit ? { ...hit, asOf: r.fetchedAt } : undefined; };
+  const m = (await pick(date)) ?? (await pick(prev).catch(() => undefined));
   if (!m) return null;
   const st = lg.cup || lg.noModel ? [] : await standings(slug).catch(() => []);
   return { ...m, league: lg.name, country: lg.country, model: build(m, st) };

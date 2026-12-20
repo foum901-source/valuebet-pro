@@ -12,5 +12,5 @@ export function liveCandidates<T extends M>(ms: T[], nowMs = Date.now()): T[] {
 /** Legt frische Stände über die Liste. Spiele ohne frischen Stand bleiben unverändert (nichts wird erfunden). */
 export function applyFresh<T extends M>(ms: T[], fresh: LiveState[]): T[] {
   const by = new Map(fresh.map((f) => [f.id, f]));
-  return ms.map((m) => { const f = by.get(m.id); return f ? { ...m, state: f.state, clock: f.clock ?? m.clock, homeScore: f.homeScore ?? m.homeScore, awayScore: f.awayScore ?? m.awayScore } : m; });
+  return ms.map((m) => { const f = by.get(m.id), pair = f?.homeScore !== undefined && f?.awayScore !== undefined; return f ? { ...m, state: f.state, clock: f.clock ?? m.clock, homeScore: pair ? f.homeScore : m.homeScore, awayScore: pair ? f.awayScore : m.awayScore, ...(f.period !== undefined ? { period: f.period } : {}), ...(f.sname ? { sname: f.sname } : {}), ...(f.detail ? { detail: f.detail } : {}), ...(f.lines ? { lines: f.lines } : {}) } : m; });
 }

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { tableRows, tableColumns } from "../lib/table";
 import { liveCandidates, applyFresh } from "../lib/liveList";
-import { navTree } from "../lib/navtree";
+import { AREAS, MORE, TABS, activeArea, leagueGroups } from "../lib/navtree";
 import { effectiveView, parseView } from "../lib/viewplan";
 import { parseNews, safeImage } from "../lib/providers/espn";
 import { flagOf } from "../lib/flags";
@@ -27,14 +27,21 @@ describe("Live-Liste", () => {
     expect(r[0]).toMatchObject({ state: "in", clock: "12'", homeScore: 1, awayScore: 0 }); expect(r[1].state).toBe("pre");
   });
 });
-describe("Seitenleiste", () => {
-  const t = navTree();
-  it("hat 8 bis 10 Hauptkategorien mit eindeutigen IDs", () => { expect(t.length).toBeGreaterThanOrEqual(8); expect(t.length).toBeLessThanOrEqual(10); expect(new Set(t.map((c) => c.id)).size).toBe(t.length); });
-  it("zeigt unter Ligen die Top-Wettbewerbe", () => { const l = t.find((c) => c.id === "ligen")!; expect(l.sub.some((s) => s.h === "/ligen/ger.1")).toBe(true); expect(l.sub.length).toBeGreaterThan(5); });
+describe("Navigation (V5)", () => {
+  it("breit acht Bereiche, schmal genau die fünf vereinbarten Ziele", () => { expect(AREAS).toHaveLength(8); expect(new Set(AREAS.map((a) => a.id)).size).toBe(8); expect(TABS.map((t) => t.t)).toEqual(["Heute", "Meine Tipps", "Analysen", "Community", "Profil"]); });
   it("jeder Link führt auf eine vorhandene Seite", () => {
-    for (const h of t.flatMap((c) => [c.h, ...c.sub.map((s) => s.h)])) { const seg = h.split("?")[0].split("/").filter(Boolean)[0]; expect(seg === undefined || existsSync(join(__dirname, "..", "app", seg)), h).toBe(true); }
+    const links = [...AREAS.map((a) => a.h), ...AREAS.flatMap((a) => a.match), ...MORE.map((m) => m.h), ...leagueGroups().flatMap((g) => [...g.top, ...g.rest].map(() => "/ligen"))];
+    for (const h of links) { const seg = h.split("?")[0].split("/").filter(Boolean)[0]; expect(seg === undefined || existsSync(join(__dirname, "..", "app", seg)), h).toBe(true); }
   });
-  it("Host-Einträge sind markiert", () => { expect(t.flatMap((c) => c.sub).filter((s) => s.hostOnly).map((s) => s.h).sort()).toEqual(["/admin", "/host"]); });
+  it("aktiver Bereich: eigene Adresse vor Zuordnung, auch bei Direktlinks", () => {
+    const want: [string, string][] = [["/", "heute"], ["/spiel/eng.1%3A1", "heute"], ["/live", "live"], ["/ligen", "ligen"], ["/ligen/eng.1", "ligen"], ["/team/eng.1/1", "ligen"], ["/nachrichten", "news"], ["/news", "profil"], ["/meine-tipps", "tipps"], ["/analysen", "analysen"], ["/bilanz", "analysen"], ["/tippspiel", "community"], ["/einstellungen", "profil"], ["/demo/e/fb1", "heute"], ["/ganz-anders", "heute"]];
+    for (const [p, id] of want) expect(activeArea(p), p).toBe(id);
+  });
+  it("Host-Einträge sind markiert", () => { expect(MORE.filter((m) => m.hostOnly).map((m) => m.h).sort()).toEqual(["/admin", "/host"]); });
+  it("Wettbewerbe als Gruppen je Sportart, alle sieben Sportarten bleiben sichtbar", () => {
+    const g = leagueGroups(); expect(g.map((x) => x.sport)).toEqual(["fussball", "eishockey", "basketball", "mma", "boxen", "tennis", "esport"]);
+    expect(g[0].top[0].slug).toBe("ger.1"); expect(g[0].top.length + g[0].rest.length).toBeGreaterThan(30); expect(g[1].top.map((l) => l.slug)).toEqual(["nhl"]); expect(g[2].top.map((l) => l.slug)).toEqual(["nba"]); expect(g[3].top).toEqual([]);
+  });
 });
 describe("Ansicht als Free oder Premium (nur Host)", () => {
   it("nicht-Host bekommt nie eine Überschreibung", () => { expect(effectiveView(false, "free")).toBeNull(); expect(effectiveView(false, "premium")).toBeNull(); });

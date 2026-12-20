@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { SIcon } from "@/components/SportIcon";
 import { FAV_KEY, FAVONLY_KEY, FAV_EVENT, parseFavs, toggleFav } from "@/lib/favs";
 
 function read() { try { return { favs: parseFavs(localStorage.getItem(FAV_KEY)), only: localStorage.getItem(FAVONLY_KEY) === "1" }; } catch { return { favs: [] as string[], only: false }; } }
@@ -12,8 +13,7 @@ function write(k: string, v: string) { try { localStorage.setItem(k, v); } catch
 
 export function FavStar({ slug }: { slug: string }) {
   const { favs } = useFavs(), on = favs.includes(slug);
-  return <button type="button" aria-pressed={on} aria-label={on ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"} onClick={(e) => { e.preventDefault(); e.stopPropagation(); write(FAV_KEY, JSON.stringify(toggleFav(favs, slug))); }}
-    style={{ background: "none", border: 0, fontSize: 20, lineHeight: 1, padding: "4px 8px", cursor: "pointer", color: on ? "var(--gold)" : "var(--mu, #8a8f98)" }}>{on ? "★" : "☆"}</button>;
+  return <button type="button" className={`ib${on ? " on" : ""}`} aria-pressed={on} aria-label={on ? "Wettbewerb aus Favoriten entfernen" : "Wettbewerb zu Favoriten hinzufügen"} onClick={(e) => { e.preventDefault(); e.stopPropagation(); write(FAV_KEY, JSON.stringify(toggleFav(favs, slug))); }}><SIcon n="stern" fill={on} size={20} /></button>;
 }
 export function FavOnlyPill() {
   const { only, favs } = useFavs();

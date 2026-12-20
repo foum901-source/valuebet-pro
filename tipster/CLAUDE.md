@@ -11,6 +11,6 @@ Next.js 15 (App Router), Daten: ESPN (Spiele), OddsPapi (Quoten, nur Premier Lea
 ## Regeln
 - Keine Schlüssel/Tokens im Code oder Chat. Der Owner trägt sie in Vercel ein.
 - `.claude/` und `.uep2/` gehören nicht auf `main` (Branch `uep-pack`).
-- Altes Projekt `valuebet-pro` (maisonsone.com) nicht anfassen.
+- Die Domain maisonsone.com (mit www) hängt seit 20.12.2026 am Projekt `valuebet-pro-u1wo`. Das alte Projekt `valuebet-pro` nicht anfassen (löschen nur mit ausdrücklichem Ja von Noah).
 - Zahlen immer mit Quelle und Alter; fehlende Daten ehrlich anzeigen; nichts erfinden.
 - Stand/Offenes: `PROJECT_STATUS.md`, `NEXT_STEPS.md`, `DECISIONS.md`, `IDEAS.md`.

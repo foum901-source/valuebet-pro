@@ -2,7 +2,12 @@
  *  Alles aus dem Feed ist nicht vertrauenswürdig: Länge begrenzt, HTML entfernt, Links und Bilder nur von erlaubten Hosts über https. */
 import { unstable_cache } from "next/cache";
 export type RssFeed = { id: string; name: string; url: string; linkHosts: string[]; imageHosts: string[] };
-export const DE_FEEDS: RssFeed[] = [
+// Nur für lokale Tests: RSS_BASE=http://localhost:<Port>/rss lädt zwei erfundene Testfeeds und benennt sie auch so, damit erfundene Überschriften nie unter dem Namen eines echten Mediums erscheinen. Andere Adressen werden ignoriert.
+const TEST = /^http:\/\/localhost:\d{2,5}\/[a-z]+$/.test(process.env.RSS_BASE ?? "") ? process.env.RSS_BASE : "";
+export const DE_FEEDS: RssFeed[] = TEST ? [
+  { id: "t1", name: "Testquelle 1 (lokal)", url: `${TEST}/t1`, linkHosts: ["sportschau.de"], imageHosts: ["images.sportschau.de"] },
+  { id: "t2", name: "Testquelle 2 (lokal)", url: `${TEST}/t2`, linkHosts: ["kicker.de"], imageHosts: [] },
+] : [
   { id: "sportschau", name: "Sportschau (ARD)", url: "https://www.sportschau.de/fussball/index~rss2.xml", linkHosts: ["sportschau.de"], imageHosts: ["images.sportschau.de", "images.ndr.de"] },
   { id: "kicker", name: "kicker", url: "https://newsfeed.kicker.de/news/fussball", linkHosts: ["kicker.de"], imageHosts: [] },
 ];

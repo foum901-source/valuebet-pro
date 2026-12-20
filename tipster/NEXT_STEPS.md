@@ -1,4 +1,16 @@
 # Naechste Schritte
+
+## Nach dem V5-Umbau (Stand 20.12.2026)
+Noah:
+1. Die App auf iPad und iPhone ansehen und sagen, was nicht passt.
+2. Namen festlegen (sichtbarer Name steht in `lib/brand.ts`).
+3. Vor jeder Veröffentlichung: Anwalt (18+, Glücksspiel- und Werberecht, Datenschutz, Nutzungsbedingungen der Datenquellen, Bildrechte für Wappen, Marke).
+Claude, in dieser Reihenfolge und jeweils erst nach Noahs Ja, wo Kosten oder neue Zugänge entstehen:
+1. Rückmeldungen vom echten Gerät einarbeiten.
+2. Etappe 2 aus `docs/V5_STATUS.md`: F09, F10, danach F11 und F13.
+3. Datenquelle für Kampfsport prüfen (Anbieter, Rechte, Kosten) und Noah vorlegen.
+Der Rest dieser Datei ist älter (Stand 19.12.2026).
+
 ## Noah (nicht dringend)
 1. Vercel: pro Projekt (u1wo, valuebet-pro, g8x8) Settings -> Git -> Ignored Build Step: `[ "$VERCEL_GIT_COMMIT_REF" != "main" ]`
 2. 2FA bei Vercel einschalten.

@@ -1,5 +1,13 @@
 // Live-Stand eines Spiels: reine Hilfsfunktionen (ohne Netzwerk), damit sie testbar sind.
-export type LiveState = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; fetchedAt?: string };
+export type LiveState = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; fetchedAt?: string;
+  /** Zusatz der Quelle, falls geliefert: Abschnitt (Viertel, Drittel, Halbzeit), Statusname, Kurztext, Abschnittsergebnisse, letzte Änderung */
+  period?: number; sname?: string; detail?: string; lines?: { home: number[]; away: number[] }; last?: string };
+type LiveEvent = { min: string; kind: string; label: string; player?: string; shootout?: boolean };
+/** Letzte wichtige Änderung eines Fußballspiels als kurzer Text ("66' Tor · Ouattara"). Karten außer Rot und das Elfmeterschießen zählen nicht. */
+export function lastNote(events: LiveEvent[] | undefined): string | undefined {
+  const e = (events ?? []).filter((x) => !x.shootout && x.kind !== "gelb" && x.kind !== "sonst").at(-1);
+  return e ? `${e.min} ${e.label}${e.player ? ` · ${e.player}` : ""}` : undefined;
+}
 export type LiveItem = { id: string; kickoff: string };
 /** Spiel-ID wie "eng.1:123456". Nur diese Form darf zum Datenanbieter durchgereicht werden. */
 export const LIVE_ID = /^[a-z0-9._-]{1,40}:\d{4,12}$/i;
@@ -24,15 +32,16 @@ export function shouldPoll(state: LiveState["state"], kickoff: string, nowMs = D
   const t = Date.parse(kickoff);
   return state === "pre" && Number.isFinite(t) && nowMs >= t - 5 * 60e3 && nowMs <= t + 3 * 3600e3;
 }
-export const liveFrom = (m: { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number }): LiveState =>
-  ({ id: m.id, state: m.state, clock: m.clock, homeScore: m.homeScore, awayScore: m.awayScore });
+type LiveSource = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; period?: number; sname?: string; detail?: string; lines?: { home: number[]; away: number[] }; events?: LiveEvent[] };
+export const liveFrom = (m: LiveSource): LiveState =>
+  ({ id: m.id, state: m.state, clock: m.clock, homeScore: m.homeScore, awayScore: m.awayScore, period: m.period, sname: m.sname, detail: m.detail, lines: m.lines, last: lastNote(m.events) });
 /** Die Tage, an denen ein Spiel in der Tageslisten-Quelle stehen kann: Anstoßtag und der Tag davor (Zeitzonen-Unterschied). */
 export const liveDates = (kickoff: string): string[] => {
   const t = Date.parse(kickoff), f = (ms: number) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
   return Number.isFinite(t) ? [f(t), f(t - day)] : [];
 };
 
-export type DayResult = { matches: { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number }[]; fetchedAt: string } | null;
+export type DayResult = { matches: LiveSource[]; fetchedAt: string } | null;
 export type LiveResult = { items: LiveState[]; missing: string[]; failed: string[] };
 /** Sucht jedes Spiel in der Tagesliste (Anstoßtag, dann Vortag). Jedes gefundene Spiel trägt den Abrufzeitpunkt seiner Quelle; nicht gefundene und fehlgeschlagene stehen getrennt in missing/failed. */
 export async function resolveLive(items: LiveItem[], known: Set<string>, fetchDay: (slug: string, date: string) => Promise<DayResult>): Promise<LiveResult> {
@@ -52,4 +61,12 @@ export async function resolveLive(items: LiveItem[], known: Set<string>, fetchDa
     (err ? failed : missing).push(it.id);
   }));
   return { items: out, missing, failed };
+}
+
+/** Auswahl für die nächste Live-Abfrage. Bis zur Obergrenze alle Spiele auf einmal; darüber kommen sie reihum dran, damit kein Spiel ohne Aktualisierung bleibt. */
+export function nextBatch<T>(all: T[], from: number, size = MAX_LIVE_ITEMS): { batch: T[]; next: number } {
+  const n = all.length;
+  if (n <= size) return { batch: all, next: 0 };
+  const start = ((from % n) + n) % n;
+  return { batch: Array.from({ length: size }, (_, i) => all[(start + i) % n]), next: (start + size) % n };
 }
