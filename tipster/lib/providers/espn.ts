@@ -80,7 +80,8 @@ export async function scoreboard(slug: string, days = 7, from = 0): Promise<RawM
 // Aufstellungs-Struktur (rosters[].roster[].starter/athlete/position/jersey, formation) ist eine ANNAHME und live NICHT geprüft:
 // fehlt sie, zeigt die App ehrlich "nicht geliefert" statt etwas zu erfinden.
 export type NewsItem = { id: string; headline: string; published: string; url: string; byline?: string; image?: string; teaser?: string };
-const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+/** Wie bei den deutschen Feeds: Auszeichnung und Steuerzeichen raus, Leerraum zusammenziehen, kürzen. Der Text bleibt sonst, wie ESPN ihn liefert. */
+const clean = (s: unknown, max: number) => (typeof s === "string" ? s.slice(0, 6000).replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 /** Nur https-Links auf espn.com (die Quelle ist nicht vertrauenswuerdig; keine fremden oder werblichen Ziele). */
 export const safeUrl = (u: unknown): string => { try { const x = new URL(String(u)); return x.protocol === "https:" && (x.hostname === "espn.com" || x.hostname.endsWith(".espn.com")) ? x.toString() : ""; } catch { return ""; } };
 /** Nur https-Bilder von ESPN-Servern (espncdn.com, espnmedia-cdn.akamaized.net). */

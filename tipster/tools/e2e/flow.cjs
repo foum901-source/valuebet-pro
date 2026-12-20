@@ -1,10 +1,15 @@
 // Abläufe und Reaktionszeiten in der lokalen Gastvorschau (3100) und auf dem freigegebenen Testgerät (3101). Nur erfundene Testdaten, keine echte Datenbank.
 // Start: tools/e2e/run.sh, dann  PLAYWRIGHT=<Pfad zu playwright> [CHROME=<Pfad zu Chrome>] node tools/e2e/flow.cjs   (Playwright ist bewusst keine Abhängigkeit der App)
 const { chromium } = require(process.env.PLAYWRIGHT || "playwright");
-const launch = () => chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ["--no-sandbox", "--disable-background-networking", "--no-first-run"] });
+// Der Testbrowser hat keinen Weg nach außen: Alles außer localhost ginge über einen Proxy, den es nicht gibt (Port 9). So erreicht kein Lauf eine echte Seite, auch nicht über ein neu geöffnetes Fenster.
+const launch = () => chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ["--no-sandbox", "--disable-background-networking", "--disable-component-update", "--no-first-run", "--proxy-server=http://127.0.0.1:9"] });
 const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FEHL"} ${name}${extra ? " · " + extra : ""}`);
 (async () => {
   const b = await launch();
+  // Die Abfrage der Sportarten beim ersten Öffnen hat einen eigenen Prüfblock (V6.1). Alle anderen Abläufe starten mit "alle Sportarten gewählt"; fresh: true lässt den Cookie weg.
+  const rawCtx = b.newContext.bind(b);
+  // Fremde Adressen (Bilder der Testmeldungen, Ziele externer Verweise) werden nie wirklich aufgerufen, sondern lokal mit einer leeren Antwort bedient.
+  b.newContext = async ({ fresh, sports, ...o } = {}) => { const c = await rawCtx(o); await c.route((u) => !/^http:\/\/localhost[:/]/.test(u.href), (r) => r.fulfill({ status: 200, contentType: "text/html", body: "" })); if (!fresh) await c.addCookies([{ name: "tp_sports", value: sports || "alle", domain: "localhost", path: "/" }]); return c; };
   // ---------- Gast ----------
   let ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "Africa/Casablanca", locale: "de-DE" }), p = await ctx.newPage();
   const bad = [], api = [];
@@ -47,7 +52,7 @@ const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FE
   ok("Leerer Plan zeigt sofort die Auswahl kommender Events", /Dein Plan ist noch leer/.test(txt) && /Spiel auswählen/.test(txt) && (await p.locator(".er").count()) > 0, `${await p.locator(".er").count()} Events zur Auswahl`);
   // Gäste lösen keine gesperrten Abfragen aus
   for (const u of ["/", "/live", "/ligen", "/ligen/ger.1", "/nachrichten", "/analysen", "/community", "/profil", "/demo", "/demo/kampfabend", "/premium"]) { await p.goto("http://localhost:3100" + u, { waitUntil: "networkidle" }); }
-  const gated = api.filter((a) => /\/api\/(tipp|glocke|ansicht|credits|chat|kommentar|abstimmung|zugang\/status|profil|rangliste)/.test(a));
+  const gated = api.filter((a) => /\/api\/(tipp|glocke|ansicht|auswahl|credits|chat|kommentar|abstimmung|zugang\/status|profil|rangliste)/.test(a));
   ok("Gast: keine Abfragen an gesperrte Schnittstellen", gated.length === 0, gated.length ? gated.slice(0, 5).join(", ") : `Schnittstellen im Gastlauf: ${[...new Set(api)].join(", ") || "keine"}`);
   ok("Gast: keine 4xx/5xx und keine Seitenfehler", bad.length === 0, bad.slice(0, 4).join(" | "));
   // Gast darf Werkzeuge mit Quoten nicht sehen
@@ -205,6 +210,227 @@ const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FE
   ok("Testgerät: eigene Tipps abrufbar, der abgegebene Tipp steht darin", mine.status() === 200 && Array.isArray(mineJson.tips) && mineJson.tips.length >= 1, `${mine.status()}, ${Array.isArray(mineJson.tips) ? mineJson.tips.length : "?"} Tipp(s)`);
   ok("Testgerät: Glocke meldet die Erinnerung am Server an", hapi.some((a) => /POST \/api\/glocke 20\d/.test(a)), hapi.filter((a) => /glocke/.test(a)).join(", "));
   ok("Testgerät: Tipp wird gespeichert und steht mit Glocke im Plan", hapi.some((a) => /POST \/api\/tipp 20\d/.test(a)) && /Tipp: Sieg/.test(txt), hapi.filter((a) => /tipp/.test(a)).join(", "));
+  await ctx.close();
+  // ---------- V6.1: persönliche Sportauswahl (R13), Nachrichten zuerst in der App und fremde Seiten nur nach Bestätigung (R09) ----------
+  const G = "http://localhost:3100", VP6 = { viewport: { width: 390, height: 844 }, timezoneId: "Africa/Casablanca", locale: "de-DE" };
+  const txtOf = () => p.evaluate(() => document.querySelector(".wrap").innerText);
+  const chipsOf = () => p.evaluate(() => [...document.querySelectorAll(".v-sports .v-sp")].map((x) => x.textContent.trim()));
+  const rowSports = () => p.evaluate(() => [...new Set([...document.querySelectorAll("li.er")].map((e) => e.dataset.sport))].sort().join(","));
+  const cookie6 = async () => (await ctx.cookies(G)).find((x) => x.name === "tp_sports")?.value;
+  // (1) Erstes Öffnen: Abfrage, Auswahl, Wirkung in der ganzen App
+  ctx = await b.newContext({ fresh: true, ...VP6 }); p = await ctx.newPage();
+  const errs6 = [], api6 = []; p.on("pageerror", (e) => errs6.push("pageerror " + e.message)); p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(G)) errs6.push(`${r.status()} ${r.url().replace(G, "")}`); if (r.url().startsWith(G + "/api/")) api6.push(`${r.request().method()} ${r.url().replace(G, "").split("?")[0]}`); });
+  await p.goto(G + "/", { waitUntil: "networkidle" });
+  let dlg = p.locator('[data-dialog="sportarten"]');
+  ok("R13 Erstes Öffnen: Abfrage der Sportarten erscheint, vorausgewählt ist „Alle Sportarten“", (await dlg.count()) === 1 && (await dlg.locator('.v-pk.all[aria-pressed="true"]').count()) === 1 && /Welche Sportarten/.test(await dlg.innerText()));
+  ok("R13 Der Fokus liegt im Dialog", await p.evaluate(() => !!document.activeElement?.closest('[data-dialog="sportarten"]')));
+  await dlg.locator('.v-pk[data-sport="fussball"]').click(); await dlg.locator('.v-pk[data-sport="eishockey"]').click();
+  const pressed = await dlg.locator('.v-pk[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.dataset.sport || "alle").join(","));
+  ok("R13 Ein Tipp wählt eine Sportart, ein zweiter fügt eine hinzu", pressed === "fussball,eishockey", pressed);
+  await dlg.locator(".btn:not(.ghost)").click(); await p.waitForTimeout(600);
+  ok("R13 Die Auswahl steht nur auf dem Gerät (Cookie tp_sports)", (await cookie6()) === "fussball.eishockey", String(await cookie6()));
+  let chips = await chipsOf();
+  ok("R13 Heute: Sportleiste zeigt „Meine“, „Alle“ und nur die eigenen Sportarten", chips.join("|") === "Auswahl|Meine|Alle|Fußball|Eishockey", chips.join("|"));
+  ok("R13 Heute: Liste enthält nur Events der eigenen Sportarten", (await rowSports()) === "eishockey,fussball" && /Meine Sportarten ·/.test(await txtOf()), await rowSports());
+  await clickTxt(".v-sp", "Alle"); await p.waitForTimeout(250); chips = await chipsOf();
+  ok("R13 Schalter „Alle“ zeigt sofort alle Sportarten, ändert die Auswahl nicht und steht in der Adresse", (await rowSports()) === "basketball,eishockey,fussball" && chips.length === 10 && (await cookie6()) === "fussball.eishockey" && /[?&]alle=1/.test(p.url()), `${chips.length} Einträge, ${p.url().replace(G, "")}`);
+  await p.reload({ waitUntil: "networkidle" });
+  ok("R13 Der Schalter bleibt nach dem Neuladen", (await rowSports()) === "basketball,eishockey,fussball");
+  // Gemerktes aus einer nicht gewählten Sportart bleibt sichtbar
+  await p.locator('li.er[data-sport="basketball"] button[aria-label*="mit Glocke verfolgen"]').first().click(); await p.waitForTimeout(200);
+  await clickTxt(".v-sp", "Meine"); await p.waitForTimeout(250);
+  const kept = await p.locator('li.er[data-sport="basketball"]').count();
+  ok("R13 „Meine“ zeigt wieder die eigenen Sportarten, dazu das selbst Gemerkte aus einer anderen", (await rowSports()) === "basketball,eishockey,fussball" && kept === 1 && !/alle=1/.test(p.url()), `${kept} gemerktes Basketballspiel`);
+  await clickTxt(".v-sw button", "Favoriten"); await p.waitForTimeout(250);
+  ok("R13 Favoriten gelten über alle Sportarten", (await rowSports()) === "basketball" && /Favoriten aus allen Sportarten/.test(await txtOf()), await rowSports());
+  await p.locator('li.er[data-sport="basketball"] button[aria-label*="Glocke aus"]').first().click(); await p.waitForTimeout(200);
+  await clickTxt(".v-sw button", "Alle"); await p.waitForTimeout(200);
+  ok("R13 Ohne Merker steht das Spiel der anderen Sportart nicht mehr in „Meine“", (await rowSports()) === "eishockey,fussball", await rowSports());
+  await p.goto(G + "/?s=basketball", { waitUntil: "networkidle" });
+  ok("R13 Direktlink auf eine nicht gewählte Sportart funktioniert (jede Sportart bleibt erreichbar)", (await rowSports()) === "basketball" && (await p.evaluate(() => document.querySelector(".v-sp.on")?.textContent.trim())) === "Basketball");
+  await p.goto(G + "/live", { waitUntil: "networkidle" });
+  ok("R13 Live folgt der Auswahl", (await rowSports()) === "eishockey,fussball" && (await chipsOf()).join("|") === "Auswahl|Meine|Alle|Fußball|Eishockey", await rowSports());
+  await p.goto(G + "/ligen", { waitUntil: "networkidle" }); let t6 = await txtOf();
+  ok("R13 Ligen: nur die eigenen Sportarten, dazu der Weg zu allen", /Bundesliga/.test(t6) && /NHL/.test(t6) && !/NBA/.test(t6) && !/Tennis/.test(t6) && /Alle Sportarten zeigen \(5 weitere\)/.test(t6));
+  await p.goto(G + "/ligen?alle=1", { waitUntil: "networkidle" }); t6 = await txtOf();
+  ok("R13 Ligen mit Schalter: alle Sportarten", /NBA/.test(t6) && /Tennis/.test(t6) && /Nur meine/.test(t6));
+  await p.goto(G + "/nachrichten", { waitUntil: "networkidle" }); chips = await chipsOf();
+  ok("R13 Nachrichten: Sportleiste mit den eigenen Sportarten und dem Schalter", chips.join("|") === "Auswahl|Fußball|Eishockey|Alle", chips.join("|"));
+  await p.goto(G + "/nachrichten?s=eishockey", { waitUntil: "networkidle" }); t6 = await txtOf();
+  ok("R13 Nachrichten Eishockey: eigene Meldungen mit benannter Quelle", /Eisbären Musterstadt/.test(t6) && /Testquelle 3/.test(t6) && !/Mittelberg/.test(t6));
+  // (2) R09: Meldung öffnet in der App, Quelle und Datenstand sichtbar, fremde Seite nur nach Bestätigung
+  await p.goto(G + "/nachrichten", { waitUntil: "networkidle" });
+  const pagesBefore = ctx.pages().length;
+  await p.locator(".v-nlist a.v-newsrow").first().click(); await p.waitForURL(/[?&]m=[0-9a-z]{12}/); await p.waitForTimeout(350); t6 = await txtOf();
+  ok("R09 Eine Meldung öffnet in der App (Adresse der App, kein neues Fenster)", p.url().startsWith(G + "/nachrichten?") && ctx.pages().length === pagesBefore, p.url().replace(G, ""));
+  ok("R09 Die Leseansicht zeigt Quelle, Zeitpunkt und Datenstand", /Quelle: Testquelle \d \(lokal\)/.test(t6) && /Veröffentlicht .*Uhr/.test(t6) && /Abgerufen \d\d:\d\d Uhr/.test(t6));
+  ok("R09 Schmal ersetzt die Meldung die Liste, „Alle Meldungen“ führt zurück", !(await p.locator(".v-nlist").isVisible()) && (await p.locator(".v-read .bk").isVisible()) && (await p.evaluate(() => window.scrollY)) === 0);
+  const popups = []; ctx.on("page", (pg) => popups.push(pg));
+  const gate = p.locator('[data-dialog="extern"]');
+  await p.locator(".v-read [data-ext]").click(); await p.waitForTimeout(250);
+  ok("R09 „Ganzen Artikel lesen“ öffnet zuerst die Bestätigung und nennt das Ziel", (await gate.count()) === 1 && /Du verlässt die App/.test(await gate.innerText()) && /quelle-(eins|zwei)\.example/.test(await gate.innerText()) && popups.length === 0);
+  await gate.locator("button.btn.ghost").click(); await p.waitForTimeout(300);
+  ok("R09 „In der App bleiben“ öffnet nichts", popups.length === 0 && (await gate.count()) === 0 && p.url().startsWith(G));
+  await p.locator(".v-read [data-ext]").click(); await p.waitForTimeout(150); await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+  ok("R09 Escape schließt die Bestätigung, ohne etwas zu öffnen", popups.length === 0 && (await gate.count()) === 0);
+  await p.locator(".v-read [data-ext]").click(); await p.waitForTimeout(150);
+  const [pop] = await Promise.all([ctx.waitForEvent("page", { timeout: 5000 }).catch(() => null), gate.locator("[data-ext-go]").click()]);
+  await p.waitForTimeout(400);
+  ok("R09 Erst „Seite öffnen“ öffnet die fremde Seite, und zwar in einem neuen Fenster", !!pop && /^https:\/\/www\.quelle-(eins|zwei)\.example\//.test(pop.url()) && p.url().startsWith(G) && (await gate.count()) === 0, pop ? pop.url() : "kein Fenster");
+  ok("R09 Das neue Fenster hat keinen Zugriff auf die App", !!pop && (await pop.evaluate(() => window.opener === null).catch(() => false)));
+  if (pop) await pop.close();
+  await p.bringToFront(); await p.locator(".v-read .bk").click(); await p.waitForURL((u) => !/[?&]m=/.test(u.toString()), { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(250);
+  ok("R09 „Alle Meldungen“ zeigt wieder die Liste", (await p.locator(".v-nlist").isVisible()) && !/[?&]m=/.test(p.url()), p.url().replace(G, ""));
+  await p.goto(G + "/", { waitUntil: "networkidle" });
+  const stripHref = await p.locator('section[aria-label="Nachrichten"] a.v-newsrow').first().getAttribute("href").catch(() => "");
+  ok("R09 Meldungen in Heute führen in die App und nennen den Abruf", /^\/nachrichten\?s=fussball&m=[0-9a-z]{12}$/.test(stripHref || "") && /Abgerufen \d\d:\d\d Uhr/.test(await p.locator('section[aria-label="Nachrichten"]').evaluate((e) => e.textContent).catch(() => "")), String(stripHref));
+  const ext = [], EXT_PAGES = ["/", "/live", "/ligen", "/ligen/ger.1", "/nachrichten", "/nachrichten?s=eishockey", "/meine-tipps", "/analysen", "/community", "/profil", "/premium", "/funktionen", "/demo", "/demo/kampfabend", "/rechtliches", "/news"];
+  for (const u of EXT_PAGES) {
+    await p.goto(G + u, { waitUntil: "networkidle" });
+    const n = await p.evaluate((o) => [...document.querySelectorAll("a[href], area[href], form[action]")].filter((a) => { try { return new URL(a.getAttribute("href") ?? a.getAttribute("action"), location.href).origin !== o; } catch { return true; } }).map((a) => a.getAttribute("href") ?? a.getAttribute("action")), G);
+    if (n.length) ext.push(`${u}: ${n.slice(0, 2).join(", ")}`);
+  }
+  ok("R09 Keine Seite der App enthält einen direkten Link auf eine fremde Webseite", ext.length === 0, ext.join(" | ") || `${EXT_PAGES.length} Seiten geprüft`);
+  // (3) Auswahl ändern: eine einzelne Sportart, Menü, zurück auf alle
+  await p.goto(G + "/", { waitUntil: "networkidle" });
+  await p.locator(".v-sp.ed").click(); await p.waitForTimeout(250); dlg = p.locator('[data-dialog="sportarten"]');
+  ok("R13 „Auswahl“ öffnet die eigene Auswahl zum Ändern", /Meine Sportarten/.test(await dlg.innerText()) && (await dlg.locator('.v-pk[aria-pressed="true"]').count()) === 2);
+  await dlg.locator(".v-pk.all").click(); await dlg.locator('.v-pk[data-sport="basketball"]').click(); await dlg.locator(".btn:not(.ghost)").click(); await p.waitForTimeout(700);
+  chips = await chipsOf(); t6 = await txtOf();
+  ok("R13 Nur eine Sportart: zwei Tipps genügen, die Ansicht wechselt sofort", (await cookie6()) === "basketball" && chips.join("|") === "Auswahl|Meine|Alle" && (await rowSports()) === "basketball" && /Basketball ·/.test(t6) && !/3\. Liga/.test(t6), `${chips.join("|")} · ${await rowSports()}`);
+  await p.locator("button.menu").first().click(); await p.waitForTimeout(250);
+  ok("R13 Das Menü nennt die Auswahl", /Meine Sportarten\s*Basketball/.test((await p.locator(".v-sheet").innerText()).replace(/\n/g, " ")));
+  await p.locator(".v-sheet [data-menu-sports]").click(); await p.waitForTimeout(300); dlg = p.locator('[data-dialog="sportarten"]');
+  ok("R13 Aus dem Menü öffnet sich die Auswahl, das Menü schließt", (await dlg.count()) === 1 && (await p.locator(".v-sheet").count()) === 0 && (await p.evaluate(() => !!document.activeElement?.closest('[data-dialog="sportarten"]'))));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+  ok("R13 Abbrechen (Escape) ändert nichts", (await dlg.count()) === 0 && (await cookie6()) === "basketball");
+  await p.goto(G + "/nachrichten", { waitUntil: "networkidle" });
+  ok("R13 Nachrichten nur Basketball: Sportleiste und Reiter des eigenen Sports", (await chipsOf()).join("|") === "Auswahl|Basketball|Alle" && /Nachrichten · Basketball/.test(await txtOf()), (await chipsOf()).join("|"));
+  await ctx.addCookies([{ name: "tp_sports", value: "mma", domain: "localhost", path: "/" }]);
+  await p.goto(G + "/nachrichten", { waitUntil: "networkidle" }); t6 = await txtOf();
+  ok("R13 Nachrichten ohne Quelle für die eigene Sportart: ehrlicher Hinweis und Weg zu allen", /Für MMA gibt es noch keine Nachrichtenquelle/.test(t6) && /Nachrichten aller Sportarten zeigen/.test(t6));
+  await p.goto(G + "/", { waitUntil: "networkidle" }); t6 = await txtOf();
+  ok("R13 Nur eine Sportart ohne Datenquelle: Hinweis, Demo und Weg zu allen statt einer leeren Seite", /Für MMA ist noch keine Datenquelle angebunden/.test(t6) && /Demo-Kampfabend öffnen/.test(t6) && /Alle Sportarten zeigen/.test(t6));
+  await p.goto(G + "/profil", { waitUntil: "networkidle" });
+  await p.locator(".v-linkbtn").click(); await p.waitForTimeout(250); dlg = p.locator('[data-dialog="sportarten"]');
+  await dlg.locator(".v-pk.all").click(); await dlg.locator(".btn:not(.ghost)").click(); await p.waitForTimeout(600);
+  await p.goto(G + "/", { waitUntil: "networkidle" });
+  ok("R13 Profil: zurück auf alle Sportarten", (await cookie6()) === "alle" && (await chipsOf()).join("|") === "Auswahl|Alle|Fußball|Eishockey|Basketball|MMA|Boxen|Tennis|E-Sport", (await chipsOf()).join("|"));
+  // Suche über die eigene Auswahl hinaus
+  await ctx.addCookies([{ name: "tp_sports", value: "fussball", domain: "localhost", path: "/" }]);
+  await p.goto(G + "/?q=Basketball", { waitUntil: "networkidle" }); t6 = await txtOf();
+  const more = p.locator(".v-empty button", { hasText: "In allen Sportarten suchen" });
+  ok("R13 Suche ohne Treffer in den eigenen Sportarten bietet die Suche in allen an", /Keine Treffer für „Basketball“ in deinen Sportarten/.test(t6) && (await more.count()) === 1, (await more.innerText().catch(() => "")).trim());
+  await more.click(); await p.waitForTimeout(250);
+  ok("R13 Ein Tipp sucht in allen Sportarten weiter", (await rowSports()) === "basketball" && /[?&]alle=1/.test(p.url()) && /[?&]q=Basketball/.test(p.url()), p.url().replace(G, ""));
+  await ctx.addCookies([{ name: "tp_sports", value: "alle", domain: "localhost", path: "/" }]);
+  ok("V6.1 Gäste speichern die Auswahl nur im Browser und rufen dafür keine Schnittstelle auf", !api6.some((a) => /auswahl/.test(a)), [...new Set(api6)].join(", ") || "keine Schnittstellen");
+  ok("V6.1 Handy-Abläufe: keine 4xx/5xx und keine Seitenfehler", errs6.length === 0, errs6.slice(0, 4).join(" | "));
+  await ctx.close();
+  // (4) Überspringen, Zugangsseite, iPad
+  ctx = await b.newContext({ fresh: true, ...VP6 }); p = await ctx.newPage();
+  await p.goto(G + "/", { waitUntil: "networkidle" });
+  await p.mouse.click(195, 40); await p.waitForTimeout(300);
+  const closed = (await p.locator('[data-dialog="sportarten"]').count()) === 0, noCookie = (await cookie6()) === undefined;
+  await p.reload({ waitUntil: "networkidle" });
+  ok("R13 Ein Tipp neben den Dialog schließt ihn nur, gemerkt wird nichts, beim nächsten Öffnen kommt die Abfrage wieder", closed && noCookie && (await p.locator('[data-dialog="sportarten"]').count()) === 1);
+  await p.locator('[data-dialog="sportarten"] .btn.ghost').click(); await p.waitForTimeout(500);
+  await p.goto(G + "/live", { waitUntil: "networkidle" });
+  ok("R13 „Überspringen“ merkt „alle“ und fragt nicht erneut", (await cookie6()) === "alle" && (await p.locator('[data-dialog="sportarten"]').count()) === 0);
+  await ctx.close();
+  ctx = await b.newContext({ fresh: true, ...VP6 }); p = await ctx.newPage();
+  await p.goto("http://localhost:3101/", { waitUntil: "networkidle" });
+  ok("R13 Auf der Zugangsseite erscheint keine Abfrage", /\/zugang/.test(p.url()) && (await p.locator('[data-dialog="sportarten"]').count()) === 0, p.url());
+  // Wiederkehrendes Gerät (Zeitzone schon gemerkt, wie bei fast jedem echten Aufruf): Wechsel, die nur die Angaben hinter dem Fragezeichen ändern, kommen jedes Mal an.
+  // Mit app/loading.tsx blieb genau das immer wieder hängen (Tipp ohne Wirkung, bis zu 30 Sekunden), ohne dass ein neuer Browser es zeigt: Dort lädt die Seite wegen der Zeitzone einmal neu.
+  // Gemessen wird, ob die Adresse wechselt. Das tut sie in Next.js erst, wenn die neue Ansicht steht.
+  {
+    const c2 = await b.newContext({ ...VP6 }); await c2.addCookies([{ name: "tp_tz", value: "Africa/Casablanca", domain: "localhost", path: "/" }]); const q = await c2.newPage();
+    const hop = async (sel, re, max = 2500) => { const t0 = Date.now(); await q.locator(sel).first().click(); const okHop = await q.waitForURL(re, { timeout: max }).then(() => true).catch(() => false); return okHop ? Date.now() - t0 : -1; };
+    let tries = 0; const slow = [], ms = [];
+    const run = async (name, i, sel, re) => { tries++; const d = await hop(sel, re); if (d < 0) slow.push(`${name} (Durchgang ${i + 1})`); else ms.push(d); };
+    for (let i = 0; i < 8; i++) {
+      await q.goto(G + "/nachrichten?s=fussball", { waitUntil: "networkidle" });
+      await run("Meldung öffnen", i, ".v-nlist a.v-newsrow", /[?&]m=[0-9a-z]{12}/); await run("zurück zur Liste", i, ".v-read .bk", /nachrichten\?s=fussball$/); await run("Sportart wechseln", i, 'a[href*="s=eishockey"]', /s=eishockey/);
+    }
+    for (let i = 0; i < 10; i++) { await q.goto(G + "/", { waitUntil: "networkidle" }); await run("Tag wechseln", i, ".v-days a.v-day:not(.on)", /[?&]d=/); }
+    for (let i = 0; i < 6; i++) { await q.goto(G + "/ligen/ger.1", { waitUntil: "networkidle" }); await run("Reiter der Liga wechseln", i, ".v-sw a:not(.on)", /tab=/); }
+    ms.sort((x, y) => x - y);
+    ok("Wechsel innerhalb einer Seite kommen jedes Mal an (wiederkehrendes Gerät, 40 Wechsel, je höchstens 2,5 s)", slow.length === 0 && tries === 40, slow.length ? `${tries - slow.length} von ${tries}, ohne Wirkung: ${slow.slice(0, 4).join(", ")}` : `${tries} von ${tries}, Median ${ms[ms.length >> 1]} ms, längster ${ms[ms.length - 1]} ms`);
+    // Zwischen Bereichen: Die alte Ansicht bleibt stehen, bis die neue da ist. Ein Beobachter zählt jeden Platzhalter und jeden leeren Zustand dazwischen.
+    await q.goto(G + "/", { waitUntil: "networkidle" });
+    await q.evaluate(() => { window.__gap = []; const wrap = document.querySelector(".wrap"), see = () => { if (document.querySelector(".v-skel")) window.__gap.push("Platzhalter"); if (document.querySelector('[aria-busy="true"]')) window.__gap.push("aria-busy"); if (!wrap || wrap.childElementCount === 0 || !(wrap.textContent || "").trim()) window.__gap.push("leer"); }; new MutationObserver(see).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-busy"] }); });
+    await q.locator('.v-tabs a[href="/profil"]').click();
+    const there = await q.waitForURL(/\/profil$/, { timeout: 2500 }).then(() => true).catch(() => false); await q.waitForTimeout(200);
+    const gap = await q.evaluate(() => [...new Set(window.__gap || ["Beobachter fehlt"])]);
+    ok("Wechsel zwischen Bereichen: kein Platzhalter und kein leerer Zustand dazwischen (beobachtet)", there && gap.length === 0 && (await q.locator(".v-tabs a.on").getAttribute("href")) === "/profil", gap.join(", ") || q.url().replace(G, ""));
+    // Der angetippte Eintrag zeigt die Rückmeldung, solange die Antwort aussteht (Antwort künstlich um 900 ms verzögert)
+    await q.goto(G + "/", { waitUntil: "networkidle" });
+    const tabColour = (h) => q.evaluate((href) => getComputedStyle(document.querySelector(`.v-tabs a[href="${href}"]`)).color, h);
+    const activeBefore = await tabColour("/"), idleBefore = await tabColour("/profil"), liveBefore = await q.locator("[data-live]").count();
+    await q.route((u) => u.searchParams.has("_rsc"), async (r) => { await new Promise((res) => setTimeout(res, 900)); r.continue().catch(() => {}); });
+    await q.locator('.v-tabs a[href="/profil"]').click(); await q.waitForTimeout(450);
+    const mid = await q.evaluate(() => { const a = document.querySelector('.v-tabs a[href="/profil"]'), live = document.querySelector("[data-live]"); return { url: location.pathname, bar: !!(a && a.querySelector(".v-pend.on")), said: live ? live.textContent : "(keine Region)", name: a ? a.innerText.trim() : "", tapped: a ? getComputedStyle(a).color : "", old: getComputedStyle(document.querySelector('.v-tabs a[href="/"]')).color }; });
+    const done = await q.waitForURL(/\/profil$/, { timeout: 4000 }).then(() => true).catch(() => false); await q.waitForTimeout(250);
+    const after = await q.evaluate(() => ({ bars: document.querySelectorAll(".v-pend").length, said: (document.querySelector("[data-live]") || {}).textContent || "" }));
+    ok("Rückmeldung am angetippten Eintrag: sofort hervorgehoben, Balken nach 150 ms, Ansage „Lädt“ in der festen Region, danach alles weg", liveBefore === 1 && activeBefore !== idleBefore && mid.url === "/" && mid.bar && mid.said === "Lädt" && mid.name === "Profil" && mid.tapped === activeBefore && mid.old === idleBefore && done && after.bars === 0 && after.said === "", JSON.stringify({ ...mid, aktiv: activeBefore, ruhig: idleBefore }));
+    await q.unroute((u) => u.searchParams.has("_rsc")).catch(() => {});
+    await c2.close();
+  }
+  // Adressen, die die Zugangsprüfung auslässt (Bild-Endung, alles was mit /zugang oder /favicon.ico beginnt): ohne Freigabe weder Abfrage noch Navigation.
+  // Dazu der Abgleich mit dem echten Verhalten: Wo der Server NICHT zur Zugangsseite umleitet, muss gateRuns (lib/publicPreview.ts) false liefern, sonst erschiene dort der Rahmen der App.
+  const gateSrc = /export const GATE_MATCHER = ("(?:[^"\\]|\\.)*");/.exec(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "lib", "publicPreview.ts"), "utf8"));
+  const gateRe = gateSrc ? new RegExp(`^${JSON.parse(gateSrc[1])}$`, "i") : null;
+  const bare = [], leak = []; let skipped = 0, ran = 0;
+  for (const path of ["/", "/live", "/nachrichten", "/ligen/ger.1", "/einstellungen", "/x.pngx", "/x.png/y", "/x.jpeg", "/x.gif", "/x.PNG", "/Zugang", "/ligen/bundesliga.png", "/spiel/ger.1%3A1.jpg", "/x.svg", "/x.ico", "/a/b.webp", "/zugangxyz", "/favicon.icox", "/manifest.webmanifestx"]) {
+    await p.goto("http://localhost:3101" + path, { waitUntil: "networkidle" });
+    const redirected = new URL(p.url()).pathname === "/zugang";
+    if (redirected) { ran++; continue; }
+    skipped++;
+    if (!gateRe || gateRe.test(path)) leak.push(path);
+    const s = await p.evaluate(() => ({ dlg: document.querySelectorAll("[data-dialog]").length, nav: document.querySelectorAll("nav a").length, txt: document.body.textContent || "" }));
+    if (s.dlg || s.nav || !/Nicht gefunden/.test(s.txt)) bare.push(`${path}: ${s.dlg} Dialog, ${s.nav} Navigationslinks`);
+  }
+  ok("R13 Ohne Freigabe: auf ungeprüften Adressen weder Abfrage noch Navigation", bare.length === 0 && skipped >= 7, bare.join(" | ") || `${skipped} Adressen ohne Prüfung, ${ran} mit Umleitung zur Zugangsseite`);
+  ok("Die Regel der App für „Prüfung gelaufen“ ist nie großzügiger als der Server", leak.length === 0 && !!gateRe && ran >= 5, leak.join(" | ") || `${skipped + ran} Adressen verglichen`);
+  await ctx.close();
+  // Freigegebenes Testgerät: Der Server setzt den Cookie (hält ein Jahr), fremde Herkunft und Unsinn werden abgelehnt
+  const D = "http://localhost:3101";
+  ctx = await b.newContext({ fresh: true, ...VP6 }); await ctx.addCookies([{ name: "tp_dev", value: "ab".repeat(32), url: D }]); p = await ctx.newPage();
+  const posts = []; p.on("response", (r) => { if (r.url() === D + "/api/auswahl") posts.push(r.status()); });
+  await p.goto(D + "/", { waitUntil: "networkidle" });
+  dlg = p.locator('[data-dialog="sportarten"]');
+  await dlg.locator('.v-pk[data-sport="fussball"]').click(); await dlg.locator(".btn:not(.ghost)").click(); await p.waitForTimeout(900);
+  const ck = (await ctx.cookies(D)).find((x) => x.name === "tp_sports"), days = ck ? (ck.expires - Date.now() / 1000) / 86400 : 0;
+  ok("R13 Testgerät: Der Server speichert die Auswahl als Cookie für ein Jahr", posts.join(",") === "200" && ck?.value === "fussball" && days > 300, `Antwort ${posts.join(",")}, ${ck?.value}, gültig ${Math.round(days)} Tage`);
+  await p.reload({ waitUntil: "networkidle" });
+  ok("R13 Testgerät: Nach dem Neuladen keine erneute Abfrage, die Auswahl gilt", (await p.locator('[data-dialog="sportarten"]').count()) === 0 && (await rowSports()) === "fussball", await rowSports());
+  const bad1 = await p.request.post(D + "/api/auswahl", { data: { v: "fussball" }, headers: { origin: "https://evil.example" } });
+  const bad0 = await p.request.post(D + "/api/auswahl", { data: { v: "fussball" } });
+  const bad2 = await p.request.post(D + "/api/auswahl", { data: { v: 5 }, headers: { origin: D } }), bad3 = await p.request.post(D + "/api/auswahl", { data: { v: "<script>.xyz" }, headers: { origin: D } }), bad3v = (await bad3.json().catch(() => ({}))).v;
+  ok("R13 Schnittstelle der Auswahl: fremde oder fehlende Herkunft 403, falscher Typ 400, Unbekanntes wird zu „alle“", bad1.status() === 403 && bad0.status() === 403 && bad2.status() === 400 && bad3.status() === 200 && bad3v === "alle", `${bad1.status()}, ${bad0.status()}, ${bad2.status()}, ${bad3.status()} ${bad3v}`);
+  await ctx.close();
+  ctx = await b.newContext({ fresh: true, ...VP6 }); p = await ctx.newPage();
+  const noDev = await p.request.post(D + "/api/auswahl", { data: { v: "fussball" } });
+  ok("R13 Schnittstelle der Auswahl: ohne freigegebenes Gerät 401", noDev.status() === 401, String(noDev.status()));
+  await ctx.close();
+  ctx = await b.newContext({ sports: "fussball.eishockey", viewport: { width: 1194, height: 834 }, timezoneId: "Africa/Casablanca", locale: "de-DE" }); p = await ctx.newPage();
+  await p.goto(G + "/nachrichten", { waitUntil: "networkidle" });
+  const both = (await p.locator(".v-nlist").isVisible()) && (await p.locator(".v-nread .v-read").isVisible());
+  const leadHead = (await p.locator(".v-nlist .v-lead b").first().innerText()).trim(), readHead = (await p.locator(".v-read h2").innerText()).trim();
+  ok("R09 iPad quer: Liste links, geöffnete Meldung rechts (zuerst der Aufmacher)", both && leadHead === readHead, `${leadHead.slice(0, 40)} | ${readHead.slice(0, 40)}`);
+  const second = p.locator(".v-nlist .v-nr a.v-newsrow").first(), secondHead = (await second.locator("b").innerText()).trim();
+  await second.click(); await p.waitForURL(/[?&]m=[0-9a-z]{12}/); await p.waitForTimeout(350);
+  ok("R09 iPad quer: Ein Tipp auf eine Meldung öffnet sie rechts, die Liste bleibt stehen", (await p.locator(".v-read h2").innerText()).trim() === secondHead && (await p.locator(".v-nlist").isVisible()) && (await p.locator('.v-nlist a.v-newsrow[aria-current="true"]').count()) === 1, secondHead.slice(0, 50));
+  await p.goto(G + "/", { waitUntil: "networkidle" });
+  ok("R13 iPad quer: Sportleiste und Liste folgen der Auswahl", (await chipsOf()).join("|") === "Auswahl|Meine|Alle|Fußball|Eishockey" && (await rowSports()) === "eishockey,fussball");
+  await p.goto(G + "/?alle=1", { waitUntil: "networkidle" });
+  const nbaId = await p.locator('li.er[data-sport="basketball"]').first().getAttribute("data-id");
+  await p.goto(G + "/?e=" + encodeURIComponent(nbaId), { waitUntil: "networkidle" }); await p.waitForTimeout(300);
+  ok("R13 Direktlink auf ein Event außerhalb der Auswahl: Liste zeigt alle, das Event ist links markiert und rechts geöffnet", (await chipsOf()).length === 10 && (await p.locator(`li.er.is-sel[data-id="${nbaId}"]`).count()) === 1, String(nbaId));
+  await ctx.addCookies([{ name: "tp_sports", value: "eishockey", domain: "localhost", path: "/" }]);
+  await p.goto(G + "/nachrichten?l=eng.1", { waitUntil: "networkidle" }); chips = await chipsOf();
+  ok("R13 Ältere Adresse eines Wettbewerbs außerhalb der Auswahl: Sportleiste zeigt die gezeigte Sportart als gewählt", /Nachrichten · Fußball/.test(await txtOf()) && chips.includes("Fußball") && chips.includes("Nur meine") && (await p.evaluate(() => document.querySelector("nav.v-sports .v-sp.on")?.textContent.trim())) === "Fußball", chips.join("|"));
   await ctx.close(); await b.close();
   console.log(out.join("\n"));
 })().catch((e) => { console.log(out.join("\n")); console.log("ABBRUCH", e.message.slice(0, 300)); process.exit(1); });

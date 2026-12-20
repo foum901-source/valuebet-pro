@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Top } from "@/components/Ui";
 import PollCard from "@/components/PollCard";
 import GuestNote from "@/components/GuestNote";

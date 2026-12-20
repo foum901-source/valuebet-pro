@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useViewer } from "@/components/Viewer";
 const ITEMS = [
   { id: "spiele", h: "/analysen", t: "Spiele", guest: true }, { id: "guete", h: "/bilanz", t: "Modellgüte", guest: true }, { id: "creator", h: "/analysen/creator", t: "Creator", guest: true },

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { Crest } from "@/components/Crest";
 import { SIcon } from "@/components/SportIcon";

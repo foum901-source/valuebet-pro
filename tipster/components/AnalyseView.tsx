@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { changedSince, readSnap, type Analyse, type ReadSnap, MODELL_HINWEIS } from "@/lib/analyse";
 const KEY = "tp_an", LVL = "tp_level";

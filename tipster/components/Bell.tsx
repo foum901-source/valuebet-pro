@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useState } from "react";
 const KEY = "tp_bell_min";
 const defMin = () => { try { const n = Number(localStorage.getItem(KEY)); return Number.isFinite(n) && n >= 1 && n <= 180 ? n : 30; } catch { return 30; } };

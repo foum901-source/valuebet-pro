@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useState } from "react";
 import { SIcon } from "@/components/SportIcon";
 import { useActions } from "@/components/useTrack";

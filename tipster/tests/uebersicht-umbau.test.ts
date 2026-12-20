@@ -53,6 +53,10 @@ describe("News mit Bild und Auszug", () => {
     const r = parseNews({ articles: [art({ images: [{ url: "https://a.espncdn.com/photo/x.jpg" }], description: "x".repeat(400) })] });
     expect(r[0].image).toBe("https://a.espncdn.com/photo/x.jpg"); expect(r[0].teaser!.length).toBe(240);
   });
+  it("entfernt Auszeichnung aus Überschrift und Auszug", () => {
+    const r = parseNews({ articles: [art({ headline: "Sieg <b>in</b> letzter Minute", description: "<p>Der Treffer fiel <i>spät</i>.</p> Mehr dazu im Bericht nach dem Spiel." })] });
+    expect(r[0].headline).toBe("Sieg in letzter Minute"); expect(r[0].teaser).toBe("Der Treffer fiel spät . Mehr dazu im Bericht nach dem Spiel.");
+  });
   it("verwirft fremde, unsichere oder fehlende Bilder", () => {
     for (const u of ["http://a.espncdn.com/x.jpg", "https://evil.com/espncdn.com/x.jpg", "https://espncdn.com.evil.com/x.jpg", "javascript:alert(1)", undefined]) expect(safeImage(u)).toBe("");
     expect(parseNews({ articles: [art({ images: [{ url: "https://evil.com/x.jpg" }] })] })[0].image).toBeUndefined();

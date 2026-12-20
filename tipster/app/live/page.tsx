@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import Today from "@/components/Today";
-import { parseSport, listInit } from "@/lib/sport";
+import { LIVE_SPORTS, listInit } from "@/lib/sport";
 import MatchPane from "@/components/MatchPane";
 import { getDay, type Match } from "@/lib/data";
 import { one } from "@/lib/days";
@@ -19,7 +19,7 @@ export default async function Live({ searchParams }: { searchParams: Promise<Rec
   const fr = await freshen(all, now), near = fr.matches.filter((m) => m.state === "in" || (m.state === "pre" && Date.parse(m.kickoff) > now - 4 * 3600e3 && Date.parse(m.kickoff) < now + 8 * 3600e3));
   const logos = logosOn(guest), events = near.map((m) => toEv(m, fr.at.get(m.id) ?? m.asOf ?? "", { logos })), ids = new Set(events.map((e) => e.id));
   const sel = one(sp.e) ? near.find((m) => m.id === one(sp.e)) : undefined, errs = [...new Set(days.flatMap((d) => d.errors))];
-  return <Today events={events} tz={tz} nowIso={new Date(now).toISOString()} base="/live" day="" days={[]} title="Live" dateLabel="Was gerade läuft" lockLive coverage={["fussball", "eishockey", "basketball"]}
+  return <Today events={events} tz={tz} nowIso={new Date(now).toISOString()} base="/live" day="" days={[]} title="Live" dateLabel="Was gerade läuft" lockLive coverage={LIVE_SPORTS}
     errors={loadErrors(errs)} liveDown={fr.down}
     init={listInit((k) => one(sp[k]), ids, true)}
     paneFor={sel?.id ?? null} pane={sel ? <MatchPane m={sel} stand={`Tabelle von ${sourceOf(sel.slug)}, aus dem Zwischenspeicher, stündlich erneuert`} /> : null} />;

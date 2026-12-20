@@ -1,5 +1,5 @@
 import { matchHref } from "@/lib/matchLink";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LEAGUES } from "@/lib/leagues";
 import { LiveClock, LiveScoreNum } from "@/components/LiveScore";
 import { liveFrom, shouldPoll } from "@/lib/live";

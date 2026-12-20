@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { cookies } from "next/headers";
 import { Top } from "@/components/Ui";
 import AnalyseNav from "@/components/AnalyseNav";
@@ -10,6 +10,8 @@ import { getLocalDay, type Match } from "@/lib/data";
 import { one } from "@/lib/days";
 import { sourceOf, sportOfSlug } from "@/lib/ev";
 import { isGuest } from "@/lib/guest";
+import { readMine } from "@/lib/mine";
+import { inMine } from "@/lib/prefs";
 import { isTopspiel, maxProb } from "@/lib/klarheit";
 import { matchHref } from "@/lib/matchLink";
 import { logosOn } from "@/lib/media";
@@ -18,7 +20,9 @@ import { TZ_COOKIE, shiftYmd, validTz, whenIn, ymdIn } from "@/lib/tz";
 export default async function Analysen({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams, guest = await isGuest(), tz = validTz((await cookies()).get(TZ_COOKIE)?.value), now = new Date(), today = ymdIn(now, tz), logos = logosOn(guest);
   const days = await Promise.all([getLocalDay(today, tz), getLocalDay(shiftYmd(today, 1), tz)]);
-  const pre = days.flatMap((d) => d.matches).filter((m) => m.state === "pre" && Date.parse(m.kickoff) > now.getTime() - 5 * 60000), ready = pre.filter((m) => m.model), want = one(sp.e);
+  const pre = days.flatMap((d) => d.matches).filter((m) => m.state === "pre" && Date.parse(m.kickoff) > now.getTime() - 5 * 60000), every = pre.filter((m) => m.model), want = one(sp.e);
+  // Persönliche Sportauswahl: analysierbare Spiele zuerst aus den eigenen Sportarten. Gibt es dort keine, bleiben alle sichtbar (ein Direktlink auf ein Spiel gilt immer).
+  const { mine } = await readMine(), own = every.filter((m) => inMine(sportOfSlug(m.slug), mine)), ready = own.length ? own : every;
   const asked: Match | undefined = want ? pre.find((m) => m.id === want) : undefined;
   const focus = (asked?.model ? asked : undefined) ?? ready.find((m) => isTopspiel(m)) ?? [...ready].sort((a, b) => (maxProb(b.model) ?? 0) - (maxProb(a.model) ?? 0))[0];
   const row = (m: Match) => (<Link key={m.id} href={`/analysen?e=${encodeURIComponent(m.id)}`} prefetch={false} scroll className="v-newsrow" aria-current={focus?.id === m.id ? "true" : undefined} style={focus?.id === m.id ? { background: "var(--fl)" } : undefined}>

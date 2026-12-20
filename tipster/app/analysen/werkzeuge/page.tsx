@@ -1,7 +1,7 @@
 import { isGuest } from "@/lib/guest";
 import { matchHref } from "@/lib/matchLink";
 import { LocalTime } from "@/components/LocalTime";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { cookies } from "next/headers";
 import { LEAGUES, getLocalDay, topPicks, topCombos } from "@/lib/data";
 import { Top, PickCard, MatchRow, pct } from "@/components/Ui";

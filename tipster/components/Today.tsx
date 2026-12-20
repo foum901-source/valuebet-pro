@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
+import { NudgeWhile } from "@/components/Pending";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type ReactNode } from "react";
 import { EventRow } from "@/components/EventRow";
@@ -7,10 +8,12 @@ import { MatchHead } from "@/components/MatchHead";
 import { SIcon } from "@/components/SportIcon";
 import { useLiveMap } from "@/components/LiveScore";
 import { useActions, useFavLeagues, useFavTeams } from "@/components/useTrack";
-import { useNow, useWide } from "@/components/Viewer";
+import { EditSportsChip } from "@/components/SportPicker";
+import { useNow, useViewer, useWide } from "@/components/Viewer";
 import { applyLive, sourceOf, type LoadError } from "@/lib/ev";
 import { LIVE_ID, MAX_LIVE_ITEMS as LIVE_BATCH, shouldPoll } from "@/lib/live";
-import { SPORTS, applyFilter, blocksByComp, blocksByTime, counts, isLive, nextConfirmed, pickSelection, sportLabel, type Ev, type SortMode, type SportKey, type View, listInit, type ListInit } from "@/lib/sport";
+import { allOn, inScope as scopeOf, mineLabel, visibleSports } from "@/lib/prefs";
+import { applyFilter, blocksByComp, blocksByTime, counts, isFav, isLive, nextConfirmed, pickSelection, sportLabel, type Ev, type SortMode, type SportKey, type View, listInit, type ListInit } from "@/lib/sport";
 import { followedIds } from "@/lib/track";
 import { timeIn } from "@/lib/tz";
 export type DayChip = { key: string; top: string; num: string };
@@ -25,19 +28,31 @@ export default function Today({ events, tz, nowIso, base, day, days, title, date
   const router = useRouter(), wide = useWide(), now = useNow(Date.parse(nowIso)), [pending, startNav] = useTransition();
   // "Zurück" im Verlauf holt die Seite aus dem Zwischenspeicher, mit den Startwerten des ersten Aufrufs. Maßgeblich ist deshalb die Adresse, in der die Filter mitgeführt werden.
   const spx = useSearchParams(), [i0] = useState<ListInit>(() => { try { return listInit((k) => spx.get(k), new Set(events.map((e) => e.id)), lockLive); } catch { return init; } });
+  // Persönliche Sportauswahl: Standard sind nur die eigenen Sportarten. "Alle" zeigt den Rest, ohne die Auswahl zu ändern. Eigene gemerkte Events bleiben immer sichtbar.
+  // Ein Direktlink auf ein Event (e) oder eine Sportart (s) außerhalb der Auswahl schaltet auf "Alle", damit links in der Liste steht, was rechts geöffnet ist.
+  const { mine } = useViewer(), [all, setAll] = useState(() => { const open = spx.get("e") ?? paneFor, ev = open ? events.find((e) => e.id === open) : undefined; return allOn(mine, i0.all, i0.sport) || (!!mine && !!ev && !mine.includes(ev.sport)); });
+  const wideScope = !mine || all, vis = useMemo(() => visibleSports(mine, all), [mine, all]);
   const [sport, setSport] = useState<SportKey | "alle">(i0.sport), [view, setView] = useState<View>(lockLive ? "live" : i0.view), [sort, setSort] = useState<SortMode>(i0.sort), [q, setQ] = useState(i0.q), [searching, setSearching] = useState(!!i0.q);
   const [sel, setSel] = useState<string | null>(() => spx.get("e") ?? paneFor), [multi, setMulti] = useState<string[]>(i0.multi), [multiOn, setMultiOn] = useState(i0.multi.length > 0), [swap, setSwap] = useState<string | null>(null), [goDay, setGoDay] = useState<string | null>(null);
   const { track, onBell, onStar } = useActions(), teams = useFavTeams(), favLeagues = useFavLeagues();
-  // Live-Stände: nur echte Events im Zeitfenster, eine gemeinsame Anfrage alle 15 s, pausiert bei verdecktem Tab.
-  const pollKey = events.filter((e) => !e.demo && e.kickoff && LIVE_ID.test(e.id) && shouldPoll(e.state === "pre" ? "pre" : isLive(e) ? "in" : "post", e.kickoff, now)).map((e) => `${e.id}|${e.kickoff}`).join(",");
+  const followed = useMemo(() => followedIds(track ?? {}), [track]), teamSet = useMemo(() => new Set(teams), [teams]), favs = useMemo(() => ({ followed, teams: teamSet }), [followed, teamSet]);
+  const inScope = useCallback((e: Ev) => wideScope || mine!.includes(e.sport), [wideScope, mine]);
+  // Live-Stände: nur echte Events im Zeitfenster, eine gemeinsame Anfrage alle 15 s, pausiert bei verdecktem Tab. Abgefragt wird nur, was sichtbar sein kann: die gewählten Sportarten und alles Gemerkte.
+  const pollKey = events.filter((e) => !e.demo && e.kickoff && LIVE_ID.test(e.id) && (inScope(e) || isFav(e, favs)) && shouldPoll(e.state === "pre" ? "pre" : isLive(e) ? "in" : "post", e.kickoff, now)).map((e) => `${e.id}|${e.kickoff}`).join(",");
   const live = useLiveMap(useMemo(() => (pollKey ? pollKey.split(",").map((p) => { const [id, kickoff] = p.split("|"); return { id, kickoff }; }) : []), [pollKey]));
   const evs = useMemo(() => events.map((e) => { const s = live.get(e.id); return s ? applyLive(e, s) : e; }), [events, live]), polled = pollKey ? pollKey.split(",").length : 0;
   const effRef = useRef<string | null>(null), lastRefresh = useRef(0);
-  const followed = useMemo(() => followedIds(track ?? {}), [track]), teamSet = useMemo(() => new Set(teams), [teams]), favs = useMemo(() => ({ followed, teams: teamSet }), [followed, teamSet]);
-  const bySport = useMemo(() => applyFilter(evs, { sport, view: "alle", q, ...favs }), [evs, sport, q, favs]);
-  const shown = useMemo(() => applyFilter(evs, { sport, view, q, ...favs }), [evs, sport, view, q, favs]);
+  // Im Umfang "Meine" stehen die eigenen Sportarten und alles, was die Person selbst gemerkt hat (auch aus anderen Sportarten).
+  const scoped = useMemo(() => scopeOf(evs, mine, all, (e) => isFav(e, favs)), [evs, mine, all, favs]);
+  const bySport = useMemo(() => applyFilter(scoped, { sport, view: "alle", q, ...favs }), [scoped, sport, q, favs]);
+  // Favoriten gelten über alle Sportarten: Was die Person selbst gemerkt hat, verschwindet nie wegen der Sportauswahl.
+  const favList = useMemo(() => applyFilter(evs, { sport, view: "fav", q, ...favs }), [evs, sport, q, favs]);
+  const shown = useMemo(() => (view === "fav" ? favList : applyFilter(scoped, { sport, view, q, ...favs })), [view, favList, scoped, sport, q, favs]);
   const blocks = useMemo(() => (sort === "zeit" ? blocksByTime(shown) : blocksByComp(shown, new Set(favLeagues))), [shown, sort, favLeagues]);
-  const cnt = useMemo(() => counts(bySport, favs), [bySport, favs]);
+  const cnt = useMemo(() => ({ ...counts(bySport, favs), fav: favList.length }), [bySport, favs, favList]);
+  // Ändert sich die Auswahl (Dialog "Meine Sportarten"), passt die Ansicht sofort: Ohne Auswahl gibt es keinen Schalter, eine nicht mehr sichtbare Sportart wird abgewählt.
+  useEffect(() => { if (!mine && all) setAll(false); }, [mine, all]);
+  useEffect(() => { if (sport !== "alle" && !vis.includes(sport)) setSport("alle"); }, [vis, sport]);
   // Stand geändert: Zeile kurz hervorheben und die letzte Änderung für die Parallelansicht merken.
   const prev = useRef(new Map<string, string>()), lastChange = useRef(new Map<string, string>()), [flash, setFlash] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -52,12 +67,12 @@ export default function Today({ events, tz, nowIso, base, day, days, title, date
   const eff = wide ? (sel && evs.some((e) => e.id === sel) ? sel : pickSelection(shown, null, followed, now)) : null;
   useEffect(() => { if (wide && eff && sel !== eff) setSel(eff); }, [wide, eff, sel]);
   effRef.current = wide && !multiOn ? eff : null;
-  const url = useCallback((o: { d?: string; e?: string | null; sport?: SportKey | "alle"; view?: View; sort?: SortMode; q?: string; mv?: string[] } = {}) => {
+  const url = useCallback((o: { d?: string; e?: string | null; sport?: SportKey | "alle"; view?: View; sort?: SortMode; q?: string; mv?: string[]; all?: boolean } = {}) => {
     const p = new URLSearchParams(), s = o.sport ?? sport, v = o.view ?? view, g = o.sort ?? sort, qq = o.q ?? q, e = o.e === undefined ? paneFor : o.e, mv = o.mv ?? (multiOn ? multi : []);
     const dd = o.d ?? day; if (dd && dd !== days.find((x) => x.top === "Heute")?.key) p.set("d", dd);
-    if (s !== "alle") p.set("s", s); if (v !== "alle" && !lockLive) p.set("v", v); if (g !== "zeit") p.set("g", g); if (qq) p.set("q", qq); if (e) p.set("e", e); if (mv.length) p.set("mv", mv.join(","));
+    if (s !== "alle") p.set("s", s); if (mine && (o.all ?? all)) p.set("alle", "1"); if (v !== "alle" && !lockLive) p.set("v", v); if (g !== "zeit") p.set("g", g); if (qq) p.set("q", qq); if (e) p.set("e", e); if (mv.length) p.set("mv", mv.join(","));
     const qs = p.toString(); return qs ? `${base}?${qs}` : base;
-  }, [sport, view, sort, q, paneFor, multi, multiOn, day, days, base, lockLive]);
+  }, [sport, view, sort, q, paneFor, multi, multiOn, day, days, base, lockLive, mine, all]);
   // Filter stehen in der Adresse (Neuladen und Zurück behalten sie), ohne den Server zu fragen.
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } try { window.history.replaceState(null, "", url()); } catch { /* ohne Adresszugriff bleibt die Ansicht trotzdem richtig */ } }, [url]);
@@ -67,30 +82,35 @@ export default function Today({ events, tz, nowIso, base, day, days, title, date
   useEffect(() => setGoDay(null), [day]);
   const toDay = (key: string, ev: MouseEvent) => { if (ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); if (key === day) return; setGoDay(key); startNav(() => router.push(url({ d: key, e: null, mv: [] }), { scroll: false })); };
   const keepSel = (list: Ev[]) => { if (sel && !list.some((e) => e.id === sel)) setSel(null); };
-  const pickSport = (s: SportKey | "alle") => { setSport(s); keepSel(applyFilter(evs, { sport: s, view, q, ...favs })); };
-  const pickView = (v: View) => { setView(v); keepSel(applyFilter(evs, { sport, view: v, q, ...favs })); };
+  const pickSport = (s: SportKey | "alle") => { setSport(s); keepSel(applyFilter(view === "fav" ? evs : scoped, { sport: s, view, q, ...favs })); };
+  const pickView = (v: View) => { setView(v); keepSel(applyFilter(v === "fav" ? evs : scoped, { sport, view: v, q, ...favs })); };
+  /** Schalter zwischen "Meine" und "Alle Sportarten". Ändert nur die Ansicht, nie die gespeicherte Auswahl. Die Sportart springt dabei auf "alle" des gewählten Umfangs. */
+  const pickScope = (a: boolean) => { const on = !!mine && a; setAll(on); setSport("alle"); keepSel(applyFilter(view === "fav" ? evs : scopeOf(evs, mine, on, (e) => isFav(e, favs)), { sport: "alle", view, q, ...favs })); };
   const open = (e: Ev, ev: MouseEvent) => {
     if (!wide || ev.metaKey || ev.ctrlKey) return; // schmal: normale Navigation zum Match Center
     ev.preventDefault();
     if (!multiOn) { setSel(e.id); return; }
     if (multi.includes(e.id)) setMulti(multi.filter((x) => x !== e.id)); else if (multi.length < MAX_MULTI) setMulti([...multi, e.id]); else setSwap(e.id);
   };
-  const selEv = eff ? evs.find((e) => e.id === eff) ?? null : null, nextComp = selEv?.slug ? nextConfirmed(evs.filter((e) => e.slug === selEv.slug && e.id !== selEv.id), now) : null, next = nextConfirmed(bySport, now), sName = sport === "alle" ? "" : sportLabel(sport), covered = sport === "alle" || coverage.includes(sport);
-  // Ladefehler nur zeigen, wenn sie die gewählte Sportart betreffen (ohne Zuordnung gelten sie für alle).
-  const errors = allErrors.filter((x) => sport === "alle" || !x.sport || x.sport === sport).map((x) => x.text);
-  const sum = `${sName ? `${sName} · ` : ""}${dateLabel} · ${shown.length} ${shown.length === 1 ? "Event" : "Events"}${cnt.live ? `, ${cnt.live} ${cnt.live === 1 ? "läuft" : "laufen"}` : ""}`;
+  const selEv = eff ? evs.find((e) => e.id === eff) ?? null : null, nextComp = selEv?.slug ? nextConfirmed(evs.filter((e) => e.slug === selEv.slug && e.id !== selEv.id), now) : null, next = nextConfirmed(bySport, now), sName = sport === "alle" ? "" : sportLabel(sport), mineOnly = !!mine && !all && sport === "alle", covered = sport === "alle" ? vis.some((k) => coverage.includes(k)) : coverage.includes(sport);
+  // Namen der Sportarten ohne Datenquelle für den Hinweis: die gewählte, sonst die eigenen ohne Abdeckung.
+  const noSrc = sport === "alle" ? vis.filter((k) => !coverage.includes(k)) : [sport], noSrcName = noSrc.map(sportLabel).join(", ").replace(/, ([^,]*)$/, " und $1");
+  // Ladefehler nur zeigen, wenn sie eine sichtbare Sportart betreffen (ohne Zuordnung gelten sie für alle).
+  const errors = allErrors.filter((x) => !x.sport || (sport === "alle" ? vis.includes(x.sport) : x.sport === sport)).map((x) => x.text);
+  const sum = `${view === "fav" ? (mine && sport === "alle" ? "Favoriten aus allen Sportarten · " : "") : mineOnly ? (vis.length === 1 ? `${sportLabel(vis[0])} · ` : "Meine Sportarten · ") : ""}${sName ? `${sName} · ` : ""}${dateLabel} · ${shown.length} ${shown.length === 1 ? "Event" : "Events"}${cnt.live ? `, ${cnt.live} ${cnt.live === 1 ? "läuft" : "laufen"}` : ""}`;
   const empty = () => {
-    if (!covered) return <div className="v-empty"><b>Für {sName} ist noch keine Datenquelle angebunden</b>Es gibt hier deshalb noch keine echten Events. {ZIEL[sport as SportKey] ?? ""} Anbieter und Rechte sind noch nicht geklärt. Die Demo zeigt mit erfundenen Paarungen, wie {sName} hier aussehen könnte.<br /><Link className="btn" href={sport === "mma" ? "/demo/kampfabend" : `/demo?s=${sport}`}>{sport === "mma" ? "Demo-Kampfabend öffnen" : "Demo-Sportabend öffnen"}</Link></div>;
-    if (q) return <div className="v-empty"><b>Keine Treffer für „{q}“</b>Suche nach einem Team, einer Person oder einem Wettbewerb, zum Beispiel „Bayern“ oder „Premier“.</div>;
+    if (!covered) return <div className="v-empty"><b>Für {noSrcName} ist noch keine Datenquelle angebunden</b>Es gibt hier deshalb noch keine echten Events. {noSrc.length === 1 ? ZIEL[noSrc[0]] ?? "" : ""} Anbieter und Rechte sind noch nicht geklärt. Die Demo zeigt mit erfundenen Paarungen, wie das hier aussehen könnte.<br /><Link className="btn" href={noSrc[0] === "mma" ? "/demo/kampfabend" : `/demo?s=${noSrc[0]}`}>{noSrc[0] === "mma" ? "Demo-Kampfabend öffnen" : "Demo-Sportabend öffnen"}</Link>{mine && !all && <> <button type="button" className="btn ghost" onClick={() => pickScope(true)}>Alle Sportarten zeigen</button></>}</div>;
+    if (q) { const elsewhere = mine && !all && view !== "fav" ? applyFilter(evs, { sport: "alle", view, q, ...favs }).length : 0;
+      return <div className="v-empty"><b>Keine Treffer für „{q}“{mine && !all ? " in deinen Sportarten" : ""}</b>Suche nach einem Team, einer Person oder einem Wettbewerb, zum Beispiel „Bayern“ oder „Premier“.{elsewhere > 0 && <><br /><button type="button" className="btn ghost" onClick={() => pickScope(true)}>In allen Sportarten suchen ({elsewhere} Treffer)</button></>}</div>; }
     if (view === "live") return <div className="v-empty"><b>{sName ? `Gerade läuft kein ${sName}` : "Gerade läuft nichts"}</b>{next ? <>Nächster bestätigter Start: <Link href={next.href} prefetch={false} style={{ fontWeight: 600 }}>{next.a.name}{next.solo ? "" : ` gegen ${next.b.name}`}</Link> um {timeIn(next.kickoff!, tz)} Uhr.</> : "Für diesen Tag steht kein weiterer bestätigter Start in den Daten."}{!lockLive && <><br /><button type="button" className="btn ghost" onClick={() => pickView("alle")}>Alle Events zeigen</button></>}</div>;
     if (view === "fav") return <div className="v-empty"><b>Noch nichts gemerkt</b>Tippe bei einem Event auf die Glocke oder den Stern. Es erscheint dann hier und unter Meine Tipps. Gespeichert wird nur auf diesem Gerät.<br /><button type="button" className="btn ghost" onClick={() => pickView("alle")}>Alle Events zeigen</button></div>;
     if (errors.length) return <div className="v-empty"><b>Für diese Ansicht fehlen Daten</b>Diese Quellen konnten nicht geladen werden: {errors.slice(0, 3).join(" · ")}. Das ist ein Ladefehler und heißt nicht, dass nichts stattfindet.<br /><button type="button" className="btn ghost" onClick={() => router.refresh()}>Erneut versuchen</button></div>;
-    return <div className="v-empty"><b>{sName ? `Kein ${sName} an diesem Tag` : "Keine Events an diesem Tag"}</b>Wähle einen anderen Tag{sName ? " oder eine andere Sportart" : ""}.</div>;
+    return <div className="v-empty"><b>{sName ? `Kein ${sName} an diesem Tag` : mineOnly ? "In deinen Sportarten steht an diesem Tag nichts an" : "Keine Events an diesem Tag"}</b>Wähle einen anderen Tag{sName ? " oder eine andere Sportart" : ""}.{mine && !all && <><br /><button type="button" className="btn ghost" onClick={() => pickScope(true)}>Alle Sportarten zeigen</button></>}</div>;
   };
   const head = (b: (typeof blocks)[number]) => sort === "zeit" ? <div className="v-blk-h">{b.label}<span className="n">{b.items.length}</span></div>
     : <div className="v-blk-h" data-sport={b.sport}>{b.slug ? <Link href={`/ligen/${b.slug}`} prefetch={false}><SIcon n={b.sport!} />{b.label}{b.country && <small>{b.country}</small>}</Link> : <><SIcon n={b.sport!} />{b.label}{b.country && <small>{b.country}</small>}</>}<span className="n">{b.items.length}</span></div>;
   const multiEvs = multi.map((id) => evs.find((e) => e.id === id)).filter((e): e is Ev => !!e);
-  return (<div className="v-split">
+  return (<div className="v-split"><NudgeWhile on={pending} />{/* Sicherheitsnetz für Wechsel über den Router (Tag, geöffnetes Event), siehe components/Pending.tsx */}
     <div className="v-list">
       <header className="v-top"><h1>{title}</h1><span className="d">{dateLabel}</span>
         <span className="r"><button type="button" className={`ib${searching ? " on" : ""}`} aria-label="Suche" aria-expanded={searching} onClick={() => { setSearching(!searching); if (searching) setQ(""); }}><SIcon n="suche" /></button>
@@ -99,7 +119,11 @@ export default function Today({ events, tz, nowIso, base, day, days, title, date
       {demo && <div className="v-demo">Demo · Beispieldaten. Alle Paarungen, Personen und Stände sind erfunden.</div>}
       {searching && <div className="v-search" role="search"><input type="search" autoFocus value={q} maxLength={60} onChange={(e) => setQ(e.target.value)} placeholder="Team, Person oder Wettbewerb" aria-label="Team, Person oder Wettbewerb suchen" enterKeyHint="search" /></div>}
       {days.length > 1 && <nav className="v-days" aria-label="Tag wählen">{days.map((d) => <Link key={d.key} href={url({ d: d.key, e: null, mv: [] })} prefetch={false} scroll={false} className={`v-day${(goDay ?? day) === d.key ? " on" : ""}${pending && goDay === d.key ? " busy" : ""}`} aria-current={day === d.key ? "date" : undefined} onClick={(ev) => toDay(d.key, ev)}>{d.top}<b>{d.num}</b></Link>)}</nav>}
-      <div className="v-sports" role="group" aria-label="Sportart">{(["alle", ...SPORTS.map((s) => s.key)] as const).map((k) => <button key={k} type="button" aria-pressed={sport === k} className={`v-sp${sport === k ? " on" : ""}`} data-sport={k} onClick={() => pickSport(k)}><SIcon n={k} />{k === "alle" ? "Alle" : sportLabel(k)}</button>)}</div>
+      <div className="v-sports" role="group" aria-label="Sportart">
+        <EditSportsChip label={mine ? `Meine Sportarten ändern (${mineLabel(mine)})` : "Meine Sportarten wählen"} />
+        {mine && <button type="button" aria-pressed={!all && sport === "alle"} className={`v-sp${!all && sport === "alle" ? " on" : ""}`} data-scope="meine" title={`Meine Sportarten: ${mineLabel(mine)}`} onClick={() => pickScope(false)}><SIcon n="profil" />Meine</button>}
+        <button type="button" aria-pressed={wideScope && sport === "alle"} className={`v-sp${wideScope && sport === "alle" ? " on" : ""}`} data-scope="alle" data-sport="alle" onClick={() => pickScope(true)}><SIcon n="alle" />Alle</button>
+        {(mine && !all && vis.length === 1 ? [] : vis).map((k) => <button key={k} type="button" aria-pressed={sport === k} className={`v-sp${sport === k ? " on" : ""}`} data-sport={k} onClick={() => pickSport(k)}><SIcon n={k} />{sportLabel(k)}</button>)}</div>
       <div className="v-filters">
         {!lockLive && <div className="v-sw" role="group" aria-label="Ansicht">
           <button type="button" className={view === "alle" ? "on" : ""} aria-pressed={view === "alle"} onClick={() => pickView("alle")}>Alle <i>{cnt.all}</i></button>

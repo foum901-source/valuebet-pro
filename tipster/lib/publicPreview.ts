@@ -4,6 +4,13 @@ export const PUBLIC_PAGES = ["/", "/ligen", "/team", "/spiel", "/premium", "/liv
 export const PRIVATE_UNDER = ["/analysen/werkzeuge"];
 export const PUBLIC_API = ["/api/live", "/api/health"];
 export const previewOn = (v: string | undefined) => v === "1";
+/** Derselbe Text wie der matcher in middleware.ts. Next.js verlangt den matcher dort als festen Text, deshalb steht er zweimal da; ein Test hält den Text gleich.
+ *  Wie Next.js ihn auslegt, prüft kein Test im Code, sondern die Ablaufprüfung gegen den laufenden Server (tools/e2e/flow.cjs: nie großzügiger als der Server). */
+export const GATE_MATCHER = "/((?!_next/static|_next/image|favicon.ico|zugang|api/zugang|api/settle|api/snapshot|api/telegram$|api/erinnerung|manifest.webmanifest|.*\\.(?:png|jpg|svg|ico|webp)$).*)";
+const GATE_RE = new RegExp(`^${GATE_MATCHER}$`, "i");
+/** true, wenn die Zugangsprüfung für diesen Pfad gelaufen ist. Auf allen anderen Pfaden (Zugangsseite, Icons, alles mit Bild-Endung) hat niemand die Freigabe geprüft:
+ *  Dort zeigt die App weder Navigation noch Dialoge. Groß- und Kleinschreibung zählt hier nicht, im Zweifel gilt ein Pfad als ungeprüft. */
+export const gateRuns = (path: string) => GATE_RE.test(path);
 export function isPublicPath(rawPath: string, method: string): boolean {
   if (method !== "GET" && method !== "HEAD") return false;
   // Geprüft wird der dekodierte Pfad. Nicht dekodierbare, doppelt kodierte oder verdrehte Pfade (Punkte, Rückstriche, doppelte Schrägstriche) sind nie öffentlich.

@@ -55,10 +55,13 @@ function schedule(u) {
     { homeAway: "home", score: { value: hs, displayValue: String(hs) }, team: { id: home ? me.id : o.id, displayName: home ? me.name : o.name } }, { homeAway: "away", score: { value: as, displayValue: String(as) }, team: { id: home ? o.id : me.id, displayName: home ? o.name : me.name } }] }] }); });
   return { events };
 }
-// Erfundene Meldungen zu den erfundenen Vereinen. Links und Bildadressen zeigen auf zugelassene Hosts, werden lokal aber nie geladen (die Bilder ersetzt das Screenshot-Werkzeug).
+// Erfundene Meldungen zu den erfundenen Vereinen. Links und Bildadressen zeigen auf reservierte Beispielnamen (".example"), die es im Netz nicht gibt (die Bilder ersetzt das Screenshot-Werkzeug).
 const HEADS = [["Aufstellung: Mittelberg ohne Kapitän gegen Nordstadt", "Der Trainer stellt auf zwei Positionen um. Die Startelf steht seit dem Mittag fest."], ["Seestadt verlängert mit Trainer bis 2029", "Der Verein setzt nach dem besten Saisonstart seit Jahren auf Kontinuität."], ["Rotenbach dreht das Spiel in der Schlussphase", ""], ["Liga bestätigt den Spielplan für die Rückrunde", "Alle Termine bis zum 24. Spieltag sind zeitgenau angesetzt."], ["Falkenried holt Verteidiger aus der zweiten Liga", ""], ["Pokal: Viertelfinale wird am Sonntag ausgelost", "Acht Vereine sind noch im Wettbewerb."], ["Hafenstadt meldet ausverkauftes Stadion", ""], ["Aufstellung: Mittelberg ohne Kapitän gegen Nordstadt", "Doppelte Meldung zum Prüfen der Dublettenregel."]];
+// Erfundene Eishockey-Meldungen für die Prüfung der persönlichen Sportauswahl (Testquelle 3).
+const HOCKEY = [["Eisbären Musterstadt gewinnen das Derby nach Verlängerung", "Das entscheidende Tor fiel in der 63. Minute. Der Torhüter hielt 38 Schüsse."], ["Liga terminiert das Winterspiel unter freiem Himmel", "Gespielt wird am zweiten Januarwochenende."], ["Nordlichter verpflichten Verteidiger bis Saisonende", ""]];
+const rssHockey = () => `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Testfeed Eishockey</title>${HOCKEY.map(([t, d], i) => `<item><title><![CDATA[${t}]]></title><link>https://www.quelle-drei.example/test/eishockey/${i}</link><pubDate>${new Date(Date.now() - (i * 41 + 12) * 60e3).toUTCString()}</pubDate><description><![CDATA[${d}]]></description><content:encoded><![CDATA[<img src="https://bilder.quelle-drei.example/test/e${i}.jpg">]]></content:encoded></item>`).join("")}</channel></rss>`;
 function rss(withImg) {
-  const items = HEADS.filter((_, i) => (i % 2 === 0) === withImg || i === 7).map(([t, d], i) => `<item><title><![CDATA[${t}]]></title><link>https://www.${withImg ? "sportschau" : "kicker"}.de/test/${i}</link><pubDate>${new Date(Date.now() - (i * 37 + (withImg ? 9 : 21)) * 60e3).toUTCString()}</pubDate><description><![CDATA[${d}]]></description>${withImg ? `<content:encoded><![CDATA[<img src="https://images.sportschau.de/test/${i}.jpg">]]></content:encoded>` : ""}</item>`);
+  const items = HEADS.filter((_, i) => (i % 2 === 0) === withImg || i === 7).map(([t, d], i) => `<item><title><![CDATA[${t}]]></title><link>https://www.${withImg ? "quelle-eins" : "quelle-zwei"}.example/test/${i}</link><pubDate>${new Date(Date.now() - (i * 37 + (withImg ? 9 : 21)) * 60e3).toUTCString()}</pubDate><description><![CDATA[${d}]]></description>${withImg ? `<content:encoded><![CDATA[<img src="https://bilder.quelle-eins.example/test/${i}.jpg">]]></content:encoded>` : ""}</item>`);
   return `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Testfeed</title>${items.join("")}</channel></rss>`;
 }
 // Zähler für Messungen: wie viele Abrufe eine Ansicht bei der "Quelle" auslöst (GET /__count, mit ?reset=1 zurücksetzen).
@@ -70,6 +73,6 @@ http.createServer((req, res) => {
   if (u.includes("/scoreboard")) return res.end(JSON.stringify(scoreboard(u, url.searchParams.get("dates") || "20261220")));
   if (u.includes("/standings")) return res.end(JSON.stringify(standings(u)));
   if (u.includes("/schedule")) return res.end(JSON.stringify(schedule(u)));
-  if (u.startsWith("/rss/")) { res.setHeader("content-type", "application/rss+xml"); return res.end(rss(u.endsWith("t1"))); }
+  if (u.startsWith("/rss/")) { res.setHeader("content-type", "application/rss+xml"); return res.end(u.endsWith("t3") ? rssHockey() : rss(u.endsWith("t1"))); }
   res.end(JSON.stringify({ articles: [], events: [] }));
 }).listen(Number(process.env.MOCK_PORT) || 4010, () => console.log(`mock-espn auf ${Number(process.env.MOCK_PORT) || 4010}`));

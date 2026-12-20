@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SLIP_KEY, SLIPS_KEY, SLIP_EVENT, MAX_LEGS, MAX_SLIPS, parseLegs, parseSlips, toggleLeg, totalOdds, saveDraft, type Leg, type Slip } from "@/lib/schein";
 const readLegs = () => { try { return parseLegs(localStorage.getItem(SLIP_KEY)); } catch { return [] as Leg[]; } };
 const readSlips = () => { try { return parseSlips(localStorage.getItem(SLIPS_KEY)); } catch { return [] as Slip[]; } };

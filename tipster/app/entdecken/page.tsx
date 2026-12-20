@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Top } from "@/components/Ui";
 import { Icon, type IconName } from "@/components/Icon";
 const ITEMS: { h: string; t: string; d: string; ic: IconName }[] = [

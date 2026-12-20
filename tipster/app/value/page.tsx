@@ -1,7 +1,7 @@
 import { viewAsFree } from "@/lib/viewServer";
 import AnalyseNav from "@/components/AnalyseNav";
 import PremiumLock from "@/components/PremiumLock";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { fixtures } from "@/lib/providers/oddspapi";
 import { Top, Badge } from "@/components/Ui";
 import { LocalTime } from "@/components/LocalTime";

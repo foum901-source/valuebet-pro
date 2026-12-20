@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { MERK_KEY, RECENT_KEY, SAVED_EVENT, MAX_MERK, MAX_RECENT, parseSaved, pushRecent, toggleSaved, type SavedMatch } from "@/lib/saved";
 

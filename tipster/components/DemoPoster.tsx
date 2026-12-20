@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Ev } from "@/lib/sport";
 import { timeIn } from "@/lib/tz";
 /** Entwurf B für den Vergleich: ein einziges redaktionelles Kampfplakat über der Liste. Nur über ?variante=b in der Demo sichtbar, kein dauerhaftes zweites Design. */

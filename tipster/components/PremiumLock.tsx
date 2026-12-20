@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Top } from "@/components/Ui";
 /** Hinweiskarte für eine Premium-Funktion in der Free-Ansicht. Kein Bezahlfluss: Preise und Zahlungsanbieter stehen noch nicht fest. */
 export default function PremiumLock({ what }: { what: string }) {

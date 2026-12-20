@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EventRow } from "@/components/EventRow";
 import { SIcon } from "@/components/SportIcon";
@@ -7,6 +7,7 @@ import { MenuButton } from "@/components/Shell";
 import { snapOf, useActions } from "@/components/useTrack";
 import { toast, useNow, useViewer } from "@/components/Viewer";
 import { LIVE_ID } from "@/lib/live";
+import { inMine } from "@/lib/prefs";
 import type { Ev } from "@/lib/sport";
 import { countsFor, groupByDay, isTippFilter, listFor, trackLabel, type Snap, type TippFilter, type Track } from "@/lib/track";
 import { ymdIn } from "@/lib/tz";
@@ -51,7 +52,8 @@ export default function MyTips({ upcoming, tz, nowIso, initial }: { upcoming: Ev
     } catch { setMsg("Keine Verbindung. Der Tipp wurde nicht gespeichert."); }
     setBusy(false);
   };
-  const next = upcoming.filter((e) => !e.demo && e.state === "pre" && !track?.[e.id]).slice(0, 14); // Demo-Events stehen nie in der echten Auswahl
+  // Vorschläge zuerst aus den eigenen Sportarten. Steht dort nichts an, kommen alle (die Auswahl soll nie leer wirken). Demo-Events stehen nie in der echten Auswahl.
+  const { mine: mySports } = useViewer(), cand = upcoming.filter((e) => !e.demo && e.state === "pre" && !track?.[e.id]), candMine = cand.filter((e) => inMine(e.sport, mySports)), next = (candMine.length ? candMine : cand).slice(0, 14);
   const rowEv = (t: Track) => byId.get(t.snap.id) ?? evOf(t.snap, nowIso);
   // Tipp nur anbieten, wo er auch angenommen wird: Demo-Events (bleiben lokal) und echte Spiele mit auswertbaren Modellwerten. Unbekannt (älterer Eintrag): nur Fußball, der Server prüft ohnehin.
   const canAsk = (e: Ev) => e.state === "pre" && !e.solo && (e.demo || (e.tipp ?? e.sport === "fussball"));

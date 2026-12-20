@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { Top } from "@/components/Ui";
 import { featureById, STATUS_LABEL } from "@/lib/features";

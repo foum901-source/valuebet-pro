@@ -5,6 +5,8 @@ export const SPORTS: { key: SportKey; label: string }[] = [
   { key: "fussball", label: "Fußball" }, { key: "eishockey", label: "Eishockey" }, { key: "basketball", label: "Basketball" },
   { key: "mma", label: "MMA" }, { key: "boxen", label: "Boxen" }, { key: "tennis", label: "Tennis" }, { key: "esport", label: "E-Sport" },
 ];
+/** Sportarten mit angebundener Datenquelle. Für alle anderen gibt es bisher nur die gekennzeichnete Demo. */
+export const LIVE_SPORTS: SportKey[] = ["fussball", "eishockey", "basketball"];
 export const isSport = (v: unknown): v is SportKey => SPORTS.some((s) => s.key === v);
 export const parseSport = (v: unknown): SportKey | "alle" => (isSport(v) ? v : "alle");
 export const sportLabel = (k: SportKey) => SPORTS.find((s) => s.key === k)!.label;
@@ -129,11 +131,12 @@ export function monogram(name: string): { text: string; tone: 0 | 1 | 2 | 3 } {
   return { text, tone: (h % 4) as 0 | 1 | 2 | 3 };
 }
 
-export type ListInit = { sport: SportKey | "alle"; view: View; sort: SortMode; q: string; multi: string[] };
-/** Startzustand einer Ereignisliste aus der Adresse (s, v, g, q, mv). Dieselbe Funktion gilt auf dem Server und im Browser,
+/** all: Schalter "Alle Sportarten" (zeigt auch Sportarten außerhalb der persönlichen Auswahl, ohne die Auswahl zu ändern). */
+export type ListInit = { sport: SportKey | "alle"; view: View; sort: SortMode; q: string; multi: string[]; all: boolean };
+/** Startzustand einer Ereignisliste aus der Adresse (s, v, g, q, mv, alle). Dieselbe Funktion gilt auf dem Server und im Browser,
  *  damit "Zurück" im Verlauf denselben Zustand ergibt wie ein Direktaufruf. lockLive: Live-Zentrale, immer Live-Filter und ohne Suche. */
 export function listInit(get: (k: string) => string | null | undefined, ids: ReadonlySet<string>, lockLive = false): ListInit {
   const v = get("v");
   return { sport: parseSport(get("s") ?? undefined), view: lockLive || v === "live" || get("live") === "1" ? "live" : v === "fav" ? "fav" : "alle", sort: get("g") === "liga" ? "liga" : "zeit",
-    q: lockLive ? "" : (get("q") ?? "").slice(0, 60), multi: (get("mv") ?? "").split(",").filter((x) => ids.has(x)).slice(0, 4) };
+    q: lockLive ? "" : (get("q") ?? "").slice(0, 60), multi: (get("mv") ?? "").split(",").filter((x) => ids.has(x)).slice(0, 4), all: get("alle") === "1" };
 }

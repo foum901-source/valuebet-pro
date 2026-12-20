@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import AnalyseView from "@/components/AnalyseView";
 import { Box, KV, PeriodTable, Src, StatBars, Timeline, type TlItem } from "@/components/parts";
 import type { Match } from "@/lib/data";

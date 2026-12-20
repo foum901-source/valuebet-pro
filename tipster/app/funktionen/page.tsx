@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Top } from "@/components/Ui";
 import { FEATURES, STATUS_LABEL } from "@/lib/features";
 /** Ehrlicher Stand der Funktionen: aktiv (echte Daten), Demo (erfundene Beispieldaten), in Vorbereitung, bewusst nicht aktiviert. */

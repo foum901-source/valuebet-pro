@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Crest } from "@/components/Crest";
 import { tableRows, tableColumns } from "@/lib/table";
 import type { Standing } from "@/lib/providers/espn";

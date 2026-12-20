@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SIcon } from "@/components/SportIcon";
 import { Top } from "@/components/Ui";
 import AnalyseNav from "@/components/AnalyseNav";

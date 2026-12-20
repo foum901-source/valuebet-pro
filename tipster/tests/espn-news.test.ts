@@ -16,7 +16,7 @@ describe("parseNews (Struktur wie von ESPN am 19.12.2026 geliefert)", () => {
   });
   it("verwirft unsichere/kaputte/Premium-Einträge und entfernt spitze Klammern", () => {
     const r = parseNews({ articles: [art({ links: { web: { href: "javascript:alert(1)" } } }), art({ headline: "" }), art({ published: "kaputt" }), art({ premium: true }), art({ id: 9, headline: "<b>Hi</b>" })] });
-    expect(r).toHaveLength(1); expect(r[0].headline).toBe("<b>Hi</b>");
+    expect(r).toHaveLength(1); expect(r[0].headline).toBe("Hi"); // seit V6.1 wie bei den deutschen Feeds: Auszeichnung wird entfernt, nicht als Text gezeigt
   });
   it("leer, null und limit", () => {
     expect(parseNews(null)).toEqual([]); expect(parseNews({ articles: "x" })).toEqual([]);

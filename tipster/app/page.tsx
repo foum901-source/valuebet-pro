@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import Today from "@/components/Today";
-import { parseSport, listInit } from "@/lib/sport";
+import { LIVE_SPORTS, listInit } from "@/lib/sport";
 import MatchPane from "@/components/MatchPane";
 import NewsStrip from "@/components/NewsStrip";
 import { getLocalDay, type Match } from "@/lib/data";
@@ -21,7 +21,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   const fr = near ? await freshen(t.matches, now.getTime()) : { matches: t.matches, at: new Map<string, string>(), down: false };
   const logos = logosOn(guest), events = fr.matches.map((m) => toEv(m, fr.at.get(m.id) ?? m.asOf ?? "", { logos, top: m.state === "pre" && isTopspiel(m) }));
   const sel: Match | undefined = one(sp.e) ? fr.matches.find((m) => m.id === one(sp.e)) : undefined, ids = new Set(events.map((e) => e.id));
-  return <Today events={events} tz={tz} nowIso={now.toISOString()} base="/" day={day} days={days} {...dayTitle(day, today)} coverage={["fussball", "eishockey", "basketball"]}
+  return <Today events={events} tz={tz} nowIso={now.toISOString()} base="/" day={day} days={days} {...dayTitle(day, today)} coverage={LIVE_SPORTS}
     errors={loadErrors(t.errors)} liveDown={fr.down}
     init={listInit((k) => one(sp[k]), ids)}
     paneFor={sel?.id ?? null} pane={sel ? <MatchPane m={sel} stand={`Tabelle von ${sourceOf(sel.slug)}, aus dem Zwischenspeicher, stündlich erneuert`} /> : null}

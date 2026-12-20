@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useState } from "react";
 type Tip = { nick: string; pick: "H" | "D" | "A"; reason: string | null; mine: boolean; copied: boolean; likes: number; liked: boolean; copies: number };
 const post = async (url: string, body: unknown) => { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null); const j = await r?.json().catch(() => null); return { ok: !!r?.ok, text: (j?.text as string | undefined) ?? (r?.ok ? "" : "Das hat nicht geklappt.") }; };

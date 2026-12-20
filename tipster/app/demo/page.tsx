@@ -4,7 +4,7 @@ import DemoCenter from "@/components/DemoCenter";
 import DemoPoster from "@/components/DemoPoster";
 import { one } from "@/lib/days";
 import { buildDemo } from "@/lib/demo";
-import { SPORTS, parseSport, listInit } from "@/lib/sport";
+import { SPORTS, listInit } from "@/lib/sport";
 import { TZ_COOKIE, validTz } from "@/lib/tz";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Demo-Sportabend", robots: { index: false, follow: false } };

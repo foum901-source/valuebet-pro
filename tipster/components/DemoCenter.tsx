@@ -1,6 +1,6 @@
 "use client";
 import { SIcon } from "@/components/SportIcon";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import FightNight from "@/components/FightNight";
 import { MatchHead } from "@/components/MatchHead";

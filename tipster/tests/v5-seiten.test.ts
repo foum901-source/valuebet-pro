@@ -170,8 +170,8 @@ describe("Listenzustand aus der Adresse (Zurück ergibt dasselbe wie ein Direkta
   const q = (s: string) => { const u = new URLSearchParams(s); return (k: string) => u.get(k); };
   const ids = new Set(["a", "b", "c", "d", "e"]);
   it("liest Sportart, Ansicht, Sortierung, Suche und Parallelansicht", () => {
-    expect(listInit(q("s=fussball&g=liga&v=fav&q=Bayern&mv=a,x,b"), ids)).toEqual({ sport: "fussball", view: "fav", sort: "liga", q: "Bayern", multi: ["a", "b"] });
-    expect(listInit(q(""), ids)).toEqual({ sport: "alle", view: "alle", sort: "zeit", q: "", multi: [] });
+    expect(listInit(q("s=fussball&g=liga&v=fav&q=Bayern&mv=a,x,b"), ids)).toEqual({ sport: "fussball", view: "fav", sort: "liga", q: "Bayern", multi: ["a", "b"], all: false });
+    expect(listInit(q(""), ids)).toEqual({ sport: "alle", view: "alle", sort: "zeit", q: "", multi: [], all: false });
     expect(listInit(q("live=1"), ids).view).toBe("live");
   });
   it("nimmt nichts Ungültiges an und begrenzt die Parallelansicht auf vier", () => {
@@ -179,7 +179,7 @@ describe("Listenzustand aus der Adresse (Zurück ergibt dasselbe wie ein Direkta
     expect([i.sport, i.sort, i.view, i.q.length, i.multi]).toEqual(["alle", "zeit", "alle", 60, ["a", "b", "c", "d"]]);
   });
   it("Live-Zentrale: immer Live-Filter, ohne Suche", () => {
-    expect(listInit(q("v=fav&q=abc&s=eishockey"), ids, true)).toEqual({ sport: "eishockey", view: "live", sort: "zeit", q: "", multi: [] });
+    expect(listInit(q("v=fav&q=abc&s=eishockey"), ids, true)).toEqual({ sport: "eishockey", view: "live", sort: "zeit", q: "", multi: [], all: false });
   });
 });
 
