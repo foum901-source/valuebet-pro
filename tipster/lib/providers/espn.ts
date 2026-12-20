@@ -24,6 +24,7 @@ export type RawMatch = { id: string; slug: string; home: string; away: string; k
 export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
 import { isOpenLiga, openLigaDay, openLigaTable } from "./openliga";
+import { count, espnScore, tableStats } from "./stats";
 const B = "https://site.api.espn.com/apis";
 async function getJson(url: string, revalidate: number) {
   const r = await fetch(url, revalidate === 0 ? { cache: "no-store", signal: AbortSignal.timeout(8000) } : { next: { revalidate }, signal: AbortSignal.timeout(8000) });
@@ -33,19 +34,25 @@ async function getJson(url: string, revalidate: number) {
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
 /** Die Tage ab heute (ESPN nimmt nur einzelne Tage an, keinen Bereich). */
 export const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + i * 86400e3)));
-const top = (c: any): Scorer | undefined => { const l = c?.leaders?.find((x: any) => x.name === "goals")?.leaders?.[0]; const g = Number(l?.value); return l?.athlete?.displayName && Number.isFinite(g) && g > 0 ? { name: l.athlete.displayName, goals: g } : undefined; };
+const top = (c: any): Scorer | undefined => {
+  const l = Array.isArray(c?.leaders) ? c.leaders.find((x: any) => x?.name === "goals")?.leaders?.[0] : undefined;
+  const goals = count(l?.value);
+  return l?.athlete?.displayName && goals ? { name: l.athlete.displayName, goals } : undefined;
+};
 export async function scoreboardDay(slug: string, date: string, revalidate = 600): Promise<RawMatch[]> {
   if (isOpenLiga(slug)) return openLigaDay(slug, date, revalidate);
   const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, revalidate);
   const out: RawMatch[] = [];
-  for (const ev of j.events ?? []) {
-    const c = ev.competitions?.[0];
-    const h = c?.competitors?.find((x: any) => x.homeAway === "home"), a = c?.competitors?.find((x: any) => x.homeAway === "away");
-    if (!h || !a) continue;
-    const state = ev.status?.type?.state, num = (x: unknown) => { const v = Number(x); return Number.isFinite(v) ? v : undefined; };
+  for (const ev of Array.isArray(j?.events) ? j.events : []) {
+    const c = ev?.competitions?.[0];
+    if (!Array.isArray(c?.competitors)) continue;
+    const h = c.competitors.find((x: any) => x?.homeAway === "home"), a = c.competitors.find((x: any) => x?.homeAway === "away");
+    if (!h?.team?.displayName || !a?.team?.displayName) continue;
+    const state = ev.status?.type?.state;
+    const hasScore = state === "in" || (state === "post" && ev.status.type.completed !== false);
     out.push({ id: `${slug}:${ev.id}`, slug, home: h.team?.displayName, away: a.team?.displayName, kickoff: ev.date,
       state: state === "in" || state === "post" ? state : "pre", clock: ev.status?.displayClock,
-      homeScore: state === "pre" ? undefined : num(h.score), awayScore: state === "pre" ? undefined : num(a.score),
+      homeScore: hasScore ? espnScore(h.score) : undefined, awayScore: hasScore ? espnScore(a.score) : undefined,
       homeLogo: h.team?.logo, awayLogo: a.team?.logo, homeTop: top(h), awayTop: top(a) });
   }
   return out;
@@ -53,12 +60,15 @@ export async function scoreboardDay(slug: string, date: string, revalidate = 600
 export async function standings(slug: string): Promise<Standing[]> {
   if (isOpenLiga(slug)) return openLigaTable(slug);
   const j = await getJson(`${B}/v2/sports/${sportPath(slug)}/standings`, 3600);
-  const entries = (j.children ?? []).flatMap((c: any) => c.standings?.entries ?? []);
-  return entries.map((e: any) => {
-    const s = (n: string) => Number((e.stats ?? []).find((x: any) => x.name === n)?.value);
-    const o = (n: string) => { const v = s(n); return Number.isFinite(v) ? v : undefined; };
-    return { team: e.team?.displayName, gp: s("gamesPlayed"), gf: s("pointsFor"), ga: s("pointsAgainst"), id: e.team?.id ? String(e.team.id) : undefined, rank: o("rank"), pts: o("points"), w: o("wins"), d: o("ties"), l: o("losses") };
-  }).filter((x: Standing) => x.team && [x.gp, x.gf, x.ga].every(Number.isFinite) && x.gp > 0);
+  const entries = (Array.isArray(j?.children) ? j.children : []).flatMap((c: any) => c?.standings?.entries ?? []);
+  const out: Standing[] = [];
+  for (const e of entries) {
+    if (!e?.team?.displayName || !Array.isArray(e.stats)) continue;
+    const s = (n: string) => e.stats.find((x: any) => x?.name === n)?.value;
+    const stats = tableStats({ gp: s("gamesPlayed"), gf: s("pointsFor"), ga: s("pointsAgainst"), pts: s("points"), w: s("wins"), d: s("ties"), l: s("losses") });
+    if (stats) out.push({ team: e.team.displayName, id: e.team.id ? String(e.team.id) : undefined, rank: count(s("rank")) || undefined, ...stats });
+  }
+  return out;
 }
 
 /** Spiele der nächsten Tage. Einzelne fehlgeschlagene Tage werden übersprungen, nur wenn alle scheitern, gibt es einen Fehler. */

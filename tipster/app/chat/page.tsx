@@ -22,7 +22,7 @@ export default function Chat() {
   }
   return (<>
     <Top />
-    <div className="bothead"><div className="botav">🤖</div><div><b>Tipster-Bot</b><div className="mu">Antwortet nur mit den echten Daten der App</div></div></div>
+    <div className="bothead"><div className="botav">🤖</div><div><b>Tipster-Bot</b><div className="mu">App-Daten und bei Bedarf Websuche</div></div></div>
     <div className="cmdgrid">{cmds.map((x) => <button key={x.c} onClick={() => send(x.c)} className="cmd"><span style={{ fontSize: 22 }}>{x.i}</span><b>{x.t}</b><span className="mu">{x.d}</span></button>)}</div>
     <div className="msgs">{msgs.map((m, i) => <div key={i} className={`bub ${m.who}`}>{m.text}{m.sicherheit != null && <div className="conf"><div className="bar"><i style={{ width: `${m.sicherheit}%` }} /></div><span>Antwortsicherheit {m.sicherheit} % · Quelle: {m.quelle || "?"} <i>(Einschätzung der KI, keine gemessene Trefferquote)</i></span></div>}</div>)}{busy && <div className="bub bot mu">Denkt nach …</div>}<div ref={end} /></div>
     <div className="composer">

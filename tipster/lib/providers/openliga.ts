@@ -3,6 +3,7 @@
 // Tabelle: teamName, matches, goals, opponentGoals, points, won, draw, lost). Live aus der Testumgebung NICHT abrufbar (Shell darf die Quelle nicht erreichen).
 // Lizenz/Nutzungsbedingungen für kommerzielle Nutzung sind NICHT geprüft.
 import type { RawMatch, Standing } from "./espn";
+import { count, tableStats } from "./stats";
 const B = "https://api.openligadb.de";
 export const OPENLIGA_SLUGS: Record<string, string> = { "ger.3": "bl3" };
 export const isOpenLiga = (slug: string) => slug in OPENLIGA_SLUGS;
@@ -10,15 +11,15 @@ export const isOpenLiga = (slug: string) => slug in OPENLIGA_SLUGS;
 export const seasonOf = (now: Date = new Date()) => (now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1);
 const MAX_LIVE_MS = 3 * 3600e3, MAX_OPEN_MS = 24 * 3600e3;
 const str = (v: unknown, max = 80) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
-const num = (v: unknown) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n < 100 ? n : undefined; };
+const num = (v: unknown) => { const n = count(v); return n !== undefined && n < 100 ? n : undefined; };
 /** Nur https-Bilder, keine fremden Protokolle. */
 const img = (u: unknown) => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.toString() : undefined; } catch { return undefined; } };
 /** Wandelt die Antwort in die gemeinsame Spielform um. Ungültige Einträge werden verworfen, nichts wird erfunden. */
 export function parseOpenLiga(j: unknown, slug: string, now: Date = new Date()): RawMatch[] {
   const out: RawMatch[] = [];
   for (const x of Array.isArray(j) ? (j as any[]) : []) {
-    const id = Number(x?.matchID), t = Date.parse(x?.matchDateTimeUTC ?? ""), home = str(x?.team1?.teamName), away = str(x?.team2?.teamName);
-    if (!Number.isInteger(id) || id <= 0 || !Number.isFinite(t) || !home || !away) continue;
+    const id = count(x?.matchID), t = Date.parse(x?.matchDateTimeUTC ?? ""), home = str(x?.team1?.teamName), away = str(x?.team2?.teamName);
+    if (!id || !Number.isFinite(t) || !home || !away) continue;
     const finished = x?.matchIsFinished === true, age = now.getTime() - t;
     const results: any[] = Array.isArray(x?.matchResults) ? x.matchResults : [], goals: any[] = Array.isArray(x?.goals) ? x.goals : [];
     const end = results.find((r) => r?.resultTypeID === 2); // nur das Endergebnis, nie die Halbzeit
@@ -34,10 +35,9 @@ export function parseOpenLiga(j: unknown, slug: string, now: Date = new Date()):
 export function parseOpenLigaTable(j: unknown): Standing[] {
   const out: Standing[] = [];
   (Array.isArray(j) ? (j as any[]) : []).forEach((e, i) => {
-    const team = str(e?.teamName), gp = Number(e?.matches), gf = Number(e?.goals), ga = Number(e?.opponentGoals);
-    if (!team || ![gp, gf, ga].every(Number.isFinite) || gp <= 0) return;
-    const o = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : undefined);
-    out.push({ team, gp, gf, ga, rank: i + 1, pts: o(e?.points), w: o(e?.won), d: o(e?.draw), l: o(e?.lost) });
+    const team = str(e?.teamName);
+    const stats = tableStats({ gp: e?.matches, gf: e?.goals, ga: e?.opponentGoals, pts: e?.points, w: e?.won, d: e?.draw, l: e?.lost });
+    if (team && stats) out.push({ team, rank: i + 1, ...stats });
   });
   return out;
 }

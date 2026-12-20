@@ -40,3 +40,15 @@ describe("Zeitzone", () => {
   it("shiftYmd über Monatsgrenze", () => { expect(shiftYmd("20261231", 1)).toBe("20270101"); expect(shiftYmd("20270101", -1)).toBe("20261231"); });
   it("groupByTime nutzt die Zeitzone", () => { expect(groupByTime([{ kickoff: "2026-12-19T12:30:00Z" }], "Africa/Casablanca")[0].label).toBe("12:30"); });
 });
+
+import { matchDay, matchHref } from "../lib/matchLink";
+describe("Spielseite und UTC-Anpfiff", () => {
+  it("verlinkt auch in der zweiten Woche den richtigen UTC-Tag", () => {
+    expect(matchHref({ id: "ger.1:12345", kickoff: "2027-01-02T00:30:00+01:00" })).toBe("/spiel/ger.1%3A12345?d=20270101");
+    expect(matchHref({ id: "ger.1:12345", kickoff: "" })).toBe("/spiel/ger.1%3A12345");
+  });
+  it("akzeptiert ausschließlich echte Kalendertage", () => {
+    expect(matchDay("20280229")).toBe("20280229");
+    for (const bad of [null, ["20260215"], "20260229", "20261232", "20260100", "kein Tag"]) expect(matchDay(bad)).toBeUndefined();
+  });
+});

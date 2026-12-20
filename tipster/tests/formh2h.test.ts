@@ -11,6 +11,15 @@ const j = { events: [
 ] };
 describe("Spielplan", () => {
   const g = parseSchedule(j);
+  it("überspringt lückenhafte ESPN-Ergebnisse in Form und Direktvergleich", () => {
+    const game = (id: string, score: unknown) => ev(id, "2026-11-10T19:30Z", ["1", "A", score], ["2", "B", { value: 0 }]);
+    const invalid = [null, undefined, "", "  ", false, [], [0], {}, -1, 1.5, "1e2", { value: "" }, { displayValue: null }];
+    const events = invalid.map((score, i) => game(String(i + 1), score));
+    const games = parseSchedule({ events: [...events, game("50", "0"), game("51", { displayValue: "112" })] });
+    expect(games.map((x) => x.hs)).toEqual([0, 112]);
+    expect(formOf(games, "1").map((x) => x.res)).toEqual(["U", "S"]);
+    expect(h2hOf(games, "1", "2").d).toBe(1);
+  });
   it("nur beendete, gültige, einmalige Spiele, nach Datum sortiert", () => { expect(g.map((x) => x.id)).toEqual(["1", "2", "3"]); expect(parseSchedule(null)).toEqual([]); expect(parseSchedule({ events: "x" })).toEqual([]); });
   it("Form aus Sicht des Teams", () => { expect(formOf(g, "1").map((x) => x.res)).toEqual(["S", "N", "U"]); expect(formOf(g, "1", 2).map((x) => x.opp)).toEqual(["B", "B"]); expect(formOf(g, "7")).toEqual([]); });
   it("Direktvergleich zählt aus Sicht von A", () => { const h = h2hOf(g, "1", "2"); expect(h.games.map((x) => x.id)).toEqual(["3", "2"]); expect([h.a, h.d, h.b]).toEqual([0, 1, 1]); });

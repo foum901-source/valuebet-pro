@@ -1,14 +1,22 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-type R = { id: string; name: string; cost: number };
+import { useEffect, useState } from "react";
+
+type Balance = { aktiv: boolean; balance?: number; hinweis?: string };
+
 export default function Credits() {
-  const [s, setS] = useState<{ aktiv: boolean; balance?: number; earned?: number; rewards?: R[]; hinweis?: string } | null>(null), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
-  const load = useCallback(() => fetch("/api/credits", { cache: "no-store" }).then((r) => r.json()).then(setS).catch(() => setS({ aktiv: false })), []);
-  useEffect(() => { load(); }, [load]);
-  if (!s?.aktiv) return null;
-  const redeem = async (id: string) => { setBusy(true); setMsg(""); const r = await fetch("/api/credits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => null), j = await r?.json().catch(() => null); setMsg(r?.ok ? "Eingelöst." : j?.text ?? "Das hat nicht geklappt."); await load(); setBusy(false); };
-  return (<div className="card"><div className="row"><b>Credits</b><b>{s.balance}</b></div>
-    <div className="mu">Verdient mit richtigen Tipps. Nicht kaufbar, kein Geldwert, keine Auszahlung.</div>
-    {s.rewards?.map((r) => <div key={r.id} className="row" style={{ marginTop: 8 }}><span>{r.name}</span><button type="button" className="pill" disabled={busy || (s.balance ?? 0) < r.cost} onClick={() => redeem(r.id)}>{r.cost} Credits</button></div>)}
-    {msg && <div style={{ marginTop: 8 }} role="status">{msg}</div>}{s.hinweis && <div className="mu" style={{ marginTop: 8 }}>{s.hinweis}</div>}</div>);
+  const [s, setS] = useState<Balance | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/credits", { cache: "no-store", signal: controller.signal })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => { if (!controller.signal.aborted) setS(data); })
+      .catch(() => { if (!controller.signal.aborted) setS({ aktiv: false }); });
+    return () => controller.abort();
+  }, []);
+  if (!s?.aktiv || typeof s.balance !== "number") return null;
+  return (<div className="card">
+    <div className="row"><b>Credits</b><b>{s.balance}</b></div>
+    <div className="mu">Du verdienst Credits mit richtigen Tipps. Sie haben keinen Geldwert. Die Berechnung berücksichtigt Tipps aus den letzten 200 Tagen.</div>
+    <div className="mu" style={{ marginTop: 8 }}>{s.hinweis || "Der Shop ist in Vorbereitung."}</div>
+  </div>);
 }

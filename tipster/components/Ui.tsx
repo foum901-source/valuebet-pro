@@ -1,3 +1,4 @@
+import { matchHref } from "@/lib/matchLink";
 import Link from "next/link";
 import { LiveClock, LiveScoreNum } from "@/components/LiveScore";
 import { liveFrom, shouldPoll } from "@/lib/live";
@@ -17,7 +18,7 @@ export function Top({ updatedAt }: { updatedAt?: string }) {
 export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {
   return (
-    <Link href={`/spiel/${encodeURIComponent(m.id)}`} className="card">
+    <Link href={matchHref(m)} className="card">
       <div className="mu">{m.home} – {m.away} · {m.league} · <LocalTime iso={m.kickoff} /></div>
       <div className="row"><div><span className="mu">{p.market}: </span><span className="pick">{p.pick}</span></div><span className="odds" title="Faire Modellquote, keine Buchmacherquote">{p.fair.toFixed(2)}</span></div>
       <div className="bar"><i style={{ width: `${p.prob * 100}%` }} /></div>
@@ -29,8 +30,8 @@ const ymd8 = (iso: string) => iso.slice(0, 10).replaceAll("-", "");
 const Logo = ({ src }: { src?: string }) => src ? <img src={src} alt="" width={22} height={22} loading="lazy" className="lg" /> : <span className="lg" />;
 const AskBtn = ({ m }: { m: Match }) => <Link href={`/chat?spiel=${encodeURIComponent(m.id)}&d=${ymd8(m.kickoff)}&t=${encodeURIComponent(`${m.home} – ${m.away}`)}`} className="more">💬 Frag Tipster zu diesem Spiel ›</Link>;
 function MatchDetail({ m }: { m: Match }) {
-  if (!m.model) return <div className="dt"><div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es keine Tabellenwerte (zum Beispiel Pokalspiel), deshalb keine Rechnung.</div><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Spielseite ›</Link></div>;
-  if (m.state !== "pre") return <div className="dt"><div className="note">Das Spiel läuft oder ist beendet. Die Vorab-Wahrscheinlichkeiten gelten nur vor Anpfiff.</div><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Spielseite ›</Link></div>;
+  if (!m.model) return <div className="dt"><div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es keine Tabellenwerte (zum Beispiel Pokalspiel), deshalb keine Rechnung.</div><Link href={matchHref(m)} className="more">Spielseite ›</Link></div>;
+  if (m.state !== "pre") return <div className="dt"><div className="note">Das Spiel läuft oder ist beendet. Die Vorab-Wahrscheinlichkeiten gelten nur vor Anpfiff.</div><Link href={matchHref(m)} className="more">Spielseite ›</Link></div>;
   const md = m.model, mx = scoreMatrix(md.lh, md.la), mk = markets(mx);
   const scores = mx.flatMap((r, i) => r.map((p, j) => ({ i, j, p }))).sort((x, y) => y.p - x.p).slice(0, 5);
   const row = (k: string, v: number) => <div className="pr"><span>{k}</span><div className="bar"><i style={{ width: `${v * 100}%` }} /></div><b>{pct(v)}</b></div>;
@@ -46,7 +47,7 @@ function MatchDetail({ m }: { m: Match }) {
       {md.scorers.length > 0 && <><h3>Torjäger <Badge t="GESCHÄTZT" /></h3>
         {md.scorers.map((x) => row(`${x.name} (${x.goals} Saisontore)`, x.p))}
         <div className="mu" style={{ fontSize: 12 }}>Grobe Schätzung aus dem Toranteil des besten Torschützen. Einsatzzeit, Elfmeter, Verletzung und Aufstellung sind nicht berücksichtigt.</div></>}
-      <AskBtn m={m} /><Link href={`/spiel/${encodeURIComponent(m.id)}`} className="more">Alle Märkte ›</Link>
+      <AskBtn m={m} /><Link href={matchHref(m)} className="more">Alle Märkte ›</Link>
     </div>
   );
 }

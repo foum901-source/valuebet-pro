@@ -1,15 +1,16 @@
+import { espnScore } from "./providers/stats";
 /** Formkurve, Direktvergleich, Torverteilung und Stärkevergleich. Reine Funktionen auf bereits geladenen Daten, nichts wird erfunden. */
 export type Game = { id: string; date: string; homeId: string; awayId: string; home: string; away: string; hs: number; as: number };
-const num = (v: any) => { const n = Number(typeof v === "object" && v ? (v.value ?? v.displayValue) : v); return Number.isFinite(n) ? n : NaN; };
 /** Liest den ESPN-Spielplan einer Mannschaft. Nur beendete Spiele mit gültigem Ergebnis. Format: siehe ESPN team schedule (Score als Objekt). */
 export function parseSchedule(j: any): Game[] {
   const out: Game[] = [], seen = new Set<string>();
   for (const ev of Array.isArray(j?.events) ? j.events : []) {
     const c = ev?.competitions?.[0];
     if (!c || c.status?.type?.state !== "post" || c.status?.type?.completed === false) continue;
-    const h = c.competitors?.find((x: any) => x.homeAway === "home"), a = c.competitors?.find((x: any) => x.homeAway === "away");
-    const hs = num(h?.score), as = num(a?.score), date = String(ev.date ?? "");
-    if (!h?.team?.id || !a?.team?.id || !Number.isFinite(hs) || !Number.isFinite(as) || !Number.isFinite(Date.parse(date)) || !ev.id || seen.has(String(ev.id))) continue;
+    if (!Array.isArray(c.competitors)) continue;
+    const h = c.competitors.find((x: any) => x?.homeAway === "home"), a = c.competitors.find((x: any) => x?.homeAway === "away");
+    const hs = espnScore(h?.score), as = espnScore(a?.score), date = String(ev.date ?? "");
+    if (!h?.team?.id || !a?.team?.id || hs === undefined || as === undefined || !Number.isFinite(Date.parse(date)) || !ev.id || seen.has(String(ev.id))) continue;
     seen.add(String(ev.id));
     out.push({ id: String(ev.id), date, homeId: String(h.team.id), awayId: String(a.team.id), home: String(h.team.displayName ?? ""), away: String(a.team.displayName ?? ""), hs, as });
   }

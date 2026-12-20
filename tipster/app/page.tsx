@@ -1,3 +1,5 @@
+import { matchHref } from "@/lib/matchLink";
+import { LocalTime } from "@/components/LocalTime";
 import { ueberblick, ueberblickOffen } from "@/lib/ueberblick";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -44,7 +46,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <RecentBar />
       {sel === ymd(days[0]) && !q && ueberblickOffen() && (() => { const u = ueberblick(t.matches.filter((m) => sportOf(m.slug) === "fussball")); return u.spiele > 0 ? (
         <div className="card"><div className="row"><b>Tagesüberblick</b><span className="mu">{u.spiele} Spiele · {u.ligen} Wettbewerbe</span></div>
-          {u.klarste.length > 0 ? u.klarste.map((x) => <div key={x.id} className="row" style={{ marginTop: 6 }}><a href={`/spiel/${x.id}`}>{x.home} – {x.away}</a><span className="mu">{x.pick} {Math.round(x.prob * 100)} %</span></div>) : <div className="mu" style={{ marginTop: 6 }}>Für heute gibt es noch keine Modellrechnung mit ausreichender Datenqualität.</div>}
+          {u.klarste.length > 0 ? u.klarste.map((x) => <div key={x.id} className="row" style={{ marginTop: 6 }}><a href={matchHref(t.matches.find((m) => m.id === x.id)!)}>{x.home} – {x.away}</a><span className="mu">{x.pick} {Math.round(x.prob * 100)} %</span></div>) : <div className="mu" style={{ marginTop: 6 }}>Für heute gibt es noch keine Modellrechnung mit ausreichender Datenqualität.</div>}
           <div className="mu" style={{ marginTop: 8 }}>Wahrscheinlichkeiten laut Modell, keine Sicherheit und keine Wettempfehlung.</div></div>) : null; })()}
       <div className="scroll days">{days.map((d, i) => { const k = ymd(d); return (
         <Link key={k} href={href({ d: k })} className={`day ${k === sel ? "on" : ""}`}><small>{i === 0 ? "Heute" : d.toLocaleDateString("de-DE", { weekday: "short", timeZone: tz })}</small><b>{d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: tz })}</b></Link>); })}</div>
@@ -52,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <Link href={href({ live: onlyLive ? "0" : "1" })} className={`pill ${onlyLive ? "on" : ""}`}>● Live ({liveN})</Link><Link href={href({ g: "zeit" })} className={`pill ${mode === "zeit" ? "on" : ""}`}>Nach Uhrzeit</Link><Link href={href({ g: "liga" })} className={`pill ${byLeague ? "on" : ""}`}>Nach Liga</Link><Link href={href({ g: mode === "klar" ? "zeit" : "klar" })} className={`pill ${mode === "klar" ? "on" : ""}`}>Klarstes Bild</Link><Link href={href({ g: mode === "unsicher" ? "zeit" : "unsicher" })} className={`pill ${mode === "unsicher" ? "on" : ""}`}>Unsichere Spiele</Link><FavOnlyPill /><SpoilerToggle /></div>
       <div className="mu" style={{ margin: "2px 0 8px" }}>{shown.length} Spiele in {order.length} Wettbewerben (Filter "Favoriten" blendet Ligen aus)</div>
       {t.errors.length > 0 && <div className="note" style={{ marginBottom: 12 }}><b>NICHT VERFÜGBAR:</b> {t.errors.slice(0, 4).join(" · ")}{t.errors.length > 4 ? ` · +${t.errors.length - 4} weitere` : ""}</div>}
-      <MyTeams items={shown.slice(0, 80).map((m) => ({ id: m.id, home: m.home, away: m.away, node: <MatchRow m={m} /> }))} />
+      <MyTeams items={shown.map((m) => ({ id: m.id, home: m.home, away: m.away, node: <Link href={matchHref(m)} prefetch={false} className="card row"><b>{m.home} – {m.away}</b><span className="mu">{m.state === "pre" ? <LocalTime iso={m.kickoff} /> : m.state === "in" ? "Live ›" : "Ergebnis ›"}</span></Link> }))} />
       {tops.length > 0 && <section className="lgbox"><div className="tgroup">Topspiele</div>{tops.map((m) => <MatchRow key={m.id} m={m} />)}</section>}
       {(mode === "klar" || mode === "unsicher") && <div className="mu" style={{ margin: "0 0 8px" }}>{mode === "klar" ? "Sortiert nach höchster Modellwahrscheinlichkeit. Das ist eine Einordnung des Modells, keine Wettempfehlung." : "Spiele, bei denen das Modell wenig Halt hat (dünne Datenlage oder ausgeglichen). Verletzungen und Aufstellungen fließen nicht ein."}</div>}
       {(mode === "klar" || mode === "unsicher") && shown.map((m) => <MatchRow key={m.id} m={m} />)}
