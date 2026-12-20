@@ -1,0 +1,58 @@
+import { describe, it, expect } from "vitest";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { tableRows, tableColumns } from "../lib/table";
+import { liveCandidates, applyFresh } from "../lib/liveList";
+import { navTree } from "../lib/navtree";
+import { effectiveView, parseView } from "../lib/viewplan";
+import { parseNews, safeImage } from "../lib/providers/espn";
+import { flagOf } from "../lib/flags";
+const NOW = Date.parse("2026-12-20T20:00:00Z");
+const M = (id: string, state: "pre" | "in" | "post", kickoff: string) => ({ id, kickoff, state } as { id: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number });
+describe("tableRows", () => {
+  const s = (team: string, o: object = {}) => ({ team, gp: 10, gf: 10, ga: 5, ...o });
+  it("nimmt eindeutige Platzierungen der Quelle", () => { const r = tableRows([s("B", { rank: 2, pts: 20 }), s("A", { rank: 1, pts: 25 })]); expect(r.map((x) => x.team)).toEqual(["A", "B"]); expect(r[0].diff).toBe(5); });
+  it("sortiert nach Punkten und Toren bei doppelten Platzierungen (zwei Staffeln)", () => { const r = tableRows([s("A", { rank: 1, pts: 10 }), s("B", { rank: 1, pts: 30 })]); expect(r.map((x) => [x.team, x.rank])).toEqual([["B", 1], ["A", 2]]); });
+  it("ohne Punkte (Basketball) zählt Siege, Spalten fehlen ehrlich", () => { const r = tableRows([s("A", { w: 5, l: 5 }), s("B", { w: 8, l: 2 })]); expect(r[0].team).toBe("B"); expect(tableColumns(r)).toEqual({ w: true, d: false, l: true, pts: false }); });
+  it("verwirft Zeilen mit fehlenden Zahlen und kann leer sein", () => { expect(tableRows([{ team: "X", gp: NaN, gf: 1, ga: 1 }])).toEqual([]); expect(tableRows([])).toEqual([]); });
+});
+describe("Live-Liste", () => {
+  it("nimmt laufende und überfällige Spiele, nicht beendete oder zukünftige", () => {
+    const ms = [M("a", "in", "2026-12-20T19:00:00Z"), M("b", "pre", "2026-12-20T19:30:00Z"), M("c", "pre", "2026-12-20T21:00:00Z"), M("d", "post", "2026-12-20T17:00:00Z"), M("e", "pre", "2026-12-20T14:00:00Z")];
+    expect(liveCandidates(ms, NOW).map((m) => m.id)).toEqual(["a", "b"]);
+  });
+  it("begrenzt auf 30", () => { const ms = Array.from({ length: 40 }, (_, i) => M(`x${i}`, "in", `2026-12-20T19:${String(i % 60).padStart(2, "0")}:00Z`)); expect(liveCandidates(ms, NOW)).toHaveLength(30); });
+  it("legt frische Stände auf, lässt den Rest unverändert", () => {
+    const r = applyFresh([M("a", "pre", "2026-12-20T19:30:00Z"), M("z", "pre", "2026-12-20T23:00:00Z")], [{ id: "a", state: "in", clock: "12'", homeScore: 1, awayScore: 0 }]);
+    expect(r[0]).toMatchObject({ state: "in", clock: "12'", homeScore: 1, awayScore: 0 }); expect(r[1].state).toBe("pre");
+  });
+});
+describe("Seitenleiste", () => {
+  const t = navTree();
+  it("hat 8 bis 10 Hauptkategorien mit eindeutigen IDs", () => { expect(t.length).toBeGreaterThanOrEqual(8); expect(t.length).toBeLessThanOrEqual(10); expect(new Set(t.map((c) => c.id)).size).toBe(t.length); });
+  it("zeigt unter Ligen die Top-Wettbewerbe", () => { const l = t.find((c) => c.id === "ligen")!; expect(l.sub.some((s) => s.h === "/ligen/ger.1")).toBe(true); expect(l.sub.length).toBeGreaterThan(5); });
+  it("jeder Link führt auf eine vorhandene Seite", () => {
+    for (const h of t.flatMap((c) => [c.h, ...c.sub.map((s) => s.h)])) { const seg = h.split("?")[0].split("/").filter(Boolean)[0]; expect(seg === undefined || existsSync(join(__dirname, "..", "app", seg)), h).toBe(true); }
+  });
+  it("Host-Einträge sind markiert", () => { expect(t.flatMap((c) => c.sub).filter((s) => s.hostOnly).map((s) => s.h).sort()).toEqual(["/admin", "/host"]); });
+});
+describe("Ansicht als Free oder Premium (nur Host)", () => {
+  it("nicht-Host bekommt nie eine Überschreibung", () => { expect(effectiveView(false, "free")).toBeNull(); expect(effectiveView(false, "premium")).toBeNull(); });
+  it("Host: Free nur bei ausdrücklichem free, sonst Premium", () => { expect(effectiveView(true, "free")).toBe("free"); expect(effectiveView(true, undefined)).toBe("premium"); expect(parseView("<x>")).toBe("premium"); });
+});
+describe("News mit Bild und Auszug", () => {
+  const art = (o: object) => ({ id: 1, headline: "T", published: "2026-12-18T23:03:32Z", links: { web: { href: "https://www.espn.com/a" } }, ...o });
+  it("übernimmt nur ESPN-Bilder (https) und kürzt den Auszug", () => {
+    const r = parseNews({ articles: [art({ images: [{ url: "https://a.espncdn.com/photo/x.jpg" }], description: "x".repeat(400) })] });
+    expect(r[0].image).toBe("https://a.espncdn.com/photo/x.jpg"); expect(r[0].teaser!.length).toBe(240);
+  });
+  it("verwirft fremde, unsichere oder fehlende Bilder", () => {
+    for (const u of ["http://a.espncdn.com/x.jpg", "https://evil.com/espncdn.com/x.jpg", "https://espncdn.com.evil.com/x.jpg", "javascript:alert(1)", undefined]) expect(safeImage(u)).toBe("");
+    expect(parseNews({ articles: [art({ images: [{ url: "https://evil.com/x.jpg" }] })] })[0].image).toBeUndefined();
+  });
+});
+describe("Flaggen", () => { it("kennt Länder, sonst Ball", () => { expect(flagOf("Deutschland")).toBe("🇩🇪"); expect(flagOf("Unbekannt")).toBe("⚽"); }); });
+describe("Live-Vorrang", () => { it("laufende Spiele kommen bei Überlauf zuerst", () => {
+  const ms = [...Array.from({ length: 35 }, (_, i) => M(`p${i}`, "pre", `2026-12-20T18:${String(i).padStart(2, "0")}:00Z`)), M("live", "in", "2026-12-20T19:30:00Z")];
+  const r = liveCandidates(ms, NOW); expect(r[0].id).toBe("live"); expect(r).toHaveLength(30);
+}); });

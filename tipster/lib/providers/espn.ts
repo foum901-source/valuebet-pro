@@ -86,18 +86,20 @@ export async function scoreboard(slug: string, days = 7): Promise<RawMatch[]> {
 // News-Struktur am 19.12.2026 live über ESPN geprüft (Felder: headline, published, links.web.href, byline).
 // Aufstellungs-Struktur (rosters[].roster[].starter/athlete/position/jersey, formation) ist eine ANNAHME und live NICHT geprüft:
 // fehlt sie, zeigt die App ehrlich "nicht geliefert" statt etwas zu erfinden.
-export type NewsItem = { id: string; headline: string; published: string; url: string; byline?: string };
+export type NewsItem = { id: string; headline: string; published: string; url: string; byline?: string; image?: string; teaser?: string };
 const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
 /** Nur https-Links auf espn.com (die Quelle ist nicht vertrauenswuerdig; keine fremden oder werblichen Ziele). */
 export const safeUrl = (u: unknown): string => { try { const x = new URL(String(u)); return x.protocol === "https:" && (x.hostname === "espn.com" || x.hostname.endsWith(".espn.com")) ? x.toString() : ""; } catch { return ""; } };
-/** Nur Überschrift, Zeit, Quelle und Link (keine Artikeltexte). Ungültige Einträge werden verworfen. */
+/** Nur https-Bilder von ESPN-Servern (espncdn.com, espnmedia-cdn.akamaized.net). */
+export const safeImage = (u: unknown): string => { try { const x = new URL(String(u)); return x.protocol === "https:" && (x.hostname === "espncdn.com" || x.hostname.endsWith(".espncdn.com") || x.hostname === "espnmedia-cdn.akamaized.net") ? x.toString() : ""; } catch { return ""; } };
+/** Überschrift, Zeit, Quelle, Link, Titelbild und der kurze Auszug, den ESPN selbst mitliefert (keine Artikeltexte, keine eigene KI-Zusammenfassung). Ungültige Einträge werden verworfen. */
 export function parseNews(j: any, limit = 12): NewsItem[] {
   const out: NewsItem[] = [], seen = new Set<string>();
   for (const a of Array.isArray(j?.articles) ? j.articles : []) {
     const headline = clean(a?.headline, 200), url = safeUrl(a?.links?.web?.href), t = Date.parse(a?.published);
     if (!headline || !url || !Number.isFinite(t) || a?.premium === true) continue;
     const id = String(a?.id ?? url); if (seen.has(id)) continue; seen.add(id);
-    out.push({ id, headline, published: new Date(t).toISOString(), url, byline: clean(a?.byline, 60) || undefined });
+    out.push({ id, headline, published: new Date(t).toISOString(), url, byline: clean(a?.byline, 60) || undefined, image: safeImage(a?.images?.[0]?.url) || undefined, teaser: clean(a?.description, 240) || undefined });
     if (out.length >= limit) break;
   }
   return out.sort((x, y) => y.published.localeCompare(x.published));

@@ -1,3 +1,5 @@
+import { viewAsFree } from "@/lib/viewServer";
+import PremiumLock from "@/components/PremiumLock";
 import { notFound } from "next/navigation";
 import { fixtures, stakeOddsStamped } from "@/lib/providers/oddspapi";
 import { analyse } from "@/lib/value";
@@ -7,6 +9,7 @@ import { LocalTime } from "@/components/LocalTime";
 import { loadCalibration, saveTips, dbReady } from "@/lib/db";
 export const revalidate = 1800;
 export default async function ValueMatch({ params }: { params: Promise<{ id: string }> }) {
+  if (await viewAsFree()) return <PremiumLock what="Marktquoten im Vergleich" />;
   const { id } = await params;
   const f = (await fixtures().catch(() => [])).find((x) => x.id === id);
   if (!f) notFound();

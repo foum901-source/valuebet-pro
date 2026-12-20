@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { Top } from "@/components/Ui";
-const ITEMS = [
-  { h: "/ligen", t: "Ligen und Tabellen", d: "Alle Wettbewerbe mit Spielplan und Tabelle" },
-  { h: "/nachrichten", t: "Nachrichten", d: "Meldungen aus den Quellen, mit Datum" },
-  { h: "/bilanz", t: "Modell-Bilanz", d: "Wie gut die Prognosen bisher waren, mit Stichprobe" },
-  { h: "/premium", t: "Free und Premium", d: "Was geplant ist" },
-  { h: "/funktionen", t: "Geplante Funktionen", d: "Multiview, Fight Alert, Podcast und mehr (in Vorbereitung)" },
-  { h: "/news", t: "Datenquellen", d: "Woher die Zahlen kommen und was fehlt" },
+import { Icon, type IconName } from "@/components/Icon";
+const ITEMS: { h: string; t: string; d: string; ic: IconName }[] = [
+  { h: "/ligen", t: "Ligen und Tabellen", d: "Alle Wettbewerbe mit Spielplan und Tabelle", ic: "ligen" },
+  { h: "/nachrichten", t: "Nachrichten", d: "Bild, Überschrift und Kurztext mit Quelle", ic: "nachrichten" },
+  { h: "/bilanz", t: "Modell-Bilanz", d: "Wie gut die Prognosen waren, mit Stichprobe", ic: "analyse" },
+  { h: "/tippspiel", t: "Tippspiel", d: "Punkte, Level, Serien und Rangliste", ic: "tipps" },
+  { h: "/funktionen", t: "Bald dabei", d: "Multiview, Fight Alert, Podcast und mehr", ic: "bald" },
+  { h: "/news", t: "Datenquellen", d: "Woher die Zahlen kommen", ic: "entdecken" },
 ];
 export default function Entdecken() {
-  return (<><Top /><div className="hero"><small>Entdecken</small><h1>Mehr Sport</h1><p>Wettbewerbe, Nachrichten und die Güte der Modelle.</p></div>
-    <div className="grid2">{ITEMS.map((x) => <Link key={x.h} href={x.h} className="card"><b>{x.t}</b><div className="mu">{x.d}</div></Link>)}</div></>);
+  return (<><Top />
+    <div className="hero big"><small>Entdecken</small><h1>Mehr Sport.<br />Mehr Durchblick.</h1><p>Wettbewerbe, Nachrichten und eine Bilanz, die du nachprüfen kannst.</p></div>
+    <Link href="/premium" className="promo"><span className="chip">Premium</span><b>Dieselbe App, mehr Tiefe.</b><span>Marktquoten im Vergleich, ausführliche Analyse und tiefe Statistik pro Spiel.</span><small>Preis und Start stehen noch nicht fest. Heute kann man noch nichts buchen.</small><span className="btn">Free und Premium ansehen</span></Link>
+    <div className="tiles big">{ITEMS.map((x) => <Link key={x.h} href={x.h} className="tile"><span className="ic"><Icon n={x.ic} /></span><b>{x.t}</b><small>{x.d}</small></Link>)}</div></>);
 }

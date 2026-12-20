@@ -1,9 +1,12 @@
+import { viewAsFree } from "@/lib/viewServer";
+import PremiumLock from "@/components/PremiumLock";
 import Link from "next/link";
 import { fixtures } from "@/lib/providers/oddspapi";
 import { Top, Badge } from "@/components/Ui";
 import { LocalTime } from "@/components/LocalTime";
 export const revalidate = 3600;
 export default async function Value() {
+  if (await viewAsFree()) return <PremiumLock what="Marktquoten im Vergleich" />;
   let list: Awaited<ReturnType<typeof fixtures>> = [], err = "";
   try { list = await fixtures(); } catch (e) { err = (e as Error).message; }
   return (<>
