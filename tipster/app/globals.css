@@ -153,3 +153,46 @@ html[data-theme="light"] .dockb{background:rgba(255,255,255,.8)}html[data-theme=
 .qb{background:none;border:1px solid transparent;border-radius:12px;color:inherit;font:inherit;cursor:pointer;padding:4px 2px;width:100%}.qb.on{border-color:var(--gold);background:rgba(61,123,255,.16)}
 .slipbar{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;background:var(--gold);color:#fff;border-radius:24px;padding:11px 16px;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tstar{min-width:32px;min-height:32px}.qb{padding:8px 2px}
+
+/* ===== Designsystem 2: Elfenbein, Aubergine, Pink (ersetzt die Farbwelt, Struktur bleibt) ===== */
+:root{--bg:#170f24;--s1:#20152f;--s2:#2d2042;--bd:#3b2c54;--tx:#f7f0e6;--mu:#a99db8;--hd:#fffaf2;--ac:#b40756;--gold:#ff4e91;--gold2:#ff86b3;--good:#4fd1a1;--warn:#f2b552;--bad:#ff6b7a;--sh:none;--r:16px;--serif:"New York","Iowan Old Style",Georgia,ui-serif,serif}
+html[data-theme="light"]{--bg:#fbf6eb;--s1:#fffdf8;--s2:#f1e9d8;--bd:#e3d8c0;--tx:#20152f;--mu:#6d6179;--hd:#20152f;--ac:#b40756;--gold:#b40756;--gold2:#b40756;--good:#0e7a56;--warn:#a86a00;--bad:#b3243a;--sh:none}
+html[data-theme="light"] .q{color:#b40756}
+body{background:var(--bg)}
+h1,h2,.hero h1{font-family:var(--serif);letter-spacing:-.01em}
+.hero,html[data-theme="light"] .hero{background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-left:4px solid var(--gold);border-radius:var(--r);box-shadow:none}
+html[data-theme="light"] .hero h1,html[data-theme="light"] .hero small{color:var(--hd)}
+.hero small{color:var(--gold);text-transform:none;letter-spacing:0;font-weight:700}
+.card,html[data-theme="light"] .card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);box-shadow:none}
+.card.k-klar{border:2px solid var(--good)}
+.card.k-unsicher,html[data-theme="light"] .card.k-unsicher{background:var(--s1);border:2px solid var(--bad)}
+.pill.on,.day.on,html[data-theme="light"] .pill.on,html[data-theme="light"] .day.on{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:none}
+.day.on small,.day.on b,html[data-theme="light"] .day.on small,html[data-theme="light"] .day.on b{color:#fff}
+.odds,html[data-theme="light"] .odds{background:var(--ac);color:#fff}
+.bar i,.tri i{background:var(--gold)}
+nav.bottom,html[data-theme="light"] nav.bottom{background:var(--s1);border:1px solid var(--bd);box-shadow:0 8px 28px rgba(32,21,47,.28);backdrop-filter:none;max-width:560px}
+nav.bottom a.on,nav.bottom a.on svg{color:var(--gold);stroke:var(--gold)}
+nav.bottom a{font-size:10.5px}
+.slipbar{background:var(--ac);color:#fff}
+.grid2{display:grid;gap:10px;grid-template-columns:1fr}
+.grid2 .card{display:block;text-decoration:none;color:var(--tx)}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* iPad: zweispaltig, breiter */
+@media (min-width:820px){
+  .wrap{max-width:1120px;padding:24px 28px 120px}
+  .grid2{grid-template-columns:1fr 1fr}
+  .lgbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .lgbox>.tgroup,.lgbox>.lghead{grid-column:1/-1}
+}
+/* Desktop: Navigation als feste Leiste links */
+@media (min-width:1180px){
+  .wrap{margin-left:max(220px,calc(50% - 560px + 110px));max-width:1000px}
+  nav.bottom{left:16px;right:auto;top:16px;bottom:16px;width:188px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:12px 8px;border-radius:var(--r)}
+  nav.bottom a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:14px;padding:12px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Kopfzeile: auf dem Handy untereinander, Datenstand klein */
+@media (max-width:560px){.top{flex-direction:column;align-items:flex-start;gap:2px}.top .mu,.top small{font-size:12px}}
+nav.bottom a,nav.bottom button{white-space:nowrap;font-size:10px;padding-left:2px;padding-right:2px}
+.hero:before,.hero:after{display:none!important}

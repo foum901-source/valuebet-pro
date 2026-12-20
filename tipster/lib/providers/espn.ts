@@ -25,7 +25,7 @@ export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
 import { isOpenLiga, openLigaDay, openLigaTable } from "./openliga";
 import { count, espnScore, tableStats } from "./stats";
-const B = "https://site.api.espn.com/apis";
+const B = process.env.ESPN_BASE ?? "https://site.api.espn.com/apis"; // ESPN_BASE nur für lokale Tests mit tools/mock-espn.mjs
 async function getJson(url: string, revalidate: number) {
   const r = await fetch(url, revalidate === 0 ? { cache: "no-store", signal: AbortSignal.timeout(8000) } : { next: { revalidate }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);

@@ -1,3 +1,4 @@
+import { isGuest } from "@/lib/guest";
 import { matchHref } from "@/lib/matchLink";
 import { LocalTime } from "@/components/LocalTime";
 import { ueberblick, ueberblickOffen } from "@/lib/ueberblick";
@@ -18,6 +19,7 @@ import { TZ_COOKIE, validTz, ymdIn } from "@/lib/tz";
 const SPORTS = [["alle", "Alle"], ["fussball", "Fußball"], ["eishockey", "Eishockey"], ["basketball", "Basketball"]] as const;
 const sportOf = (slug: string) => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : "fussball"; };
 export default async function Home({ searchParams }: { searchParams: Promise<{ d?: string; s?: string; live?: string; q?: string; g?: string }> }) {
+  const guest = await isGuest();
   const sp = await searchParams, tz = validTz((await cookies()).get(TZ_COOKIE)?.value), ymd = (d: Date) => ymdIn(d, tz), days = Array.from({ length: 14 }, (_, i) => new Date(Date.now() + i * 86400e3));
   const sel = days.map(ymd).includes(sp.d ?? "") ? sp.d! : ymd(days[0]), sport = SPORTS.some(([k]) => k === sp.s) ? sp.s! : "alle", onlyLive = sp.live === "1";
   const q = (sp.q ?? "").slice(0, 60), mode = (["liga", "klar", "unsicher"] as const).find((x) => x === sp.g) ?? "zeit", byLeague = mode === "liga";
@@ -37,7 +39,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
     <>
       <Top updatedAt={t.updatedAt} />
       <LiveStamp />
-      <PollCard />
+      {!guest && <PollCard />}
       <form className="search" action="/" role="search">
         <input type="search" name="q" defaultValue={q} placeholder="Team oder Liga suchen" aria-label="Team oder Liga suchen" maxLength={60} />
         <input type="hidden" name="d" value={sel} /><input type="hidden" name="s" value={sport} />{mode !== "zeit" && <input type="hidden" name="g" value={mode} />}{onlyLive && <input type="hidden" name="live" value="1" />}
