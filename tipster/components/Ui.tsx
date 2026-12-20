@@ -32,6 +32,14 @@ const AskBtn = ({ m }: { m: Match }) => <Link href={`/chat?spiel=${encodeURIComp
 function MatchDetail({ m }: { m: Match }) {
   if (!m.model) return <div className="dt"><div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel gibt es keine Tabellenwerte (zum Beispiel Pokalspiel), deshalb keine Rechnung.</div><Link href={matchHref(m)} className="more">Spielseite ›</Link></div>;
   if (m.state !== "pre") return <div className="dt"><div className="note">Das Spiel läuft oder ist beendet. Die Vorab-Wahrscheinlichkeiten gelten nur vor Anpfiff.</div><Link href={matchHref(m)} className="more">Spielseite ›</Link></div>;
+  if (m.model.kind === "basketball") {
+    const b = m.model, row = (k: string, v: number) => <div className="pr"><span>{k}</span><div className="bar"><i style={{ width: `${v * 100}%` }} /></div><b>{pct(v)}</b></div>, ph = b.picks.find((p) => p.pick === "Heimsieg")?.prob ?? 0;
+    return (<div className="dt">
+      <div className="mu" style={{ marginBottom: 8 }}><Badge t="GESCHÄTZT" /> Erwartete Punkte {b.lh.toFixed(0)} : {b.la.toFixed(0)} · Gesamt (Schätzung) {(b.lh + b.la).toFixed(0)} · Datenqualität {b.quality}</div>
+      <h3>Sieg (inkl. Verlängerung)</h3>{row(`Sieg ${m.home}`, ph)}{row(`Sieg ${m.away}`, 1 - ph)}
+      <div className="mu" style={{ fontSize: 12 }}>Aus Saison-Punkteschnitt beider Teams, Heimvorteil und Streuung sind feste Annahmen. Verletzungen, Ausfälle und Rest-Tage fließen nicht ein. Modell nicht validiert.</div>
+      <AskBtn m={m} /><Link href={matchHref(m)} className="more">Spielseite ›</Link></div>);
+  }
   const md = m.model, mx = scoreMatrix(md.lh, md.la), mk = markets(mx);
   const scores = mx.flatMap((r, i) => r.map((p, j) => ({ i, j, p }))).sort((x, y) => y.p - x.p).slice(0, 5);
   const row = (k: string, v: number) => <div className="pr"><span>{k}</span><div className="bar"><i style={{ width: `${v * 100}%` }} /></div><b>{pct(v)}</b></div>;

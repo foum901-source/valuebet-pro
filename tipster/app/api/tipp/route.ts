@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: true });
     }
     const m = (await getToday().catch(() => null))?.matches.find((x) => x.id === b.f);
-    if (!m?.model || m.slug === "nhl" || m.model.quality === "niedrig" || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit auswertbarer Modellrechnung möglich (nicht bei niedriger Datenqualität)." }, { status: 409 });
+    if (!m?.model || m.slug === "nhl" || m.model.kind === "basketball" || m.model.quality === "niedrig" || !votingOpen(m.state, m.kickoff)) return Response.json({ text: "Tippen ist nur vor Anpfiff und nur bei Spielen mit auswertbarer Modellrechnung möglich (nicht bei niedriger Datenqualität)." }, { status: 409 });
     let pick: unknown = b.pick, reason: string | null = null, copiedFrom: string | null = null;
     if (b.a === "copy") {
       const author = await rest<{ device_id: string }[]>(`profiles?nick=eq.${encodeURIComponent(String(b.nick ?? "").slice(0, 20))}&select=device_id&limit=1`);

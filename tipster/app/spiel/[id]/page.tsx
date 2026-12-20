@@ -43,7 +43,7 @@ export default async function Spiel({ params, searchParams }: { params: Promise<
       {vorher.length > 0 && <><h2>Vorher gesagt</h2><div className="card">{vorher.map((r) => <div key={r.selection} className="row"><span>{r.selection} <span className="mu">· {statusText(r.status)}</span></span><b>{pct(Number(r.model_prob))}</b></div>)}<div className="mu" style={{ marginTop: 6 }}>Diese Werte wurden vor Spielbeginn gespeichert und danach nicht verändert. Quelle: eigenes Tormodell.</div></div></>}
       {isSoccer && m.model && <><h2>Tippspiel</h2><TipBox fixture={m.id} home={m.home} away={m.away} open={m.state === "pre"} /></>}
       {isSoccer && <><h2>Community gegen Modell</h2><VoteBox fixture={m.id} home={m.home} away={m.away} model={md ? (() => { const g = (k: string) => Math.round((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100); return { H: g("Heimsieg"), D: g("Unentschieden"), A: g("Auswärtssieg") }; })() : undefined} /></>}
-      {md && <a className="more" href={`/api/karte?f=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">Teilen-Karte öffnen (Bild zum Speichern)</a>}
+      {md && md.kind !== "basketball" && <a className="more" href={`/api/karte?f=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">Teilen-Karte öffnen (Bild zum Speichern)</a>}
       <Reactions fixture={m.id} />
       <h2>Kommentare</h2><Comments fixture={m.id} />
       <h2>Aufstellung</h2>
@@ -53,7 +53,7 @@ export default async function Spiel({ params, searchParams }: { params: Promise<
         : <div className="note"><Badge t="NICHT VERFÜGBAR" /> {luErr ? `Die Quelle hat die Aufstellung nicht geliefert (${luErr}).` : "Aufstellung noch nicht veröffentlicht oder von der Quelle nicht geliefert."} Quelle: ESPN{luAt && <> · <Age iso={luAt} label="Abgefragt" maxMinutes={10} /></>}</div>}
       <h2>Modellanalyse</h2>
       {m.state !== "pre" ? <div className="note">Die aktuelle Tabelle liefert keine rückwirkende Vorhersage. Gespeicherte Prognosen stehen, falls vorhanden, unter „Vorher gesagt“.</div> : md ? (<>
-        <div className="note" style={{ marginBottom: 10 }}><Badge t="BERECHNET" /> Poisson-Modell · erwartete Tore {md.lh.toFixed(2)} : {md.la.toFixed(2)} · Stichprobe {md.sample} Spiele · Datenqualität {md.quality}. Quelle: Tabelle von {source}. Keine Berücksichtigung von Verletzungen, Aufstellung oder Form.</div>
+        <div className="note" style={{ marginBottom: 10 }}><Badge t={md.kind === "basketball" ? "GESCHÄTZT" : "BERECHNET"} /> {md.kind === "basketball" ? `Basketball-Modell aus Saison-Punkteschnitt (nicht validiert; Heimvorteil und Streuung sind feste Annahmen) · erwartete Punkte ${md.lh.toFixed(1)} : ${md.la.toFixed(1)} · Differenz ${(md.lh - md.la).toFixed(1)}` : `Poisson-Modell · erwartete Tore ${md.lh.toFixed(2)} : ${md.la.toFixed(2)}`} · Stichprobe {md.sample} Spiele · Datenqualität {md.quality}. Quelle: Tabelle von {source}. Keine Berücksichtigung von Verletzungen, Ausfällen, Aufstellung, Rest-Tagen oder Form.</div>
         {md.picks.map((p) => <PickCard key={p.id} p={p} m={m} />)}
       </>) : <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für dieses Spiel liegen keine Tabellenwerte vor, deshalb gibt es keine Modellrechnung.</div>}
       <div className="note" style={{ marginTop: 12 }}>Quoten: nicht angebunden. Manuelle Quoteneingabe und Value-Berechnung folgen im Value Scanner.</div>

@@ -1,11 +1,12 @@
 import { LEAGUES, scoreboard, scoreboardDay, standings, RawMatch } from "./providers/espn";
 import { scoreMatrix, markets, lambdas } from "./engine/poisson";
+import { basketball } from "./engine/basketball";
 import { fairOdds, combo } from "./engine/odds";
 export { LEAGUES };
 import { shiftYmd, ymdIn } from "./tz";
 export type Pick = { id: string; matchId: string; market: string; pick: string; prob: number; fair: number };
 export type Scorer = { team: "home" | "away"; name: string; goals: number; p: number };
-export type Model = { quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[]; ranks?: { home: number; away: number; teams: number } };
+export type Model = { kind?: "basketball"; quality: "gut" | "mittel" | "niedrig"; sample: number; lh: number; la: number; picks: Pick[]; scorers: Scorer[]; ranks?: { home: number; away: number; teams: number } };
 export type Match = RawMatch & { league: string; country: string; model?: Model };
 export type Today = { matches: Match[]; errors: string[]; updatedAt: string };
 
@@ -14,6 +15,10 @@ function build(m: RawMatch, st: Awaited<ReturnType<typeof standings>>): Model | 
   if (!h || !a) return undefined;
   const avg = st.reduce((s, x) => s + x.gf, 0) / st.reduce((s, x) => s + x.gp, 0);
   if (!(avg > 0)) return undefined;
+  if (LEAGUES.find((x) => x.slug === m.slug)?.sport?.startsWith("basketball")) {
+    const b = basketball(h, a, avg), P = (pick: string, prob: number): Pick => ({ id: `${m.id}|Ergebnis|${pick}`, matchId: m.id, market: "Ergebnis", pick, prob, fair: fairOdds(prob) });
+    return { kind: "basketball", quality: b.quality, sample: b.sample, lh: b.eh, la: b.ea, picks: [P("Heimsieg", b.pHome), P("Auswärtssieg", b.pAway)], scorers: [] };
+  }
   const l = lambdas(h, a, avg), mk = markets(scoreMatrix(l.lh, l.la));
   const P = (market: string, pick: string, prob: number): Pick => ({ id: `${m.id}|${market}|${pick}`, matchId: m.id, market, pick, prob, fair: fairOdds(prob) });
   const picks = [P("Ergebnis", "Heimsieg", mk["1X2"].home), P("Ergebnis", "Unentschieden", mk["1X2"].draw), P("Ergebnis", "Auswärtssieg", mk["1X2"].away),
@@ -45,7 +50,7 @@ export async function getToday(): Promise<Today> {
 const q = { gut: 3, mittel: 2, niedrig: 1 } as const;
 /** Wahrscheinlichste Märkte (nur Spiele mit mindestens mittlerer Datenqualität, noch nicht beendet). */
 export function topPicks(ms: Match[], k = 5): (Pick & { m: Match; quality: Model["quality"] })[] {
-  return ms.filter((m) => m.state === "pre" && m.model && q[m.model.quality] >= 2)
+  return ms.filter((m) => m.state === "pre" && m.model && m.model.kind !== "basketball" && q[m.model.quality] >= 2)
     .flatMap((m) => m.model!.picks.map((p) => ({ ...p, m, quality: m.model!.quality })))
     .filter((p) => p.market !== "Doppelte Chance" && p.prob >= 0.55 && p.prob < 0.9).sort((a, b) => b.prob - a.prob)
     .filter((p, i, arr) => arr.findIndex((x) => x.matchId === p.matchId) === i).slice(0, k);
@@ -109,8 +114,13 @@ export function describeMatch(m: Match): string {
   const L = [`SPIEL: ${m.home} – ${m.away} (${m.league}), Anpfiff ${m.kickoff.slice(0, 10)} ${timeOf(m.kickoff)} Uhr (Berlin), Status: ${m.state === "pre" ? "noch nicht gestartet" : m.state === "in" ? `läuft (${m.clock})` : "beendet"}${m.state !== "pre" ? `, Stand ${m.homeScore}:${m.awayScore}` : ""}`];
   if (m.model) {
     const md = m.model, g = (k: string) => ((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100).toFixed(0);
-    L.push(`MODELL (Poisson aus Tabellenwerten, GESCHÄTZT): erwartete Tore ${md.lh.toFixed(2)} : ${md.la.toFixed(2)}, Datenqualität ${md.quality}`);
-    L.push(`Sieg Heim ${g("Heimsieg")} %, Remis ${g("Unentschieden")} %, Sieg Auswärts ${g("Auswärtssieg")} %`);
+    if (md.kind === "basketball") {
+      L.push(`MODELL (Basketball aus Saison-Punkteschnitt, GESCHÄTZT, nicht validiert): erwartete Punkte ${md.lh.toFixed(1)} : ${md.la.toFixed(1)}, Datenqualität ${md.quality}`);
+      L.push(`Sieg Heim ${g("Heimsieg")} %, Sieg Auswärts ${g("Auswärtssieg")} % (kein Unentschieden)`);
+    } else {
+      L.push(`MODELL (Poisson aus Tabellenwerten, GESCHÄTZT): erwartete Tore ${md.lh.toFixed(2)} : ${md.la.toFixed(2)}, Datenqualität ${md.quality}`);
+      L.push(`Sieg Heim ${g("Heimsieg")} %, Remis ${g("Unentschieden")} %, Sieg Auswärts ${g("Auswärtssieg")} %`);
+    }
     md.picks.filter((p) => p.market !== "Ergebnis").forEach((p) => L.push(`${p.market} ${p.pick}: ${(p.prob * 100).toFixed(0)} %`));
     md.scorers.forEach((x) => L.push(`Torjäger-Schätzung: ${x.name} (${x.goals} Saisontore) ${(x.p * 100).toFixed(0)} %`));
   } else L.push("MODELL: für dieses Spiel nicht verfügbar (keine Tabellenwerte).");

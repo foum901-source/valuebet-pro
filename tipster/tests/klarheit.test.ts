@@ -19,3 +19,9 @@ describe("Gemerkte Teams", () => {
   it("liest defensiv", () => { expect(parseTeams("kaputt")).toEqual([]); expect(parseTeams(JSON.stringify(["FC Bayern", 5, "", "<b>x</b>", "FC Bayern"]))).toEqual(["FC Bayern"]); expect(parseTeams(null)).toEqual([]); });
   it("umschalten und Grenze", () => { expect(toggleTeam([], "Arsenal")).toEqual(["Arsenal"]); expect(toggleTeam(["Arsenal"], "Arsenal")).toEqual([]); expect(toggleTeam([], "x".repeat(61))).toEqual([]); expect(toggleTeam(Array.from({ length: 40 }, (_, i) => `T${i}`), "Neu")).toHaveLength(40); });
 });
+
+describe("Zweiweg (Basketball)", () => {
+  it("bleibt ohne Einordnung, weil die Schwellen nur für Dreiweg-Modelle gelten", () => {
+    expect(klarheit({ quality: "gut", picks: [{ pick: "Heimsieg", prob: 0.7 }, { pick: "Auswärtssieg", prob: 0.3 }] })).toBeUndefined();
+  });
+});

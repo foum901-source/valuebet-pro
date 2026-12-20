@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   if (!isFixtureId(f)) return new Response("Ungültiges Spiel.", { status: 400 });
   const m = (await getToday().catch(() => null))?.matches.find((x) => x.id === f);
   if (!m?.model) return new Response("Für dieses Spiel gibt es keine Modellrechnung.", { status: 404 });
+  if (m.model.kind === "basketball") return new Response("Für Basketball gibt es noch keine Teilen-Karte (Modell nicht validiert).", { status: 404 });
   const g = (k: string) => Math.round((m.model!.picks.find((p) => p.pick === k)?.prob ?? 0) * 100);
   const rows: [string, number][] = [[m.home, g("Heimsieg")], ["Remis", g("Unentschieden")], [m.away, g("Auswärtssieg")]];
   const day = new Date(m.kickoff).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", timeZone: "Europe/Berlin" });

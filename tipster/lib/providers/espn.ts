@@ -10,7 +10,7 @@ export const LEAGUES: League[] = [
   { slug: "ned.1", country: "Niederlande", name: "Eredivisie" }, { slug: "por.1", country: "Portugal", name: "Primeira Liga" }, { slug: "tur.1", country: "Türkei", name: "Süper Lig" },
   { slug: "uefa.champions", country: "International", name: "Champions League" }, { slug: "uefa.europa", country: "International", name: "Europa League" },
   { slug: "uefa.europa.conf", country: "International", name: "Conference League" }, { slug: "usa.1", country: "USA", name: "MLS" },
-  { slug: "nhl", country: "Eishockey", name: "NHL", sport: "hockey/nhl" }, { slug: "nba", country: "Basketball", name: "NBA", sport: "basketball/nba", noModel: true },
+  { slug: "nhl", country: "Eishockey", name: "NHL", sport: "hockey/nhl" }, { slug: "nba", country: "Basketball", name: "NBA", sport: "basketball/nba" },
   { slug: "ger.3", country: "Deutschland", name: "3. Liga", source: "OpenLigaDB" }, { slug: "eng.3", country: "England", name: "League One" }, { slug: "eng.fa", country: "England", name: "FA Cup", cup: true }, { slug: "eng.league_cup", country: "England", name: "League Cup", cup: true },
   { slug: "fifa.world", country: "International", name: "Weltmeisterschaft", cup: true }, { slug: "uefa.euro", country: "International", name: "Europameisterschaft", cup: true }, { slug: "uefa.nations", country: "International", name: "Nations League", cup: true }, { slug: "fifa.friendly", country: "International", name: "Länderspiele (Freundschaft)", cup: true },
   { slug: "ger.dfb_pokal", country: "Deutschland", name: "DFB-Pokal", cup: true }, { slug: "esp.copa_del_rey", country: "Spanien", name: "Copa del Rey", cup: true },
@@ -65,7 +65,9 @@ export async function standings(slug: string): Promise<Standing[]> {
   for (const e of entries) {
     if (!e?.team?.displayName || !Array.isArray(e.stats)) continue;
     const s = (n: string) => e.stats.find((x: any) => x?.name === n)?.value;
-    const stats = tableStats({ gp: s("gamesPlayed"), gf: s("pointsFor"), ga: s("pointsAgainst"), pts: s("points"), w: s("wins"), d: s("ties"), l: s("losses") });
+    // NBA liefert kein gamesPlayed: Spiele = Siege + Niederlagen (nur wenn beide vorhanden).
+    const w = count(s("wins")), l = count(s("losses")), gp = s("gamesPlayed") ?? (sportPath(slug).startsWith("basketball/") && w !== undefined && l !== undefined ? w + l : undefined);
+    const stats = tableStats({ gp, gf: s("pointsFor"), ga: s("pointsAgainst"), pts: s("points"), w: s("wins"), d: s("ties"), l: s("losses") });
     if (stats) out.push({ team: e.team.displayName, id: e.team.id ? String(e.team.id) : undefined, rank: count(s("rank")) || undefined, ...stats });
   }
   return out;

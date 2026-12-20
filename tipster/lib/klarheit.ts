@@ -5,7 +5,10 @@ export const KLAR_AB = 0.55, UNSICHER_UNTER = 0.42;
 /** Höchste Wahrscheinlichkeit aus Heim/Remis/Auswärts, oder undefined ohne Modell. */
 export function maxProb(m?: KModel): number | undefined {
   const v = ["Heimsieg", "Unentschieden", "Auswärtssieg"].map((k) => m?.picks.find((p) => p.pick === k)?.prob);
-  return v.every((x) => typeof x === "number" && Number.isFinite(x)) ? Math.max(...(v as number[])) : undefined;
+  const [h, d, a] = v, ok = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+  // Nur Dreiweg-Modelle (Fußball). Zweiweg-Modelle (Basketball) haben andere Schwellen und bleiben ohne Einordnung.
+  if (ok(h) && ok(d) && ok(a)) return Math.max(h, d, a);
+  return undefined;
 }
 /** klar: gute oder mittlere Datenlage und ein Ausgang mit mindestens 55 %. unsicher: dünne Datenlage oder kein Ausgang über 42 %. */
 export function klarheit(m?: KModel): Klarheit | undefined {
