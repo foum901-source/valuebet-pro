@@ -1,4 +1,5 @@
 import { Top, Badge } from "@/components/Ui";
+import AnalyseNav from "@/components/AnalyseNav";
 import { rest, dbReady } from "@/lib/db";
 import { summarize, buckets, wilson, MIN_N, type Obs } from "@/lib/metrics";
 import { streak, byLeague, byMonth, brierCurve } from "@/lib/bilanz";
@@ -23,8 +24,8 @@ export default async function Bilanz() {
   const sr = streak(rows), leagues = byLeague(rows), months = byMonth(rows), curve = brierCurve(rows);
   const pts = curve.length > 1 ? curve.map((v, i) => `${(i / (curve.length - 1)) * 300},${60 - Math.min(1, v / 0.4) * 56}`).join(" ") : "";
   return (<>
-    <Top />
-    <div className="hero"><small>Bilanz des Modells</small><h1>Wie gut liegt das Modell wirklich?</h1><p>Jede Vorhersage wird vor Spielbeginn gespeichert und nach dem Spiel ausgewertet. Nichts wird nachträglich geändert.</p></div>
+    <Top /><AnalyseNav cur="guete" />
+    <div className="hero"><small>Modellgüte</small><h1>Wie gut liegt das Modell wirklich?</h1><p>Jede Vorhersage wird vor Spielbeginn gespeichert und nach dem Spiel ausgewertet. Nichts wird nachträglich geändert.</p></div>
     {err && <div className="note"><Badge t="NICHT VERFÜGBAR" /> {err}</div>}
     {!err && all.n === 0 && <div className="note"><Badge t="NICHT VERFÜGBAR" /> Es gibt noch keine ausgewerteten Vorhersagen. Die ersten Spiele werden nach Abpfiff automatisch ausgewertet (täglich am frühen Morgen). Bis dahin zeigt die App bewusst keine Zahlen.</div>}
     {all.n > 0 && (<>

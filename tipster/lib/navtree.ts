@@ -1,22 +1,38 @@
 import { LEAGUES } from "./leagues";
-export type NavLink = { h: string; t: string; premium?: boolean; hostOnly?: boolean };
-export type NavCat = { id: string; t: string; h: string; sub: NavLink[]; hostOnly?: boolean };
-const TOP = ["ger.1", "eng.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "uefa.europa", "ger.2", "ger.3", "nhl", "nba"];
-const NEWS = ["eng.1", "ger.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "ger.2"];
-const name = (slug: string) => { const l = LEAGUES.find((x) => x.slug === slug); return l ? `${l.name} · ${l.country}` : slug; };
-/** Hauptkategorien der Seitenleiste (links), ausklappbar mit Unterpunkten. Reine Daten, damit sie testbar sind. */
-export function navTree(): NavCat[] {
-  const known = new Set(LEAGUES.map((l) => l.slug));
-  return [
-    { id: "heute", t: "Heute", h: "/", sub: [{ h: "/?g=zeit", t: "Nach Uhrzeit" }, { h: "/?g=liga", t: "Nach Liga" }, { h: "/?g=klar", t: "Klarstes Bild" }, { h: "/?g=unsicher", t: "Unsichere Spiele" }] },
-    { id: "live", t: "Live", h: "/live", sub: [] },
-    { id: "ligen", t: "Ligen und Tabellen", h: "/ligen", sub: [...TOP.filter((s) => known.has(s)).map((s) => ({ h: `/ligen/${s}`, t: name(s) })), { h: "/ligen", t: "Alle Wettbewerbe" }] },
-    { id: "nachrichten", t: "Nachrichten", h: "/nachrichten", sub: [{ h: "/nachrichten?l=de", t: "Aus Deutschland" }, ...NEWS.filter((s) => known.has(s)).map((s) => ({ h: `/nachrichten?l=${s}`, t: name(s) }))] },
-    { id: "tipps", t: "Meine Tipps", h: "/meine-tipps", sub: [{ h: "/scheine", t: "Meine Scheine" }, { h: "/merkliste", t: "Merkliste" }, { h: "/tippspiel", t: "Tippspiel" }] },
-    { id: "analyse", t: "Analyse", h: "/bilanz", sub: [{ h: "/bilanz", t: "Modell-Bilanz" }, { h: "/rueckblick", t: "Wochenrückblick" }, { h: "/value", t: "Marktquoten", premium: true }, { h: "/chat", t: "Frag Tipster" }] },
-    { id: "entdecken", t: "Entdecken", h: "/entdecken", sub: [] },
-    { id: "bald", t: "Bald dabei", h: "/funktionen", sub: [{ h: "/funktionen/multiview", t: "Multiview" }, { h: "/funktionen/fight-alert", t: "Fight Alert" }, { h: "/funktionen/podcast", t: "KI-Sportpodcast" }, { h: "/funktionen/vergleich", t: "Direktvergleich" }] },
-    { id: "premium", t: "Premium", h: "/premium", sub: [] },
-    { id: "profil", t: "Profil und mehr", h: "/profil", sub: [{ h: "/einstellungen", t: "Einstellungen" }, { h: "/rechtliches", t: "Rechtliches" }, { h: "/news", t: "Datenquellen" }, { h: "/host", t: "Host-Übersicht", hostOnly: true }, { h: "/admin", t: "Geräte freigeben", hostOnly: true }] },
-  ];
+import { SPORTS, type SportKey } from "./sport";
+// Navigation als reine Daten (testbar). Breit: schmale Leiste links mit allen Bereichen. Schmal: fünf Ziele unten, alles Weitere im Menü.
+export type NavItem = { id: string; h: string; t: string; ic: string; match: string[] };
+/** match: Pfadanfänge, bei denen der Bereich als aktiv gilt (Unterseiten, ältere Adressen). */
+export const AREAS: NavItem[] = [
+  { id: "heute", h: "/", t: "Heute", ic: "heute", match: ["/spiel", "/demo", "/entdecken"] },
+  { id: "live", h: "/live", t: "Live", ic: "live", match: [] },
+  { id: "ligen", h: "/ligen", t: "Ligen", ic: "ligen", match: ["/team"] },
+  { id: "news", h: "/nachrichten", t: "News", ic: "news", match: [] },
+  { id: "tipps", h: "/meine-tipps", t: "Meine Tipps", ic: "tipps", match: ["/merkliste"] },
+  { id: "analysen", h: "/analysen", t: "Analysen", ic: "analysen", match: ["/bilanz", "/rueckblick", "/value", "/chat", "/scheine"] },
+  { id: "community", h: "/community", t: "Community", ic: "community", match: ["/tippspiel"] },
+  { id: "profil", h: "/profil", t: "Profil", ic: "profil", match: ["/einstellungen", "/rechtliches", "/news", "/premium", "/funktionen", "/host", "/admin"] },
+];
+/** Die fünf unteren Ziele auf dem Handy. Live, Ligen und News stehen im Menü und in Heute. */
+export const TAB_IDS = ["heute", "tipps", "analysen", "community", "profil"] as const;
+export const TABS = TAB_IDS.map((id) => AREAS.find((a) => a.id === id)!);
+const under = (p: string, h: string) => p === h || p.startsWith(h + "/");
+/** Aktiver Bereich zu einem Pfad. Eigene Adresse geht vor Zuordnung, damit "/news" (Datenquellen) nicht "News" aktiviert. */
+export function activeArea(path: string): string {
+  const own = AREAS.find((a) => (a.h === "/" ? path === "/" : under(path, a.h)));
+  return (own ?? AREAS.find((a) => a.match.some((m) => under(path, m))))?.id ?? "heute";
+}
+export type MoreLink = { h: string; t: string; ic: string; hostOnly?: boolean; guestOk?: boolean };
+export const MORE: MoreLink[] = [
+  { h: "/demo", t: "Demo-Sportabend", ic: "vier", guestOk: true }, { h: "/premium", t: "Free und Premium", ic: "krone", guestOk: true }, { h: "/einstellungen", t: "Einstellungen", ic: "zahnrad" },
+  { h: "/news", t: "Datenquellen", ic: "info", guestOk: true }, { h: "/rechtliches", t: "Rechtliches", ic: "info", guestOk: true },
+  { h: "/host", t: "Host-Übersicht", ic: "schloss", hostOnly: true }, { h: "/admin", t: "Geräte freigeben", ic: "schloss", hostOnly: true },
+];
+const TOP = ["ger.1", "ger.2", "ger.3", "eng.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "uefa.europa", "ger.dfb_pokal"];
+const sportOf = (slug: string): SportKey => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : "fussball"; };
+export type LeagueGroup = { sport: SportKey; label: string; top: { slug: string; name: string; country: string }[]; rest: { slug: string; name: string; country: string }[] };
+/** Wettbewerbe als klar gegliederte Gruppen je Sportart. Sportarten ohne angebundene Wettbewerbe erscheinen mit leerer Liste (sie bleiben sichtbar). */
+export function leagueGroups(): LeagueGroup[] {
+  const of = (sp: SportKey) => LEAGUES.filter((l) => sportOf(l.slug) === sp).map((l) => ({ slug: l.slug, name: l.name, country: l.country }));
+  return SPORTS.map((s) => { const all = of(s.key), top = s.key === "fussball" ? TOP.map((t) => all.find((l) => l.slug === t)).filter((x): x is NonNullable<typeof x> => !!x) : all; return { sport: s.key, label: s.label, top, rest: all.filter((l) => !top.includes(l)) }; });
 }

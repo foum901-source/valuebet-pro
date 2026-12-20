@@ -1,14 +1,14 @@
 import Link from "next/link";
 import Age from "@/components/Age";
 import { deNewsStamped } from "@/lib/providers/rss";
-/** Drei aktuelle deutsche Meldungen mit Bild auf der Startseite. Fällt die Quelle aus, erscheint nichts (kein Platzhalter-Inhalt). */
+/** Drei aktuelle Meldungen als kompakte Zeilen am Ende des Sporttags. Sie verdrängen die Ergebnisliste nicht und entfallen im Live-Filter. Fällt die Quelle aus, erscheint nichts. */
 export default async function NewsStrip() {
   let items: Awaited<ReturnType<typeof deNewsStamped>>["items"] = [];
   try { items = (await deNewsStamped()).items; } catch { return null; }
   const pick = [...items.filter((n) => n.image).slice(0, 3), ...items.filter((n) => !n.image)].slice(0, 3);
   if (!pick.length) return null;
-  return (<section aria-label="Fußball-News aus Deutschland"><div className="row"><h2>Fußball-News</h2><Link href="/nachrichten?l=de" className="more">Alle News ›</Link></div>
-    <div className="newsstrip">{pick.map((n) => (<a key={n.id} href={n.url} target="_blank" rel="noopener noreferrer" className="card news">
-      {n.image && <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="newsimg" />}
-      <b className="newsh">{n.headline}</b><div className="row mu newst"><span>Quelle: {n.source}</span><Age iso={n.published} label="" /></div></a>))}</div></section>);
+  return (<section className="v-blk" aria-label="Nachrichten"><div className="v-blk-h">Nachrichten<Link href="/nachrichten" className="n" style={{ color: "var(--pk)", fontWeight: 600 }}>Alle ansehen</Link></div>
+    {pick.map((n) => (<a key={n.id} href={n.url} target="_blank" rel="noopener noreferrer" className="v-newsrow">
+      {n.image && <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" width={64} height={44} />}
+      <span><b>{n.headline}</b><small>{n.source} · <Age iso={n.published} label="" /></small></span></a>))}</section>);
 }

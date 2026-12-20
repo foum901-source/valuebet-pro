@@ -1,4 +1,5 @@
 import { Top, Badge } from "@/components/Ui";
+import AnalyseNav from "@/components/AnalyseNav";
 import { dbReady } from "@/lib/db";
 import { loadWeek } from "@/lib/rueckblickdata";
 import { loadScored } from "@/lib/ranking";
@@ -17,7 +18,7 @@ export default async function Rueckblick() {
     top = rows.map((r) => ({ nick: nicks.get(r.device_id) ?? "Gast", points: r.points, tier: tierName(levelOf(total.find((t) => t.device_id === r.device_id)?.points ?? 0).level) }));
   } catch (e) { err = (e as Error).message; }
   return (<>
-    <Top />
+    <Top /><AnalyseNav cur="rueckblick" />
     <div className="hero"><small>Wochenrückblick</small><h1>{w ? `${de(w.from)} bis ${de(w.to)}` : "Die letzte Woche"}</h1><p>Was das Modell richtig und falsch hatte, die größte Überraschung und die besten Tipper.</p></div>
     {err && <div className="note"><Badge t="NICHT VERFÜGBAR" /> {err}</div>}
     {w && w.n === 0 && <div className="note">In diesem Zeitraum gibt es noch keine ausgewerteten Vorhersagen. Der Rückblick füllt sich, sobald Spiele nach Abpfiff ausgewertet wurden.</div>}

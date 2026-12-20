@@ -8,11 +8,13 @@ export function phi(x: number): number {
   return x >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
 }
 /** leagueAvg = durchschnittliche Punkte eines Teams pro Spiel. Rückgabe: erwartete Punkte, Siegwahrscheinlichkeit Heim (Verlängerung eingerechnet, kein Unentschieden). */
-export function basketball(home: PointsTable, away: PointsTable, leagueAvg: number) {
+/** neutral = Spiel an neutralem Ort (laut Quelle): dann gibt es keinen Heimbonus, die erstgenannte Mannschaft ist nur formal "Heim". */
+export function basketball(home: PointsTable, away: PointsTable, leagueAvg: number, neutral = false) {
+  const adv = neutral ? 0 : ADV;
   const rate = (p: number, gp: number) => (p + SHRINK * leagueAvg) / (gp + SHRINK);
   const offH = rate(home.gf, home.gp), defH = rate(home.ga, home.gp), offA = rate(away.gf, away.gp), defA = rate(away.ga, away.gp);
-  const eh = leagueAvg + (offH - leagueAvg) + (defA - leagueAvg) + ADV / 2;
-  const ea = leagueAvg + (offA - leagueAvg) + (defH - leagueAvg) - ADV / 2;
+  const eh = leagueAvg + (offH - leagueAvg) + (defA - leagueAvg) + adv / 2;
+  const ea = leagueAvg + (offA - leagueAvg) + (defH - leagueAvg) - adv / 2;
   const sample = Math.min(home.gp, away.gp), pHome = phi((eh - ea) / SIGMA);
-  return { eh, ea, margin: eh - ea, total: eh + ea, pHome, pAway: 1 - pHome, sample, quality: sample >= 20 ? "gut" : sample >= 10 ? "mittel" : "niedrig" } as const;
+  return { eh, ea, margin: eh - ea, total: eh + ea, pHome, pAway: 1 - pHome, sample, neutral, quality: sample >= 20 ? "gut" : sample >= 10 ? "mittel" : "niedrig" } as const;
 }

@@ -1,10 +1,15 @@
-// ESPN-Provider (inoffizielle, öffentliche Endpunkte). STATUS: Code geschrieben, live NICHT getestet (Testumgebung hat ESPN gesperrt).
+// ESPN-Provider (inoffizielle, öffentliche Endpunkte). STATUS: Die Tagesliste (Scoreboard) wurde am 19./20.12.2026 an echten Antworten geprüft (Fußball, NBA, NHL; siehe espnParse.ts).
+// Aufstellungen und Spielplan sind weiterhin nur als Annahme umgesetzt. Die Testumgebung erreicht ESPN nicht direkt; lokale Tests laufen gegen tools/mock-espn.mjs.
 import { LEAGUES, type League } from "../leagues";
 export { LEAGUES, type League };
 export const sportPath = (slug: string) => LEAGUES.find((l) => l.slug === slug)?.sport ?? `soccer/${slug}`;
-export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeTop?: Scorer; awayTop?: Scorer };
+import { parseEvents, parseLines, parseStats, parseStatus, parseText, type MatchEvent, type TeamStat } from "./espnParse";
+export type { MatchEvent, TeamStat };
+/** Die Felder ab homeId sind Zusatzangaben der Tagesliste. Fehlen sie in der Quelle, bleiben sie undefined. */
+export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; /** Zeit des tatsächlichen Abrufs bei der Quelle. Fehlt sie, ist das Alter des Stands unbekannt. */ asOf?: string; /** Die Quelle meldet das Spiel ausdrücklich als abgeschlossen (true) oder nicht (false). */ done?: boolean; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeTop?: Scorer; awayTop?: Scorer;
+  homeId?: string; awayId?: string; period?: number; sname?: string; detail?: string; neutral?: boolean; venue?: string; lines?: { home: number[]; away: number[] }; events?: MatchEvent[]; stats?: TeamStat[] };
 export type Scorer = { name: string; goals: number };
-export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
+export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; logo?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
 import { isOpenLiga, openLigaDay, openLigaTable } from "./openliga";
 import { count, espnScore, tableStats } from "./stats";
 const B = process.env.ESPN_BASE ?? "https://site.api.espn.com/apis"; // ESPN_BASE nur für lokale Tests mit tools/mock-espn.mjs
@@ -15,7 +20,7 @@ async function getJson(url: string, revalidate: number) {
 }
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replaceAll("-", "");
 /** Die Tage ab heute (ESPN nimmt nur einzelne Tage an, keinen Bereich). */
-export const nextDays = (n = 7) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + i * 86400e3)));
+export const nextDays = (n = 7, from = 0) => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() + (i + from) * 86400e3)));
 const top = (c: any): Scorer | undefined => {
   const l = Array.isArray(c?.leaders) ? c.leaders.find((x: any) => x?.name === "goals")?.leaders?.[0] : undefined;
   const goals = count(l?.value);
@@ -24,7 +29,7 @@ const top = (c: any): Scorer | undefined => {
 export async function scoreboardDay(slug: string, date: string, revalidate = 600): Promise<RawMatch[]> {
   if (isOpenLiga(slug)) return openLigaDay(slug, date, revalidate);
   const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, revalidate);
-  const out: RawMatch[] = [];
+  const out: RawMatch[] = [], sp = sportPath(slug), kind = sp.startsWith("basketball") ? "basketball" : sp.startsWith("hockey") ? "hockey" : "soccer";
   for (const ev of Array.isArray(j?.events) ? j.events : []) {
     const c = ev?.competitions?.[0];
     if (!Array.isArray(c?.competitors)) continue;
@@ -32,10 +37,14 @@ export async function scoreboardDay(slug: string, date: string, revalidate = 600
     if (!h?.team?.displayName || !a?.team?.displayName) continue;
     const state = ev.status?.type?.state;
     const hasScore = state === "in" || (state === "post" && ev.status.type.completed !== false);
+    const homeId = h.team?.id != null ? String(h.team.id) : undefined, awayId = a.team?.id != null ? String(a.team.id) : undefined;
+    const lh = hasScore ? parseLines(h) : undefined, la = hasScore ? parseLines(a) : undefined, events = hasScore && kind === "soccer" ? parseEvents(c, homeId, awayId) : [], stats = hasScore ? parseStats(h, a, kind) : [];
     out.push({ id: `${slug}:${ev.id}`, slug, home: h.team?.displayName, away: a.team?.displayName, kickoff: ev.date,
       state: state === "in" || state === "post" ? state : "pre", clock: ev.status?.displayClock,
       homeScore: hasScore ? espnScore(h.score) : undefined, awayScore: hasScore ? espnScore(a.score) : undefined,
-      homeLogo: h.team?.logo, awayLogo: a.team?.logo, homeTop: top(h), awayTop: top(a) });
+      homeLogo: safeImage(h.team?.logo) || undefined, awayLogo: safeImage(a.team?.logo) || undefined, homeTop: top(h), awayTop: top(a),
+      homeId, awayId, ...parseStatus(ev), neutral: c.neutralSite === true ? true : undefined, venue: parseText(c.venue?.fullName, 60) || undefined,
+      lines: lh && la && lh.length === la.length ? { home: lh, away: la } : undefined, events: events.length ? events : undefined, stats: stats.length ? stats : undefined });
   }
   return out;
 }
@@ -50,19 +59,21 @@ export async function standings(slug: string): Promise<Standing[]> {
     // NBA liefert kein gamesPlayed: Spiele = Siege + Niederlagen (nur wenn beide vorhanden).
     const w = count(s("wins")), l = count(s("losses")), gp = s("gamesPlayed") ?? (sportPath(slug).startsWith("basketball/") && w !== undefined && l !== undefined ? w + l : undefined);
     const stats = tableStats({ gp, gf: s("pointsFor"), ga: s("pointsAgainst"), pts: s("points"), w: s("wins"), d: s("ties"), l: s("losses") });
-    if (stats) out.push({ team: e.team.displayName, id: e.team.id ? String(e.team.id) : undefined, rank: count(s("rank")) || undefined, ...stats });
+    if (stats) out.push({ team: e.team.displayName, id: e.team.id ? String(e.team.id) : undefined, logo: safeImage(e.team.logos?.[0]?.href) || undefined, rank: count(s("rank")) || undefined, ...stats });
   }
   return out;
 }
 
-/** Spiele der nächsten Tage. Einzelne fehlgeschlagene Tage werden übersprungen, nur wenn alle scheitern, gibt es einen Fehler. */
-export async function scoreboard(slug: string, days = 7): Promise<RawMatch[]> {
-  const res = await Promise.allSettled(nextDays(days).map((d) => scoreboardDay(slug, d)));
-  const ok = res.filter((r): r is PromiseFulfilledResult<RawMatch[]> => r.status === "fulfilled");
+/** Spiele mehrerer Tage mit der echten Abrufzeit je Spiel (asOf). Einzelne fehlgeschlagene Tage werden übersprungen und gezählt; nur wenn alle scheitern, gibt es einen Fehler. */
+export async function scoreboardRange(slug: string, days = 7, from = 0): Promise<{ matches: RawMatch[]; failedDays: number }> {
+  const res = await Promise.allSettled(nextDays(days, from).map((d) => scoreboardDayStamped(slug, d)));
+  const ok = res.filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof scoreboardDayStamped>>> => r.status === "fulfilled");
   if (!ok.length) throw new Error((res[0] as PromiseRejectedResult).reason?.message ?? "nicht erreichbar");
   const seen = new Set<string>();
-  return ok.flatMap((r) => r.value).filter((m) => !seen.has(m.id) && !!seen.add(m.id));
+  return { matches: ok.flatMap((r) => r.value.matches.map((m) => ({ ...m, asOf: r.value.fetchedAt }))).filter((m) => !seen.has(m.id) && !!seen.add(m.id)), failedDays: res.length - ok.length };
 }
+/** Wie scoreboardRange, ohne die Zahl der ausgefallenen Tage. */
+export async function scoreboard(slug: string, days = 7, from = 0): Promise<RawMatch[]> { return (await scoreboardRange(slug, days, from)).matches; }
 
 // ---- News und Aufstellungen -------------------------------------------------
 // News-Struktur am 19.12.2026 live über ESPN geprüft (Felder: headline, published, links.web.href, byline).
@@ -119,5 +130,8 @@ import { parseSchedule } from "../formh2h";
 /** Spielplan einer Mannschaft (diese Saison), mit echter Abrufzeit. Nur Zahlen-IDs werden angefragt. */
 export const scheduleStamped = unstable_cache(async (slug: string, teamId: string) => ({ games: /^\d{1,8}$/.test(teamId) ? parseSchedule(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/teams/${teamId}/schedule`, 0)) : [], fetchedAt: new Date().toISOString() }), ["espn-schedule-stamped"], { revalidate: 3600 });
 
+/** Tagesstand mit echter Abrufzeit, 10 Minuten zwischengespeichert. Wird ein älterer Stand ausgeliefert (zum Beispiel nach langer Pause ohne Besucher),
+ *  bleibt fetchedAt die Zeit des tatsächlichen Abrufs. So kann die Oberfläche das wahre Alter zeigen und nichts als frisch ausgeben, was es nicht ist. */
+export const scoreboardDayStamped = unstable_cache(async (slug: string, date: string) => ({ matches: await scoreboardDay(slug, date, 0), fetchedAt: new Date().toISOString() }), ["espn-scoreboard-day"], { revalidate: 600 });
 /** Frischer Tagesstand für Live-Abfragen: 10 Sekunden gemerkt und von allen Nutzern geteilt, damit der Anbieter nicht pro Nutzer gefragt wird. */
 export const scoreboardDayLive = unstable_cache(async (slug: string, date: string) => ({ matches: await scoreboardDay(slug, date, 0), fetchedAt: new Date().toISOString() }), ["espn-scoreboard-live"], { revalidate: 10 });
