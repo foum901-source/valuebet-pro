@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, deviceByToken, active } from "@/lib/auth";
+import { isPublicPath, previewOn } from "@/lib/publicPreview";
 // Alles außer der Zugangsseite braucht ein freigegebenes Gerät. Antwort wird 30 s gemerkt, Sperren wirken also nach spätestens 30 s.
 const cache = new Map<string, { ok: boolean; t: number }>();
 export async function middleware(req: NextRequest) {
+  // Nur wenn der Besitzer PUBLIC_PREVIEW=1 in Vercel setzt. Standard: aus, dann ändert sich nichts.
+  if (previewOn(process.env.PUBLIC_PREVIEW) && isPublicPath(req.nextUrl.pathname, req.method)) return NextResponse.next();
   const token = req.cookies.get(COOKIE)?.value ?? "";
   const hit = cache.get(token);
   let ok = hit && Date.now() - hit.t < 30000 ? hit.ok : undefined;
