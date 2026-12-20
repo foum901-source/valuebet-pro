@@ -1,7 +1,7 @@
 # Projektstatus ValueBet Pro (Tipster)
 
 ## V5-Umbau (20.12.2026)
-Großer Umbau des sichtbaren Produkts auf dem Branch `v5-redesign`. Stand je Anforderung, Belege und offene Punkte: `docs/V5_STATUS.md`. Designwerte: `docs/DESIGN_SYSTEM.md`. Lokale Abläufe: `tools/e2e/`.
+Großer Umbau des sichtbaren Produkts. Seit 20.12.2026 um 17:48 UTC auf `main` (Pull Request 1 „ValueBet Review“, Merge-Commit `815cc54`) und über `valuebet-pro-u1wo` ausgeliefert. In Produktion geprüft: Gäste landen auf `/zugang`. Nicht geprüft: die App hinter der Gerätefreigabe mit echten Daten. Kurzer Stand: `docs/FORTSCHRITT.md`. Stand je Anforderung, Belege und offene Punkte: `docs/V5_STATUS.md`. Designwerte: `docs/DESIGN_SYSTEM.md`. Lokale Abläufe: `tools/e2e/`.
 Die Domain maisonsone.com hängt seit 20.12.2026 am Projekt `valuebet-pro-u1wo`. Die öffentliche Vorschau bleibt aus, bis Noah `PUBLIC_PREVIEW=1` selbst setzt.
 Alles Weitere in dieser Datei ist älter (Stand 19.12.2026).
 

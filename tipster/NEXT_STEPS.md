@@ -5,10 +5,12 @@ Noah:
 1. Die App auf iPad und iPhone ansehen und sagen, was nicht passt.
 2. Namen festlegen (sichtbarer Name steht in `lib/brand.ts`).
 3. Vor jeder Veröffentlichung: Anwalt (18+, Glücksspiel- und Werberecht, Datenschutz, Nutzungsbedingungen der Datenquellen, Bildrechte für Wappen, Marke).
+4. Vercel: Am Repository hängen drei Projekte. Jeder Push baut `valuebet-pro-u1wo` und `valuebet-pro-g8x8`, auch Branches. `g8x8` vom Repository trennen, wenn es nicht gebraucht wird (Settings, Git). Das halbiert die Builds.
 Claude, in dieser Reihenfolge und jeweils erst nach Noahs Ja, wo Kosten oder neue Zugänge entstehen:
 1. Rückmeldungen vom echten Gerät einarbeiten.
 2. Etappe 2 aus `docs/V5_STATUS.md`: F09, F10, danach F11 und F13.
 3. Datenquelle für Kampfsport prüfen (Anbieter, Rechte, Kosten) und Noah vorlegen.
+4. Härtung, mit dem nächsten Paket: Ausnahme für Adressen mit Bildendung aus der Seitensperre nehmen (`middleware.ts`, mit Test). `/api/zugang/status` gibt bei einem Fehler den rohen Fehlertext aus, das durch eine feste Meldung ersetzen.
 Der Rest dieser Datei ist älter (Stand 19.12.2026).
 
 ## Noah (nicht dringend)
