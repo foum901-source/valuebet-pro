@@ -1,7 +1,8 @@
 # Naechste Schritte
 
-## Nach dem V5-Umbau (Stand 20.12.2026)
+## Nach V6.1 (Stand 20.12.2026 abends)
 Noah:
+0. Masterprompt-Datei V6.1 schicken (sie hing nicht an der Nachricht). Entscheiden, wie es mit der KI-Kurzfassung weitergeht (`docs/V6_STATUS.md`).
 1. Die App auf iPad und iPhone ansehen und sagen, was nicht passt.
 2. Namen festlegen (sichtbarer Name steht in `lib/brand.ts`).
 3. Vor jeder Veröffentlichung: Anwalt (18+, Glücksspiel- und Werberecht, Datenschutz, Nutzungsbedingungen der Datenquellen, Bildrechte für Wappen, Marke).
@@ -10,7 +11,9 @@ Claude, in dieser Reihenfolge und jeweils erst nach Noahs Ja, wo Kosten oder neu
 1. Rückmeldungen vom echten Gerät einarbeiten.
 2. Etappe 2 aus `docs/V5_STATUS.md`: F09, F10, danach F11 und F13.
 3. Datenquelle für Kampfsport prüfen (Anbieter, Rechte, Kosten) und Noah vorlegen.
-4. Härtung, mit dem nächsten Paket: Ausnahme für Adressen mit Bildendung aus der Seitensperre nehmen (`middleware.ts`, mit Test). `/api/zugang/status` gibt bei einem Fehler den rohen Fehlertext aus, das durch eine feste Meldung ersetzen.
+4. V6.1 mit der Masterprompt-Datei abgleichen, sobald sie da ist.
+4a. Wechsel ohne Ladezustand auf echten Geräten beobachten (Safari, installierte App). Wenn der erste Aufbau spürbar lange leer bleibt: Dauer messen, dann entscheiden. Keine `loading.tsx` zurückbringen (`tests/v6-navigation.test.ts`).
+5. Härtung, mit dem nächsten Paket: Ausnahme für Adressen mit Bildendung aus der Seitensperre nehmen (`middleware.ts`, mit Test und Sicherheitsprüfung). Seit V6.1 zeigen solche Adressen ohne Freigabe keinen App-Rahmen mehr, die Ausnahme selbst besteht noch. `/api/zugang/status` gibt bei einem Fehler den rohen Fehlertext aus, das durch eine feste Meldung ersetzen.
 Der Rest dieser Datei ist älter (Stand 19.12.2026).
 
 ## Noah (nicht dringend)

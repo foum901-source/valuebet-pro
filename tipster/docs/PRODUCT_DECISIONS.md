@@ -5,7 +5,7 @@ Quelle: Masterprompt des Eigentümers im Chat. Diese Datei ist die dauerhafte Re
 | # | Entscheidung | Umsetzung / Grenzen |
 |---|---|---|
 | 01 | JA – Meine Tipps | Eigener Bereich. Spiel nur durch Glocke hinzufügbar, ohne Tipp. Favoriten, Benachrichtigungen und echte Tipps getrennt speichern. |
-| 02 | NEIN – Sportarten dauerhaft ausblenden | Nur temporäre Filter. |
+| 02 | NEIN – Sportarten dauerhaft ausblenden | Nur temporäre Filter. Geändert am 20.12.2026 durch V6.1, siehe unten. |
 | 03 | NEIN – TV und Streaming | Keine Sender, Streaminganbieter oder Direktlinks. |
 | 04 | JA – Multiview | iPad und Desktop, bis zu 4 Live-Events, anpassbar, mit Echtzeit-Ständen, Statistiken, Ereignissen. |
 | 05 | NEIN – Verzögerte Benachrichtigungen | Keine einstellbare Verzögerung. |
@@ -30,3 +30,11 @@ Quelle: Masterprompt des Eigentümers im Chat. Diese Datei ist die dauerhafte Re
 - Keine bestehenden Nutzerdaten löschen. Keine erfundenen Daten, APIs oder Veranstaltungen.
 - Keine Wettberatung, keine Erfolgsgarantien. Modelle ohne Validierung bleiben gekennzeichnet und aus offiziellen Bilanzen ausgeschlossen.
 - Rechtliche Prüfung durch Fachanwalt vor Veröffentlichung/Werbung (Glücksspielrecht, 18+, Werbung, Datenschutz, Nutzerinhalte, Lizenzen z. B. OpenLigaDB/ODbL, Preise, Punkte-Shop).
+
+## Ergänzung V6.1 (von Noah am 2026-12-20 abends festgelegt)
+- Persönliche Sportauswahl für die ganze App: eine, mehrere oder alle Sportarten. Überall stehen zuerst nur die eigenen Sportarten, ein Schalter zeigt sofort den Rest, ohne die Auswahl zu ändern. Das ersetzt Entscheidung 02 in diesem Punkt. Es bleibt dabei: Jede Sportart ist mit einem Tipp erreichbar, und was jemand selbst gemerkt hat, bleibt immer sichtbar.
+- Die App fragt beim ersten Öffnen einmal nach den Sportarten, überspringbar, vorausgewählt sind alle.
+- Nachrichten öffnen zuerst in der App. Quelle und Datenstand sind immer sichtbar.
+- Eine fremde Webseite öffnet sich nur nach ausdrücklicher Bestätigung.
+- KI-Kurzfassung für Nachrichten gewünscht, aber erst nach Klärung der Rechte. Stand 20.12.2026: nicht geklärt, deshalb nicht gebaut (`docs/V6_STATUS.md`).
+- V6.1 geht direkt nach `main`, ein Push nach grünen Prüfungen.

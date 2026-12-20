@@ -82,3 +82,11 @@ Touchziele sind mindestens 44×44 px. Bewegung ist sparsam und wird bei „Beweg
 - Vereinswappen kommen direkt von der Datenquelle und sind nur für freigegebene Geräte eingeschaltet (`lib/media.ts`). Für die öffentliche Vorschau bleiben Monogramme, bis die Bildrechte geklärt sind. Der Schalter dafür ist `TEAM_LOGOS=1`.
 - Nachrichtenbilder kommen nur von den zugelassenen Hosts der jeweiligen Quelle.
 - Eigene Fotografie gibt es nicht.
+
+## Ergänzung V6.1
+- Sportleiste (Heute, Live, Nachrichten): erster Eintrag „Auswahl“ mit feiner Trennlinie, danach „Meine“ und „Alle“ (Heute, Live) oder die Sportarten und ein Schalter am Ende (Nachrichten). Aktiv ist der schräge Balken in Himbeerpink wie bisher.
+- Dialoge (`.v-dlg`): schmal von unten mit runden oberen Ecken, breit als Karte in der Mitte. Titel in der Display-Schrift, zwei Knöpfe nebeneinander, links der ruhige, rechts der Hauptknopf. Mindesthöhe der Knöpfe 48 px.
+- Auswahlfelder (`.v-pk`): Icon in der Farbe der Sportart, Name, Kreis rechts. Gewählt: Rand in Himbeerpink, Fläche in Flieder, Haken im Kreis. Sportarten ohne Daten tragen den Zusatz „nur Demo“.
+- Leseansicht (`.v-read`): Bild oben, Zeile mit Sportart, Quelle und Zeit, Überschrift in der Display-Schrift, Kurztext in 16,5 px, darunter „Dazu in der App“ und der Knopf zur Quelle mit dem Zeichen für fremde Seiten.
+- Rückmeldung nach dem Antippen (`.v-pend`, in jedem Link): Der angetippte Eintrag der Navigation nimmt sofort die aktive Farbe an, der bisher aktive wird ruhig. Dauert das Laden länger als 150 ms, läuft ein 3 px hoher Balken in Himbeerpink: oben am Eintrag der unteren Navigation, rechts am Eintrag der Leiste, sonst am unteren Rand des Links. Bei reduzierter Bewegung steht der Balken still. Vorlesehilfen hören „Lädt“ aus einer festen Region im Layout. Einen grauen Platzhalter zwischen zwei Ansichten gibt es nicht mehr.
+- Breit stehen Liste und geöffnete Meldung nebeneinander. Der Aufmacher der Liste ist dann eine Textkarte, damit kein Bild doppelt erscheint.
