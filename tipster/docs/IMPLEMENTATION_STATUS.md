@@ -1,4 +1,10 @@
 # Umsetzungsstand (Branch `redesign`, Stand 2026-12-20)
+
+## V5-Umbau (Stand 2026-12-20, Branch `v5-redesign`)
+Der aktuelle Stand steht in `docs/V5_STATUS.md` (je Kennung D01–D04, V01–V10, F01–F20, X01–X15 mit Beleg und offenen Punkten), das Aussehen in `docs/DESIGN_SYSTEM.md`.
+Kurz: neue Startseite Heute, neue Navigation, Live-Zentrale mit bis zu vier Feldern, neues Match Center, Ligen mit 30-Tage-Spielplan und Vereinsprofil, Nachrichten mit Aufmacher, Meine Tipps als Tagesplan, Analysen neu, Demo-Sportabend und Demo-Kampfabend für die Sportarten ohne Datenquelle.
+Die Abschnitte darunter beschreiben ältere Stände und gelten nur noch, wo V5 nichts anderes sagt.
+
 Erledigt und geprüft (Typecheck, Tests, Build, Screenshots mit Demo-Daten):
 - Öffentliche Vorschau: Schalter, Allowlist, Gast-Erkennung, Gast-Hinweis statt Chat/Kommentare/Abstimmung/Tippspiel/Glocke/Umfrage/Teilen-Karte.
 - Designsystem 2 (Farben, Serif-Überschriften, flache Karten), neue Navigation (5 Punkte), Seiten Live/Meine Tipps/Entdecken/Profil, 404-Seite, iPad zweispaltig, Desktop mit Seitenleiste.
