@@ -49,7 +49,7 @@ describe("ESPN MMA (UFC, PFL)", () => {
     expect(sportOfSlug("ufc")).toBe("mma"); expect(sportOfSlug("pfl")).toBe("mma");
     const e = toEv({ ...ms[1], league: "UFC" }, "2026-12-21T12:00:00Z");
     expect(e).toMatchObject({ sport: "mma", state: "post", won: "b", note: "Tafa gewinnt durch KO/TKO · Runde 1, 3:54", sub: "UFC 335 · Catchweight · 3 Runden" });
-    expect(e.a.score).toBeNull(); expect(winner(e)).toBe("b");
+    expect(e.a.score).toBeNull(); expect(winner(e)).toBe("b"); expect(toEv({ ...ms[0], league: "UFC" }, "x").rec).toEqual(["20-16-0", "8-2-0"]);
     expect(winner(toEv({ ...ms[2], league: "UFC" }, "2026-12-21T12:00:00Z"))).toBeNull();
   });
   it("Hilfen", () => {

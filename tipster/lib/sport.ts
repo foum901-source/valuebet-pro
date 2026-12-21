@@ -36,6 +36,8 @@ export type Ev = {
   tipp?: boolean;
   /** Kurze Meldung zum Event: letzte Änderung ("66' Tor Ouattara") oder Hinweis ("Startelf bestätigt · zwei Änderungen") */
   note?: string;
+  /** Kampfbilanzen laut Quelle (Siege-Niederlagen-Unentschieden), nur Kampfsport */
+  rec?: [string | undefined, string | undefined];
   /** Sieger laut Quelle (Einzelsportarten, nach Ende). null: ohne Sieger */
   won?: "a" | "b" | null;
   /** Kampfposition auf der Fightcard (1 = erster Kampf) */
