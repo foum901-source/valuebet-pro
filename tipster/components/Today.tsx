@@ -1,4 +1,5 @@
 "use client";
+import { SportArt } from "@/components/SportArt";
 import Link from "@/components/Link";
 import { NudgeWhile } from "@/components/Pending";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -119,8 +120,8 @@ export default function Today({ events, tz, nowIso, base, day, days, title, date
       <div className="v-sports" role="group" aria-label="Sportart">
         <EditSportsChip label={mine ? `Meine Sportarten ändern (${mineLabel(mine)})` : "Meine Sportarten wählen"} />
         {mine && <button type="button" aria-pressed={!all && sport === "alle"} className={`v-sp${!all && sport === "alle" ? " on" : ""}`} data-scope="meine" title={`Meine Sportarten: ${mineLabel(mine)}`} onClick={() => pickScope(false)}><SIcon n="profil" />Meine</button>}
-        <button type="button" aria-pressed={wideScope && sport === "alle"} className={`v-sp${wideScope && sport === "alle" ? " on" : ""}`} data-scope="alle" data-sport="alle" onClick={() => pickScope(true)}><SIcon n="alle" />Alle</button>
-        {(mine && !all && vis.length === 1 ? [] : vis).map((k) => <button key={k} type="button" aria-pressed={sport === k} className={`v-sp${sport === k ? " on" : ""}`} data-sport={k} onClick={() => pickSport(k)}><SIcon n={k} />{sportLabel(k)}</button>)}</div>
+        <button type="button" aria-pressed={wideScope && sport === "alle"} className={`v-sp${wideScope && sport === "alle" ? " on" : ""}`} data-scope="alle" data-sport="alle" onClick={() => pickScope(true)}><SportArt s="alle" />Alle</button>
+        {(mine && !all && vis.length === 1 ? [] : vis).map((k) => <button key={k} type="button" aria-pressed={sport === k} className={`v-sp${sport === k ? " on" : ""}`} data-sport={k} onClick={() => pickSport(k)}><SportArt s={k} />{sportLabel(k)}</button>)}</div>
       <div className="v-filters">
         {!lockLive && <div className="v-sw" role="group" aria-label="Ansicht">
           <button type="button" className={view === "alle" ? "on" : ""} aria-pressed={view === "alle"} onClick={() => pickView("alle")}>Alle <i>{cnt.all}</i></button>

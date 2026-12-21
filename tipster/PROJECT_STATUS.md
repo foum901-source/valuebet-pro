@@ -1,5 +1,8 @@
 # Projektstatus ValueBet Pro (Tipster)
 
+## V7 bis V7.3 (21.12.2026)
+Soziales Sportnetzwerk, Gruppen, Moderation, Creator, Fan Credits, PRO-AI-Seite (ohne Zahlung), Analysen-Einstieg, Glocke mit echten Zuständen, farbige Sport-Symbole. Beide Datenbank-Erweiterungen mit Noahs Ja eingespielt. Stand, Reviews, Prüfungen und Entscheidungen: `docs/V7_STATUS.md`, Funktionsliste: `docs/FEATURE_AUDIT.md`.
+
 ## V6.2 (21.12.2026)
 Verbindliche Korrektur in zehn Punkten, Stand und Belege in `docs/V62_STATUS.md`. Wartet auf Noah: Datenbank-Ergänzung für Antworten und Reaktionen auf Kommentare.
 

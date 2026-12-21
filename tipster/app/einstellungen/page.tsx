@@ -9,7 +9,7 @@ export default function Einstellungen() {
     <h2>Meine Sportarten</h2><div className="v-links"><MySportsLink /></div>
     <div className="v-src" style={{ marginBottom: 12 }}>Heute, Live, Ligen und Nachrichten zeigen zuerst nur diese Sportarten. Über „Alle“ bleibt jede Sportart mit einem Tipp erreichbar. Was du selbst gemerkt hast, bleibt immer sichtbar.</div>
     <h2>Erinnerungen und Endstände</h2><TelegramLink />
-    <div className="note" style={{ marginTop: 10 }}>Erinnerungen vor Anpfiff brauchen einen Zeitgeber, der alle paar Minuten die App aufruft. Das kostenlose Vercel-Paket erlaubt nur einen Aufruf pro Tag. Bis das eingerichtet ist, kommen Erinnerungen nicht pünktlich an. Die Glocke merkt sich das Spiel trotzdem in Meine Tipps.</div>
+    <div className="note" style={{ marginTop: 10 }}>Pünktliche Erinnerungen vor Anpfiff sind noch nicht eingeschaltet. Die Glocke merkt Events trotzdem in Meine Tipps; sobald die Zustellung läuft, zeigt die App das an der Glocke an.</div>
     <h2>Darstellung</h2><div className="scroll"><ThemeToggle /><SpoilerToggle /></div>
     <div className="v-src">Hell oder dunkel und der Spoiler-Schutz gelten nur für dieses Gerät. Uhrzeiten richten sich nach der Zeitzone deines Geräts.</div></>);
 }

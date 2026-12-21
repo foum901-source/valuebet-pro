@@ -132,3 +132,32 @@ export function describeMatch(m: Match): string {
   L.push("NICHT VORHANDEN: Aufstellung, Verletzungen, Rückennummern, Form der letzten Spiele, Ecken, Karten, Quoten.");
   return L.join("\n");
 }
+
+/** Spieltag (JJJJMMTT, UTC) aus einem Hinweis des Geräts, nur innerhalb des unterstützten Spielplans (gestern bis 31 Tage voraus). Sonst null. */
+export function actionDay(hint: unknown, nowMs = Date.now()): string | null {
+  if (typeof hint !== "string" || !/^\d{8}$/.test(hint)) return null;
+  const ms = Date.UTC(+hint.slice(0, 4), +hint.slice(4, 6) - 1, +hint.slice(6, 8));
+  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10).replaceAll("-", "") !== hint) return null;
+  const today = Date.UTC(new Date(nowMs).getUTCFullYear(), new Date(nowMs).getUTCMonth(), new Date(nowMs).getUTCDate());
+  return ms >= today - 864e5 && ms <= today + 31 * 864e5 ? hint : null;
+}
+/** Findet ein Spiel für eine Aktion (Tipp, Glocke). Der Tag kommt als Hinweis vom Gerät, das Spiel selbst und seine Anstoßzeit immer aus der Quelle.
+ *  Ohne gültigen Hinweis: die nächsten Tage (getToday). So funktionieren Tipp und Glocke auch für Spiele in 7, 14 oder 30 Tagen. */
+/** Fehler, wenn die Quelle nicht antwortet (statt "Spiel nicht gefunden"): Die Schnittstelle meldet dann 503 statt "nur vor Anpfiff". */
+export class SourceDown extends Error { constructor() { super("Quelle nicht erreichbar"); } }
+export async function findMatchForAction(id: string, dayHint: unknown, nowMs = Date.now()): Promise<Match | null> {
+  const day = actionDay(dayHint, nowMs);
+  let failed = false;
+  const tryGet = async (d: string) => { try { return await getMatch(id, d); } catch { failed = true; return null; } };
+  if (day) {
+    const next = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8)) + 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+    // getMatch prüft den Tag und den Vortag; der Folgetag deckt Zeitzonen ab, in denen der lokale Tag nach UTC beginnt.
+    const m = (await tryGet(day)) ?? (await tryGet(next));
+    if (m) return m;
+  }
+  const t = await getToday().catch(() => { failed = true; return null; });
+  const m = t?.matches.find((x) => x.id === id) ?? null;
+  const name = LEAGUES.find((l) => l.slug === id.split(":")[0])?.name;
+  if (!m && (failed || (!!name && (t?.errors ?? []).some((e) => e.startsWith(`${name}:`) && !/Tabelle/.test(e))))) throw new SourceDown();
+  return m;
+}

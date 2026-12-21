@@ -1,3 +1,4 @@
+import { SportArt } from "@/components/SportArt";
 import Link from "@/components/Link";
 import { cookies } from "next/headers";
 import { Top } from "@/components/Ui";
@@ -59,7 +60,7 @@ export default async function Nachrichten({ searchParams }: { searchParams: Prom
     {/* Sportleiste wie in Heute: zuerst die eigenen Sportarten mit Quelle, der letzte Eintrag schaltet zwischen "Alle" und "Nur meine" (ändert die Auswahl nicht). */}
     <nav className="v-sports" aria-label="Sportart">
       <EditSportsChip label={mine ? `Meine Sportarten ändern (${mineLabel(mine)})` : "Meine Sportarten wählen"} />
-      {chips.map((k) => <Link key={k} href={href(k)} prefetch={false} className={`v-sp${k === sport ? " on" : ""}`} aria-current={k === sport ? "page" : undefined} data-sport={k}><SIcon n={k} />{sportLabel(k)}</Link>)}
+      {chips.map((k) => <Link key={k} href={href(k)} prefetch={false} className={`v-sp${k === sport ? " on" : ""}`} aria-current={k === sport ? "page" : undefined} data-sport={k}><SportArt s={k} />{sportLabel(k)}</Link>)}
       {mine && <Link href={flipHref()} prefetch={false} scroll={false} className="v-sp" data-scope-flip="1">{all ? <><SIcon n="profil" />Nur meine</> : <><SIcon n="alle" />Alle</>}</Link>}</nav>
     {tabs.length > 1 && <div className="scroll" style={{ marginBottom: 12 }}>{tabs.map((t) => <Link key={t.id} href={href(sport, t.id)} prefetch={false} className={`pill ${t.id === tab.id ? "on" : ""}`} aria-current={t.id === tab.id ? "page" : undefined}>{t.label}</Link>)}</div>}
     {mine && !all && noNews.length > 0 && <div className="note" style={{ marginBottom: 8 }}>Für {list(noNews.map(sportLabel))} gibt es noch keine Nachrichtenquelle.</div>}

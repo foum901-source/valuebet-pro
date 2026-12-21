@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { LEAGUES, getLeague } from "@/lib/data";
+import { LEAGUES, getLeague, why } from "@/lib/data";
 import { standings } from "@/lib/providers/espn";
 import LeagueTable from "@/components/LeagueTable";
 import EventList from "@/components/EventList";
@@ -35,7 +35,7 @@ export default async function Liga({ params, searchParams }: { params: Promise<{
   if (!l) notFound();
   const showTable = tab === "tabelle", guest = await isGuest(), logos = logosOn(guest);
   let st: Awaited<ReturnType<typeof standings>> = [], stErr = "";
-  if (showTable && !l.cup) { try { st = await standings(slug); } catch (e) { stErr = (e as Error).message; } }
+  if (showTable && !l.cup) { try { st = await standings(slug); } catch (e) { stErr = why(e); } }
   return (<>
     <Top />
     <div className="hero" data-sport={sportOfSlug(slug)}><small style={{ display: "flex", alignItems: "center", gap: 6 }}><SIcon n={sportOfSlug(slug)} size={16} />{l.country}</small><h1>{l.name}</h1>{l.source && <p>Datenquelle: {l.source} (freie Community-Quelle, Live-Stand nur grob)</p>}</div>

@@ -22,11 +22,11 @@ export default function ChatDock() {
     setBusy(false);
   }
   return (<>
-    {open && <div className="dock" role="dialog" aria-label="Tipster-Bot">
-      <div className="dockh"><b>Tipster-Bot</b><button type="button" aria-label="Chat schließen" onClick={() => setOpen(false)}>×</button></div>
+    {open && <div className="dock" role="dialog" aria-label="ValueBet-Assistent">
+      <div className="dockh"><b>ValueBet-Assistent</b><button type="button" aria-label="Chat schließen" onClick={() => setOpen(false)}>×</button></div>
       <div className="dockm">{msgs.map((m, i) => <div key={i} className={`bub ${m.who}`}>{m.text}{m.quelle && <div className="mu">Quellenangabe der KI · {m.quelle}</div>}</div>)}{busy && <div className="bub bot">…</div>}<div ref={end} /></div>
       <div className="dockc"><input value={txt} maxLength={MAX} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Frage stellen" aria-label="Frage an den Tipster-Bot" /><button type="button" onClick={send} disabled={busy}>Senden</button></div>
     </div>}
-    <button type="button" className="dockb" aria-expanded={open} aria-label={open ? "Chat schließen" : "Tipster-Bot öffnen"} onClick={() => setOpen((o) => !o)}>{open ? "×" : "💬"}</button>
+    <button type="button" className="dockb" aria-expanded={open} aria-label={open ? "Chat schließen" : "ValueBet-Assistent öffnen"} onClick={() => setOpen((o) => !o)}>{open ? "×" : "💬"}</button>
   </>);
 }

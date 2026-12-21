@@ -1,3 +1,4 @@
+import { ActivityBadge } from "@/components/social/Activity";
 import { matchHref } from "@/lib/matchLink";
 import Link from "@/components/Link";
 import Refresh from "@/components/Refresh";
@@ -20,7 +21,7 @@ export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
 export const LogoMark = () => <Mark className="v-mark" />;
 /** Kopfzeile der Unterseiten: Zurück, Marke (nur schmal, breit steht sie in der Leiste), Datenstand und Menü. */
 export function Top({ updatedAt, refresh = "normal" }: { updatedAt?: string; refresh?: RefreshMode }) {
-  return <header className="v-bar"><Back /><Link href="/" className="brand" aria-label={`${BRAND.name}: zur Startseite`}><Mark className="" />{BRAND.name}</Link><span className="r"><Refresh at={updatedAt} mode={refresh} /><MenuButton /></span></header>;
+  return <header className="v-bar"><Back /><Link href="/" className="brand" aria-label={`${BRAND.name}: zur Startseite`}><Mark className="" />{BRAND.name}</Link><span className="r"><Refresh at={updatedAt} mode={refresh} /><ActivityBadge /><MenuButton /></span></header>;
 }
 export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {

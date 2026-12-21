@@ -1,6 +1,6 @@
 /** Auswertungen der Bilanz: Serie, Wettbewerbe, Monate, Verlauf, CSV. Reine Funktionen auf ausgewerteten Vorhersagen. */
 import { summarize, MIN_N, type Obs, type Summary } from "./metrics";
-export type BRow = { fixture_id: string; market: string; selection: string; model_prob: number; status: "gewonnen" | "verloren"; league: string; kickoff: string; home?: string; away?: string };
+export type BRow = { fixture_id: string; market: string; selection: string; model_prob: number; status: "gewonnen" | "verloren"; league: string; kickoff: string; home?: string; away?: string; settled_at?: string | null };
 const obs = (r: BRow[]): Obs[] => r.map((x) => ({ p: Number(x.model_prob), hit: x.status === "gewonnen" }));
 const t = (r: BRow) => Date.parse(r.kickoff);
 /** Pro Spiel zählt die wahrscheinlichste Ergebnis-Auswahl des Modells (1X2). Serie = Spiele in Folge, in denen sie stimmte. Nur Spiele mit Anstoßzeit. */

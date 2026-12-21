@@ -9,7 +9,8 @@ import { RecentTrack } from "@/components/Saved";
 import MatchFacts from "@/components/MatchFacts";
 import Bell from "@/components/Bell";
 import { LiveStamp } from "@/components/LiveScore";
-import { TipBox, Reactions, Comments } from "@/components/Social";
+import { TipBox, Reactions } from "@/components/Social";
+import MatchCommunity from "@/components/social/MatchCommunity";
 import MatchLive from "@/components/MatchLive";
 import AnalyseView from "@/components/AnalyseView";
 import { Tabs, type TabDef } from "@/components/Tabs";
@@ -53,7 +54,7 @@ export default async function Spiel({ params, searchParams }: { params: Promise<
     {running && !res && !isSoccer && <Box title="Spielabschnitte"><div className="mu">Die Quelle liefert für dieses Spiel keine Ergebnisse je Abschnitt.</div></Box>}
     <Box><KV k="Wettbewerb" v={`${m.league}${m.country ? ` · ${m.country}` : ""}`} />{m.venue && <KV k="Spielort" v={m.venue} />}{md?.ranks && <KV k="Tabelle" v={`Platz ${md.ranks.home} gegen Platz ${md.ranks.away} (von ${md.ranks.teams})`} />}<KV k="Datenquelle" v={source} /></Box>
     <LiveStamp />
-    {!guest && st === "pre" && <Bell fixture={m.id} />}
+    {!guest && st === "pre" && <Bell fixture={m.id} kickoff={m.kickoff} />}
     {isSoccer && <MatchFacts m={m} part="notiz" />}
   </> }];
   if (isSoccer || (m.stats?.length ?? 0) > 0) tabs.push({ key: "statistik", label: "Statistik", node: <>
@@ -64,7 +65,7 @@ export default async function Spiel({ params, searchParams }: { params: Promise<
   if (isSoccer) tabs.push({ key: "aufstellung", label: "Aufstellung", node: <>
     {source !== "ESPN" ? <div className="note"><Badge t="NICHT VERFÜGBAR" /> Für diesen Wettbewerb ist die Aufstellung nicht angebunden.</div>
       : lu ? <>{(["home", "away"] as const).map((k) => lu![k] && <div key={k} className="card"><b>{k === "home" ? m.home : m.away}{lu![k]!.formation ? ` · ${lu![k]!.formation}` : ""}</b><div className="mu" style={{ marginTop: 6 }}>{lu![k]!.starters.map((p) => `${p.no ? p.no + " " : ""}${p.name}${p.pos ? ` (${p.pos})` : ""}`).join(", ")}</div></div>)}
-        <div className="mu" style={{ fontSize: 12 }}>Quelle: ESPN, Datenformat noch nicht im Live-Betrieb geprüft · <Age iso={luAt} label="Abgerufen" maxMinutes={10} /></div></>
+        <div className="mu" style={{ fontSize: 12 }}>Quelle: ESPN · <Age iso={luAt} label="Abgerufen" maxMinutes={10} /></div></>
       : <div className="note"><Badge t="NICHT VERFÜGBAR" /> {luErr ? `Die Quelle hat die Aufstellung nicht geliefert (${luErr}).` : "Aufstellung noch nicht veröffentlicht oder von der Quelle nicht geliefert."} Quelle: ESPN{luAt && <> · <Age iso={luAt} label="Abgefragt" maxMinutes={10} /></>}</div>}
   </> });
   tabs.push({ key: "analyse", label: "Analyse", node: <>
@@ -85,10 +86,9 @@ export default async function Spiel({ params, searchParams }: { params: Promise<
     <RecentTrack item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} />
     <MatchLive e={ev} tz={tz} nowIso={nowIso} source={source} hrefA={team(m.homeId)} hrefB={team(m.awayId)} events={m.events?.map((e) => ({ min: e.min, label: e.label, player: e.player, side: e.side, shootout: e.shootout }))} />
     {/* Tipp direkt unter dem Spielkopf: ein Tipp auf den Ausgang speichert (V6.2, eine Berührung auf dieser Seite). */}
-    {!guest && isSoccer && m.model && st === "pre" && <section className="v-tipnow" aria-label="Tippspiel"><h2 className="v-h2">Dein Tipp</h2><TipBox fixture={m.id} home={m.home} away={m.away} open /></section>}
+    {!guest && isSoccer && m.model && st === "pre" && <section className="v-tipnow" aria-label="Tippspiel"><h2 className="v-h2">Dein Tipp</h2><TipBox fixture={m.id} home={m.home} away={m.away} open kickoff={m.kickoff} /></section>}
+    {/* Community direkt unter den wichtigsten Spielinformationen (V7.1), für jede Sportart, auch ohne Kommentare. */}
+    {guest ? <><h2 className="v-h2" id="kommentare">Was sagst du zum Spiel?</h2><GuestNote what="Kommentare und Fan-Duelle" /></> : <MatchCommunity fixture={m.id} home={m.home} away={m.away} state={st === "live" || st === "pause" ? "in" : st === "post" ? "post" : "pre"} noDraw={sport !== "fussball"} dayHint={m.kickoff.slice(0, 10).replaceAll("-", "")} />}
     <Tabs tabs={tabs} initial={tab} />
-    {/* Kommentarfeld direkt unter jedem Spiel, nicht hinter einem Reiter (V6.2). */}
-    <h2 className="v-h2" id="kommentare">Kommentare</h2>
-    {guest ? <GuestNote what="Kommentare" /> : <Comments fixture={m.id} />}
   </>);
 }
