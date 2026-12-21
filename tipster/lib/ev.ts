@@ -4,7 +4,7 @@ import { matchHref } from "./matchLink";
 import { lastNote } from "./live";
 import type { Ev, EvState, SportKey } from "./sport";
 import type { Period, TeamResult } from "./result";
-export const sportOfSlug = (slug: string): SportKey => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : "fussball"; };
+export const sportOfSlug = (slug: string): SportKey => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : s.startsWith("mma/") ? "mma" : s.startsWith("boxing") ? "boxen" : s.startsWith("tennis/") ? "tennis" : s.startsWith("esports") ? "esport" : "fussball"; };
 /** Name der Datenquelle eines Wettbewerbs für die Quellenangabe. */
 export const sourceOf = (slug: string | undefined) => LEAGUES.find((l) => l.slug === slug)?.source ?? "ESPN";
 export type RawStatus = { state: "pre" | "in" | "post"; clock?: string; period?: number; sname?: string; detail?: string; done?: boolean };
@@ -16,12 +16,15 @@ export function segment(sport: SportKey, period: number | undefined, so = false)
   if (sport === "basketball") return period <= 4 ? ord(period, "Viertel") : period === 5 ? "Verlängerung" : ord(period - 4, "Verlängerung");
   if (sport === "eishockey") return period <= 3 ? ord(period, "Drittel") : period === 4 ? "Verlängerung" : so ? "Penaltyschießen" : ord(period - 3, "Verlängerung");
   if (sport === "fussball") return period === 1 ? "1. Halbzeit" : period === 2 ? "2. Halbzeit" : period <= 4 ? "Verlängerung" : "Elfmeterschießen";
+  if (sport === "mma" || sport === "boxen") return `Runde ${period}`;
+  if (sport === "tennis") return ord(period, "Satz");
   return undefined;
 }
 /** Zustand, Abschnitt und Uhr aus dem Status der Quelle. Eine verstrichene Anstoßzeit allein macht nichts "live": maßgeblich ist nur, was die Quelle meldet. */
 export function evStatus(sport: SportKey, s: RawStatus): { state: EvState; seg?: string; clock?: string; end?: string } {
   const n = (s.sname ?? "").toUpperCase(), d = s.detail ?? "", so = n.includes("SHOOTOUT") || /shootout|\/so\b|\bso$/i.test(d);
   if (n.includes("POSTPONED")) return { state: "verlegt" };
+  if (n === "STATUS_NO_RESULT") return { state: "post", end: "Ergebnis fehlt" };
   if (n.includes("CANCEL")) return { state: "abgesagt" };
   if (n.includes("ABANDON")) return { state: "abgesagt", end: "abgebrochen" };
   if (s.state === "in") {
@@ -44,6 +47,7 @@ export function evStatus(sport: SportKey, s: RawStatus): { state: EvState; seg?:
   return { state: "pre" };
 }
 export type MatchLike = RawStatus & { id: string; slug: string; home: string; away: string; kickoff: string; league: string; country?: string; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeId?: string; awayId?: string;
+  sub?: string; won?: "home" | "away" | null; result?: string; timeUnknown?: boolean; kind?: "kampf" | "tennis"; solo?: boolean;
   events?: { min: string; kind: string; label: string; player?: string; shootout?: boolean }[]; model?: { kind?: string; quality?: string } | null };
 /** Tippspiel-Regel an einer Stelle (Oberfläche und Schnittstelle): nur Spiele mit auswertbarer Modellrechnung, nicht Eishockey, nicht Basketball, nicht bei niedriger Datenqualität. */
 export const canTip = (m: { slug: string; model?: { kind?: string; quality?: string } | null }): boolean => !!m.model && m.slug !== "nhl" && m.model.kind !== "basketball" && m.model.quality !== "niedrig";
@@ -54,15 +58,17 @@ export function toEv(m: MatchLike, asOf: string, opt: { logos: boolean; top?: bo
   return { id: m.id, sport, comp: m.league, slug: m.slug, country: m.country,
     a: { name: m.home, score: sc ? m.homeScore ?? null : null, logo: opt.logos ? m.homeLogo : undefined, id: m.homeId },
     b: { name: m.away, score: sc ? m.awayScore ?? null : null, logo: opt.logos ? m.awayLogo : undefined, id: m.awayId },
-    ...st, kickoff: m.kickoff, timeKind: "bestaetigt", asOf, href: matchHref(m), note: sc ? lastNote(m.events) : undefined, top: opt.top || undefined, tipp: canTip(m) };
+    ...st, kickoff: m.kickoff, timeKind: m.timeUnknown ? (m.kind === "tennis" ? "anschluss" : "unbekannt") : "bestaetigt", asOf, href: matchHref(m), note: sc ? m.result ?? lastNote(m.events) : undefined, top: opt.top || undefined, tipp: canTip(m),
+    ...(m.sub ? { sub: m.sub } : {}), ...(m.solo ? { solo: true } : {}), ...(m.won !== undefined && st.state === "post" ? { won: m.won === "home" ? "a" as const : m.won === "away" ? "b" as const : null } : {}) };
 }
-type Fresh = RawStatus & { homeScore?: number; awayScore?: number; fetchedAt?: string; last?: string };
+type Fresh = RawStatus & { homeScore?: number; awayScore?: number; fetchedAt?: string; last?: string; won?: "home" | "away" | null };
 /** Legt einen frischen Live-Stand über ein Event. Ein fehlender Wert überschreibt nie einen vorhandenen Stand, und nichts wird zu 0. */
 export function applyLive(e: Ev, f: Fresh): Ev {
   const st = evStatus(e.sport, f), sc = hasScore(st.state);
   // Ein Stand gilt nur als Paar. Fehlt eine Seite, bleibt der alte Stand stehen und behält seine alte Abrufzeit: So entsteht kein Stand, den es nie gab, und nichts Altes wird als frisch gestempelt.
-  const pair = f.homeScore !== undefined && f.awayScore !== undefined;
-  return { ...e, state: st.state, seg: st.seg, clock: st.clock, end: st.end, a: { ...e.a, score: sc ? (pair ? f.homeScore! : e.a.score) : null }, b: { ...e.b, score: sc ? (pair ? f.awayScore! : e.b.score) : null }, asOf: pair || !sc ? f.fetchedAt ?? e.asOf : e.asOf, note: f.last ?? e.note };
+  const pair = f.homeScore !== undefined && f.awayScore !== undefined, noScore = e.sport === "mma" || e.sport === "boxen"; // Kämpfe haben keinen Zahlenstand
+  const won = st.state === "post" && f.won !== undefined ? { won: f.won === "home" ? "a" as const : f.won === "away" ? "b" as const : null } : {};
+  return { ...e, ...won, state: st.state, seg: st.seg, clock: st.clock, end: st.end, a: { ...e.a, score: sc ? (pair ? f.homeScore! : e.a.score) : null }, b: { ...e.b, score: sc ? (pair ? f.awayScore! : e.b.score) : null }, asOf: pair || !sc || noScore ? f.fetchedAt ?? e.asOf : e.asOf, note: f.last ?? e.note };
 }
 const PL: Record<SportKey, (i: number) => { label: string; kind: Period["kind"] } | null> = {
   basketball: (i) => (i < 4 ? { label: `${i + 1}. Viertel`, kind: "reg" } : { label: i === 4 ? "Verl." : `${i - 3}. Verl.`, kind: "ot" }),

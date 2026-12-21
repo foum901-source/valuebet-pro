@@ -6,7 +6,7 @@ export const SPORTS: { key: SportKey; label: string }[] = [
   { key: "mma", label: "MMA" }, { key: "boxen", label: "Boxen" }, { key: "tennis", label: "Tennis" }, { key: "esport", label: "E-Sport" },
 ];
 /** Sportarten mit angebundener Datenquelle. Für alle anderen gibt es bisher nur die gekennzeichnete Demo. */
-export const LIVE_SPORTS: SportKey[] = ["fussball", "eishockey", "basketball"];
+export const LIVE_SPORTS: SportKey[] = ["fussball", "eishockey", "basketball", "mma", "boxen", "tennis"];
 export const isSport = (v: unknown): v is SportKey => SPORTS.some((s) => s.key === v);
 export const parseSport = (v: unknown): SportKey | "alle" => (isSport(v) ? v : "alle");
 export const sportLabel = (k: SportKey) => SPORTS.find((s) => s.key === k)!.label;
@@ -36,6 +36,8 @@ export type Ev = {
   tipp?: boolean;
   /** Kurze Meldung zum Event: letzte Änderung ("66' Tor Ouattara") oder Hinweis ("Startelf bestätigt · zwei Änderungen") */
   note?: string;
+  /** Sieger laut Quelle (Einzelsportarten, nach Ende). null: ohne Sieger */
+  won?: "a" | "b" | null;
   /** Kampfposition auf der Fightcard (1 = erster Kampf) */
   order?: number;
   top?: boolean;
@@ -60,7 +62,8 @@ export function lead(e: Pick<Ev, "state" | "a" | "b">): Lead {
   return x > y ? "a" : y > x ? "b" : "tie";
 }
 /** Sieger nach Ende (nur zur Gewichtung der Namen, ohne Farbe). */
-export function winner(e: Pick<Ev, "state" | "a" | "b">): "a" | "b" | null {
+export function winner(e: Pick<Ev, "state" | "a" | "b"> & { won?: "a" | "b" | null }): "a" | "b" | null {
+  if (e.state === "post" && e.won !== undefined) return e.won;
   if (e.state !== "post" || e.a.score == null || e.b.score == null || e.a.score === e.b.score) return null;
   return e.a.score > e.b.score ? "a" : "b";
 }
@@ -117,6 +120,7 @@ export function timeLabel(e: Ev, fmt: (iso: string) => string): { main: string; 
   if (e.state === "abgesagt") return { main: "Abgesagt", sub: e.end ?? "" };
   if (e.state === "post") return { main: "Ende", sub: e.end ?? "" };
   if (e.state === "pause") return { main: "Pause", sub: e.seg ?? "" };
+  if (e.state === "live" && (e.sport === "mma" || e.sport === "boxen")) return { main: e.seg ?? "Live", sub: e.clock ?? "Live" }; // Kampf: Runde vorn, Rundenzeit darunter
   if (e.state === "live") return { main: e.clock ?? e.seg ?? "Live", sub: e.clock && e.seg ? e.seg : "Live" };
   if (e.timeKind === "anschluss") return { main: "Danach", sub: "im Anschluss" };
   if (e.timeKind === "unbekannt" || !e.kickoff) return { main: "Offen", sub: "Zeit offen" };

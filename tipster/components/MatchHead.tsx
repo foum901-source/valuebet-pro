@@ -28,6 +28,7 @@ export function MatchHead({ e, tz, now, track, onBell, onStar, source, children,
         <div className={`vh-score${scored && !fight ? "" : " pre"}`}>{scored && !fight ? <><span className="n">{e.a.score ?? "–"}</span><span className="sep">:</span><span className="n">{e.b.score ?? "–"}</span></> : fight ? <span>gegen</span> : <span>{e.state === "pre" ? tl.main : "–"}</span>}</div>
         {team("b")}</div>}
     {e.sub && <div className="vh-sub">{e.sub}</div>}
+    {(e.sport === "mma" || e.sport === "boxen" || e.sport === "tennis") && e.note && e.state !== "pre" && <div className="vh-sub" style={{ color: "var(--tx)", fontWeight: 600 }}>{e.sport === "tennis" ? `Sätze: ${e.note}` : e.note}</div>}
     {stale && <div className="vh-sub" style={{ color: "var(--warn)", fontWeight: 600 }}>{at ? "Daten verzögert: Der letzte Stand ist älter als drei Minuten." : "Daten verzögert: Die Abrufzeit des Stands ist unbekannt."}</div>}
     {children}
     <div className="vh-foot"><span className="sp">{e.demo ? "Demo · Beispieldaten" : at ? `${isLive(e) ? "Stand" : "Abgerufen"} ${at} Uhr${source ? ` · Quelle ${source}` : ""}` : `${source ? `Quelle ${source} · ` : ""}Abrufzeit unbekannt`}</span>

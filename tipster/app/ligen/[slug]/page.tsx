@@ -26,20 +26,22 @@ async function Days({ slug, tz, logos, from, n, skip, tail }: { slug: string; tz
     {t.error && <div className="note" style={{ marginBottom: 12 }}><b>Ladefehler:</b> {t.error}. Das heißt nicht, dass keine Spiele stattfinden.</div>}
     <EventList blocks={blocks} tz={tz} nowIso={now.toISOString()} />
     {tail ? <div className="v-src" style={{ marginBottom: 16 }}>{gaps > 0 ? `Der Spielplan ist unvollständig geladen: ${gaps} von ${SPAN + 2} abgefragten Tagen fehlen. ${total ? `Geladen sind ${total} Spiele.` : "Geladen ist kein Spiel."} Das heißt nicht, dass an den fehlenden Tagen nichts stattfindet.`
-        : total ? `${total} Spiele in den nächsten ${SPAN} Tagen. Letzter Termin in den Daten: ${new Date(last!).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: tz })}. Spätere Spieltage sind noch nicht veröffentlicht oder liegen hinter dem Zeitraum.` : `Keine Spiele in den nächsten ${SPAN} Tagen (Pause oder Spielplan noch nicht veröffentlicht).`}</div>
+        : total ? `${total} ${total === 1 ? "Termin" : "Termine"} in den nächsten ${SPAN} Tagen. Letzter Termin in den Daten: ${new Date(last!).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: tz })}. Spätere Spieltage sind noch nicht veröffentlicht oder liegen hinter dem Zeitraum.` : `Keine Spiele in den nächsten ${SPAN} Tagen (Pause oder Spielplan noch nicht veröffentlicht).`}</div>
       : <Suspense fallback={<div className="v-blk" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="v-skel" />)}</div>}><Days slug={slug} tz={tz} logos={logos} from={from + n} n={SPAN + 1 - from - n} skip={[...seen]} tail={{ count: ms.length, last: ms.at(-1)?.kickoff ?? null, gaps }} /></Suspense>}
   </>);
 }
 export default async function Liga({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> }) {
   const tz = validTz((await cookies()).get(TZ_COOKIE)?.value), { slug } = await params, { tab } = await searchParams, l = LEAGUES.find((x) => x.slug === slug);
   if (!l) notFound();
-  const showTable = tab === "tabelle", guest = await isGuest(), logos = logosOn(guest);
+  // Kampfsport, Tennis und TheSportsDB-Wettbewerbe haben keine Tabelle
+  const solo = ["mma", "boxen", "tennis"].includes(sportOfSlug(slug)) || l.source === "TheSportsDB";
+  const showTable = tab === "tabelle" && !solo, guest = await isGuest(), logos = logosOn(guest);
   let st: Awaited<ReturnType<typeof standings>> = [], stErr = "";
   if (showTable && !l.cup) { try { st = await standings(slug); } catch (e) { stErr = why(e); } }
   return (<>
     <Top />
-    <div className="hero" data-sport={sportOfSlug(slug)}><small style={{ display: "flex", alignItems: "center", gap: 6 }}><SIcon n={sportOfSlug(slug)} size={16} />{l.country}</small><h1>{l.name}</h1>{l.source && <p>Datenquelle: {l.source} (freie Community-Quelle, Live-Stand nur grob)</p>}</div>
-    <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}><div className="v-sw" style={{ flex: 1 }}><Link href={`/ligen/${slug}`} className={showTable ? "" : "on"} aria-current={showTable ? undefined : "page"}>Spiele</Link><Link href={`/ligen/${slug}?tab=tabelle`} className={showTable ? "on" : ""} aria-current={showTable ? "page" : undefined}>Tabelle</Link></div><FavStar slug={slug} /></div>
+    <div className="hero" data-sport={sportOfSlug(slug)}><small style={{ display: "flex", alignItems: "center", gap: 6 }}><SIcon n={sportOfSlug(slug)} size={16} />{l.country}</small><h1>{l.name}</h1>{l.source && <p>Datenquelle: {l.source} ({l.source === "TheSportsDB" ? "freie Community-Datenbank, ohne Live-Stand, Ergebnisse erst nach Eintrag durch Freiwillige" : "freie Community-Quelle, Live-Stand nur grob"})</p>}</div>
+    <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}><div className="v-sw" style={{ flex: 1 }}><Link href={`/ligen/${slug}`} className={showTable ? "" : "on"} aria-current={showTable ? undefined : "page"}>Spiele</Link>{!solo && <Link href={`/ligen/${slug}?tab=tabelle`} className={showTable ? "on" : ""} aria-current={showTable ? "page" : undefined}>Tabelle</Link>}</div><FavStar slug={slug} /></div>
     {showTable ? (<>
       {stErr && <div className="note"><b>NICHT VERFÜGBAR:</b> Die Tabelle konnte nicht geladen werden ({stErr}).</div>}
       {l.cup && <div className="note">Pokal und Turnier: kein Tabellenformat.</div>}

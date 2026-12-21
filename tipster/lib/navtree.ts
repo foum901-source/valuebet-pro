@@ -55,7 +55,7 @@ export const MORE: MoreLink[] = [
   { h: "/betreiber", t: "Betreiber-Dashboard", ic: "schloss", hostOnly: true }, { h: "/admin/moderation", t: "Moderation", ic: "schloss", hostOnly: true }, { h: "/host", t: "Host-Übersicht", ic: "schloss", hostOnly: true }, { h: "/admin", t: "Geräte freigeben", ic: "schloss", hostOnly: true },
 ];
 const TOP = ["ger.1", "ger.2", "ger.3", "eng.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "uefa.europa", "ger.dfb_pokal"];
-const sportOf = (slug: string): SportKey => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : "fussball"; };
+const sportOf = (slug: string): SportKey => { const s = LEAGUES.find((l) => l.slug === slug)?.sport ?? "soccer"; return s.startsWith("hockey") ? "eishockey" : s.startsWith("basketball") ? "basketball" : s.startsWith("mma/") ? "mma" : s.startsWith("boxing") ? "boxen" : s.startsWith("tennis/") ? "tennis" : s.startsWith("esports") ? "esport" : "fussball"; };
 export type LeagueGroup = { sport: SportKey; label: string; top: { slug: string; name: string; country: string }[]; rest: { slug: string; name: string; country: string }[] };
 /** Wettbewerbe als klar gegliederte Gruppen je Sportart. Sportarten ohne angebundene Wettbewerbe erscheinen mit leerer Liste (sie bleiben sichtbar). */
 export function leagueGroups(): LeagueGroup[] {

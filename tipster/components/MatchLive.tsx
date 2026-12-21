@@ -36,6 +36,6 @@ export default function MatchLive({ e: e0, tz, nowIso, events, source, hrefA, hr
   useEffect(() => { if (cur === base || count.current >= 40 || Date.now() - lastRefresh.current < 20000) return; lastRefresh.current = Date.now(); count.current++; router.refresh(); }, [cur, base, router]);
   return (<>
     <MatchHead e={e} tz={tz} now={now} source={source} track={track?.[e.id]} onBell={onBell} onStar={onStar} teamHref={(k) => (k === "a" ? hrefA : hrefB)} />
-    <Since id={e.id} tz={tz} anchor="#verlauf" cur={{ state: e.state, a: e.a.score, b: e.b.score, names: [e.a.name, e.b.name], end: e.end, events }} />
+    <Since id={e.id} tz={tz} anchor="#verlauf" cur={{ state: e.state, a: e.a.score, b: e.b.score, names: [e.a.name, e.b.name], end: e.end, events, note: e.sport === "mma" || e.sport === "boxen" || e.sport === "tennis" ? e.note : undefined }} />
   </>);
 }

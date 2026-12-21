@@ -17,7 +17,8 @@ export async function freshen(all: Match[], nowMs = Date.now()): Promise<Freshen
       if (!r) { err = true; continue; }
       const f = r.matches.find((x) => x.id === m.id);
       // Der frische Abruf ersetzt Stand, Verlauf und Statistik gemeinsam. Liefert er keinen vollständigen Stand, bleibt der alte stehen und bekommt keine neue Abrufzeit.
-      if (f) { const pair = f.homeScore !== undefined && f.awayScore !== undefined, keep = f.state !== "pre" && !pair; fresh.set(m.id, keep ? { ...m, ...f, homeScore: m.homeScore, awayScore: m.awayScore, asOf: m.asOf } : { ...m, ...f, asOf: r.fetchedAt }); if (!keep) at.set(m.id, r.fetchedAt); return; }
+      if (f) { const solo = /^(mma|boxing)\//.test(LEAGUES.find((l) => l.slug === m.slug)?.sport ?? ""); // Kämpfe haben keinen Zahlenstand: der frische Abruf gilt trotzdem
+        const pair = f.homeScore !== undefined && f.awayScore !== undefined, keep = f.state !== "pre" && !pair && !solo; fresh.set(m.id, keep ? { ...m, ...f, homeScore: m.homeScore, awayScore: m.awayScore, asOf: m.asOf } : { ...m, ...f, asOf: f.asOf ?? r.fetchedAt }); if (!keep) at.set(m.id, f.asOf ?? r.fetchedAt); return; }
     }
     if (err) failed++;
   }));

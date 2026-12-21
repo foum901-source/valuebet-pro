@@ -29,9 +29,9 @@ const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FE
   ok("V01 Sportfilter Fußball: Median unter 100 ms", med(tSport) < 100, `Median ${med(tSport).toFixed(0)} ms, Maximum ${Math.max(...tSport).toFixed(0)} ms (5 Messungen)`);
   ok("V01 Sortierung springt nach dem Zurückstellen wieder auf Uhrzeit", sortOk);
   // V01: Sportfilter aktualisiert Titel/Anzahl/Liste gemeinsam; leerer Live-Filter nennt den nächsten bestätigten Start
-  await p.evaluate(() => [...document.querySelectorAll(".v-sp")].find((x) => x.textContent.trim().startsWith("Boxen")).click()); await p.waitForTimeout(150);
+  await p.evaluate(() => [...document.querySelectorAll(".v-sp")].find((x) => x.textContent.trim().startsWith("E-Sport")).click()); await p.waitForTimeout(150);
   const boxTxt = await p.evaluate(() => document.querySelector(".wrap").innerText);
-  ok("Sport ohne Datenquelle: nennt die fehlende Abdeckung statt einer leeren Liste", /Boxen/.test(boxTxt) && /(keine Datenquelle|noch nicht angebunden|Demo)/i.test(boxTxt));
+  ok("Sport ohne Datenquelle: nennt die fehlende Abdeckung statt einer leeren Liste", /E-Sport/.test(boxTxt) && /(keine Datenquelle|noch nicht angebunden|Demo)/i.test(boxTxt));
   await p.evaluate(() => [...document.querySelectorAll(".v-sp")].find((x) => x.textContent.trim().startsWith("Alle")).click()); await p.waitForTimeout(150);
   // F01: Glocke allein erzeugt einen Eintrag ohne Tipp, bleibt nach Neuladen, Entfernen löscht keinen Stern
   const bell = p.locator('button[aria-label*="mit Glocke verfolgen"]').first(); const lab = await bell.getAttribute("aria-label"); await bell.click(); await p.waitForTimeout(200);
@@ -103,7 +103,7 @@ const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FE
   // V04: 30-Tage-Liste ohne Weiterblättern, mit letztem Termin in den Daten
   await p.goto("http://localhost:3100/ligen/ger.1", { waitUntil: "networkidle" }); await p.waitForTimeout(400);
   const liga = await p.evaluate(() => ({ blocks: document.querySelectorAll(".v-blk").length, txt: document.querySelector(".wrap").innerText }));
-  ok("V04 Ligaansicht: fortlaufende Liste nach Datum, Abschluss nennt den letzten Termin", liga.blocks >= 20 && /Spiele in den nächsten 30 Tagen\. Letzter Termin in den Daten:/.test(liga.txt) && !/Weiter|Nächste Woche|Mehr laden/.test(liga.txt), `${liga.blocks} Tagesblöcke`);
+  ok("V04 Ligaansicht: fortlaufende Liste nach Datum, Abschluss nennt den letzten Termin", liga.blocks >= 20 && /(Spiele|Termine) in den nächsten 30 Tagen\. Letzter Termin in den Daten:/.test(liga.txt) && !/Weiter|Nächste Woche|Mehr laden/.test(liga.txt), `${liga.blocks} Tagesblöcke`);
   await ctx.close();
   // ---------- V10: Touchziele auf allen Kernseiten, Handy und iPad, ohne Ausnahmen für Umschalter ----------
   const PAGES = ["/", "/live", "/ligen", "/ligen/ger.1", "/ligen/ger.1?tab=tabelle", "/team/ger.1/108", "/nachrichten", "/meine-tipps", "/analysen", "/community", "/profil", "/funktionen", "/demo", "/demo/kampfabend", "/demo/e/fb1"];
@@ -238,9 +238,9 @@ const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FE
   ok("R13 Heute: Sportleiste zeigt „Meine“, „Alle“ und nur die eigenen Sportarten", chips.join("|") === "Auswahl|Meine|Alle|Fußball|Eishockey", chips.join("|"));
   ok("R13 Heute: Liste enthält nur Events der eigenen Sportarten", (await rowSports()) === "eishockey,fussball" && /Meine Sportarten ·/.test(await txtOf()), await rowSports());
   await clickTxt(".v-sp", "Alle"); await p.waitForTimeout(250); chips = await chipsOf();
-  ok("R13 Schalter „Alle“ zeigt sofort alle Sportarten, ändert die Auswahl nicht und steht in der Adresse", (await rowSports()) === "basketball,eishockey,fussball" && chips.length === 10 && (await cookie6()) === "fussball.eishockey" && /[?&]alle=1/.test(p.url()), `${chips.length} Einträge, ${p.url().replace(G, "")}`);
+  ok("R13 Schalter „Alle“ zeigt sofort alle Sportarten, ändert die Auswahl nicht und steht in der Adresse", (await rowSports()) === "basketball,eishockey,fussball,mma,tennis" && chips.length === 10 && (await cookie6()) === "fussball.eishockey" && /[?&]alle=1/.test(p.url()), `${chips.length} Einträge, ${p.url().replace(G, "")}`);
   await p.reload({ waitUntil: "networkidle" });
-  ok("R13 Der Schalter bleibt nach dem Neuladen", (await rowSports()) === "basketball,eishockey,fussball");
+  ok("R13 Der Schalter bleibt nach dem Neuladen", (await rowSports()) === "basketball,eishockey,fussball,mma,tennis", await rowSports());
   // Gemerktes aus einer nicht gewählten Sportart bleibt sichtbar
   await p.locator('li.er[data-sport="basketball"] button[aria-label*="mit Glocke verfolgen"]').first().click(); await p.waitForTimeout(200);
   await clickTxt(".v-sp", "Meine"); await p.waitForTimeout(250);
@@ -314,11 +314,12 @@ const out = [], ok = (name, cond, extra = "") => out.push(`${cond ? "OK  " : "FE
   ok("R13 Abbrechen (Escape) ändert nichts", (await dlg.count()) === 0 && (await cookie6()) === "basketball");
   await p.goto(G + "/nachrichten", { waitUntil: "networkidle" });
   ok("R13 Nachrichten nur Basketball: Sportleiste und Reiter des eigenen Sports", (await chipsOf()).join("|") === "Auswahl|Basketball|Alle" && /Nachrichten · Basketball/.test(await txtOf()), (await chipsOf()).join("|"));
-  await ctx.addCookies([{ name: "tp_sports", value: "mma", domain: "localhost", path: "/" }]);
+  await ctx.addCookies([{ name: "tp_sports", value: "esport", domain: "localhost", path: "/" }]);
   await p.goto(G + "/nachrichten", { waitUntil: "networkidle" }); t6 = await txtOf();
-  ok("R13 Nachrichten ohne Quelle für die eigene Sportart: ehrlicher Hinweis und Weg zu allen", /Für MMA gibt es noch keine Nachrichtenquelle/.test(t6) && /Nachrichten aller Sportarten zeigen/.test(t6));
+  ok("R13 Nachrichten ohne Quelle für die eigene Sportart: ehrlicher Hinweis und Weg zu allen", /Für E-Sport gibt es noch keine Nachrichtenquelle/.test(t6) && /Nachrichten aller Sportarten zeigen/.test(t6));
+  await ctx.addCookies([{ name: "tp_sports", value: "esport", domain: "localhost", path: "/" }]);
   await p.goto(G + "/", { waitUntil: "networkidle" }); t6 = await txtOf();
-  ok("R13 Nur eine Sportart ohne Datenquelle: Hinweis, Demo und Weg zu allen statt einer leeren Seite", /Für MMA ist noch keine Datenquelle angebunden/.test(t6) && /Demo-Kampfabend öffnen/.test(t6) && /Alle Sportarten anzeigen/.test(t6));
+  ok("R13 Nur eine Sportart ohne Datenquelle: Hinweis, Demo und Weg zu allen statt einer leeren Seite", /Für E-Sport ist noch keine Datenquelle angebunden/.test(t6) && /Demo-Sportabend öffnen/.test(t6) && /Alle Sportarten anzeigen/.test(t6));
   await p.goto(G + "/profil", { waitUntil: "networkidle" });
   await p.locator(".v-linkbtn").click(); await p.waitForTimeout(250); dlg = p.locator('[data-dialog="sportarten"]');
   await dlg.locator(".v-pk.all").click(); await dlg.locator(".btn:not(.ghost)").click(); await p.waitForTimeout(600);

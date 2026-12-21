@@ -84,7 +84,7 @@ export async function getDay(date: string): Promise<Today> {
   const errors: string[] = [], matches: Match[] = [], stamps: string[] = [];
   await Promise.all(LEAGUES.map(async (lg) => {
     try {
-      const r = await scoreboardDayStamped(lg.slug, date), ms = r.matches.map((m) => ({ ...m, asOf: r.fetchedAt }));
+      const r = await scoreboardDayStamped(lg.slug, date), ms = r.matches.map((m) => ({ ...m, asOf: m.asOf ?? r.fetchedAt }));
       if (!ms.length) return;
       stamps.push(r.fetchedAt);
       const st = lg.cup || lg.noModel ? [] : await standings(lg.slug).catch(() => []);
@@ -109,7 +109,7 @@ export async function getMatch(id: string, date: string): Promise<Match | null> 
   const slug = id.split(":")[0], lg = LEAGUES.find((l) => l.slug === slug);
   if (!lg || !/^\d{8}$/.test(date)) return null;
   const prev = new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8)) - 864e5).toISOString().slice(0, 10).replaceAll("-", "");
-  const pick = async (d: string) => { const r = await scoreboardDayStamped(slug, d), hit = r.matches.find((x) => x.id === id); return hit ? { ...hit, asOf: r.fetchedAt } : undefined; };
+  const pick = async (d: string) => { const r = await scoreboardDayStamped(slug, d), hit = r.matches.find((x) => x.id === id); return hit ? { ...hit, asOf: hit.asOf ?? r.fetchedAt } : undefined; };
   const m = (await pick(date)) ?? (await pick(prev).catch(() => undefined));
   if (!m) return null;
   const st = lg.cup || lg.noModel ? [] : await standings(slug).catch(() => []);

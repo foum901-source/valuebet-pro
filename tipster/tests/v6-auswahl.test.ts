@@ -79,6 +79,6 @@ describe("Persönliche Sportauswahl: was sichtbar ist", () => {
   });
   it("Sportarten mit Datenquelle sind eine Teilmenge der Sportarten der App", () => {
     expect(LIVE_SPORTS.every((k) => ALL.includes(k))).toBe(true);
-    expect(LIVE_SPORTS).toEqual(["fussball", "eishockey", "basketball"]);
+    expect(LIVE_SPORTS).toEqual(["fussball", "eishockey", "basketball", "mma", "boxen", "tennis"]);
   });
 });
