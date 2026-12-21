@@ -47,7 +47,7 @@ export function evStatus(sport: SportKey, s: RawStatus): { state: EvState; seg?:
   return { state: "pre" };
 }
 export type MatchLike = RawStatus & { id: string; slug: string; home: string; away: string; kickoff: string; league: string; country?: string; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeId?: string; awayId?: string;
-  sub?: string; won?: "home" | "away" | null; result?: string; timeUnknown?: boolean; kind?: "kampf" | "tennis"; solo?: boolean;
+  sub?: string; won?: "home" | "away" | null; result?: string; timeUnknown?: boolean; kind?: "kampf" | "tennis"; solo?: boolean; homeRecord?: string; awayRecord?: string;
   events?: { min: string; kind: string; label: string; player?: string; shootout?: boolean }[]; model?: { kind?: string; quality?: string } | null };
 /** Tippspiel-Regel an einer Stelle (Oberfläche und Schnittstelle): nur Spiele mit auswertbarer Modellrechnung, nicht Eishockey, nicht Basketball, nicht bei niedriger Datenqualität. */
 export const canTip = (m: { slug: string; model?: { kind?: string; quality?: string } | null }): boolean => !!m.model && m.slug !== "nhl" && m.model.kind !== "basketball" && m.model.quality !== "niedrig";
@@ -59,7 +59,7 @@ export function toEv(m: MatchLike, asOf: string, opt: { logos: boolean; top?: bo
     a: { name: m.home, score: sc ? m.homeScore ?? null : null, logo: opt.logos ? m.homeLogo : undefined, id: m.homeId },
     b: { name: m.away, score: sc ? m.awayScore ?? null : null, logo: opt.logos ? m.awayLogo : undefined, id: m.awayId },
     ...st, kickoff: m.kickoff, timeKind: m.timeUnknown ? (m.kind === "tennis" ? "anschluss" : "unbekannt") : "bestaetigt", asOf, href: matchHref(m), note: sc ? m.result ?? lastNote(m.events) : undefined, top: opt.top || undefined, tipp: canTip(m),
-    ...(m.sub ? { sub: m.sub } : {}), ...(m.solo ? { solo: true } : {}), ...(m.won !== undefined && st.state === "post" ? { won: m.won === "home" ? "a" as const : m.won === "away" ? "b" as const : null } : {}) };
+    ...(m.sub ? { sub: m.sub } : {}), ...(m.solo ? { solo: true } : {}), ...(m.homeRecord || m.awayRecord ? { rec: [m.homeRecord, m.awayRecord] as [string | undefined, string | undefined] } : {}), ...(m.won !== undefined && st.state === "post" ? { won: m.won === "home" ? "a" as const : m.won === "away" ? "b" as const : null } : {}) };
 }
 type Fresh = RawStatus & { homeScore?: number; awayScore?: number; fetchedAt?: string; last?: string; won?: "home" | "away" | null };
 /** Legt einen frischen Live-Stand über ein Event. Ein fehlender Wert überschreibt nie einen vorhandenen Stand, und nichts wird zu 0. */
