@@ -44,3 +44,4 @@ Alle Abrufe am 21.12.2026 im Browser an echten Antworten geprüft, Felder in `te
 
 Weiter ohne Quelle: E-Sport, GMC, Frauen 2. Bundesliga (TheSportsDB-Abdeckung nicht geprüft), Basketball-Bundesliga. UFCalendar hat keinen Gratistarif mehr (eigene Angabe, 21.12.2026), Cito API (OKTAGON, 500 Abrufe im Monat) braucht ein Konto: Das kann nur Noah anlegen.
 Nutzungsbedingungen von ESPN und TheSportsDB für kommerzielle Nutzung sind NICHT geprüft.
+Nachtrag V7.5 (21.12.2026): Tennis-Weltrangliste ATP und WTA (ESPN `tennis/<tour>/rankings`, Top 100, alle 12 Stunden) als Reiter „Weltrangliste“; Women's Super League (`eng.w.1`) und Champions League der Frauen (`uefa.wchampions`) bei ESPN geprüft und angebunden, ohne Modellrechnung.

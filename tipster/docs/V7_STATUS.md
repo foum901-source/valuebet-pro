@@ -76,3 +76,8 @@ PRO AI soll erklären, nicht rechnen: Zahlen kommen aus dem getesteten Modell, d
 
 ## Native Apps später
 Die App spricht nur über eigene Schnittstellen (`/api/*`) mit dem Server und hält keinen Zustand im Server außerhalb der Datenbank. Eine spätere iOS- oder Android-App kann dieselben Schnittstellen nutzen; nötig wären dann Konten statt Gerätecookies (Selbstregistrierung ist vorbereitet, nicht gebaut) und Push-Benachrichtigungen statt Telegram.
+
+## Nachtrag V7.4/V7.5 (21.12.2026 abends, Noah unterwegs, Auftrag „mach alles selber“)
+- Echte Daten statt Demo: UFC, PFL, ATP, WTA (ESPN), OKTAGON, Boxen, DEL2 (TheSportsDB), Nachrichten zu UFC und Tennis, Tennis-Weltrangliste, Women's Super League, Champions League der Frauen. Grenzen: `SPORTS_DATA_SOURCES.md`.
+- Erinnerungen: kostenloser Zeitgeber als GitHub Action (`.github/workflows/erinnerungen.yml`, alle 10 Minuten). Bleibt untätig, bis im Repository das Secret `CRON_SECRET` (gleicher Wert wie in Vercel) hinterlegt ist. Danach in Vercel `REMINDERS_LIVE=1`, dann zeigt die Glocke „aktiv“.
+- CRON_SECRET in Vercel: konnte ich nicht prüfen, das Vercel-Projekt `valuebet-pro-u1wo` ist für meinen Zugang nicht sichtbar.
