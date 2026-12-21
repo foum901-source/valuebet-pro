@@ -21,13 +21,13 @@ describe("Wo die Zugangsprüfung läuft", () => {
   it("auf den Seiten der App läuft sie", () => {
     for (const p of ["/", "/live", "/ligen", "/ligen/eng.1", "/nachrichten", "/spiel/ger.1%3A123", "/team/eng.1/337", "/profil", "/einstellungen", "/chat", "/api/auswahl", "/api/tipp", "/demo/e/fb1", "/funktionen/zugangscode"]) expect(gateRuns(p), p).toBe(true);
   });
-  it("auf der Zugangsseite, bei Icons und bei jeder Adresse mit Bild-Endung läuft sie nicht", () => {
-    for (const p of ["/zugang", "/zugang/", "/zugang/x", "/zugangxyz", "/api/zugang/status", "/favicon.ico", "/favicon.icox", "/manifest.webmanifest", "/icon-192.png", "/apple-icon.png", "/ligen/bundesliga.png", "/spiel/ger.1%3A123.png", "/team/eng.1/337.jpg", "/x.svg", "/a/b/c.webp", "/_next/static/x.js", "/api/telegram"]) expect(gateRuns(p), p).toBe(false);
+  it("ausgenommen sind nur die Zugangsseite, ihre Schnittstelle, die Zeitgeber und echte Dateien (V6.2)", () => {
+    for (const p of ["/zugang", "/zugang/", "/zugang/x", "/api/zugang", "/api/zugang/status", "/favicon.ico", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-icon.png", "/_next/static/chunks/x.js", "/_next/image", "/api/telegram", "/api/settle", "/api/snapshot", "/api/erinnerung"]) expect(gateRuns(p), p).toBe(false);
   });
-  it("im Zweifel gilt ein Pfad als ungeprüft (Großschreibung)", () => {
-    for (const p of ["/x.PNG", "/Zugang", "/ligen/a.JpG", "/FAVICON.ICO"]) expect(gateRuns(p), p).toBe(false);
+  it("jede andere Adresse läuft durch die Prüfung, auch mit Bild-Endung oder ähnlichem Namen", () => {
+    for (const p of ["/ligen/bundesliga.png", "/spiel/ger.1%3A123.png", "/team/eng.1/337.jpg", "/x.svg", "/a/b/c.webp", "/x.PNG", "/zugangxyz", "/favicon.icox", "/manifest.webmanifestx", "/icon-193.png", "/icon-192.png/x", "/api/telegram-link", "/api/settlex", "/api/zugangx"]) expect(gateRuns(p), p).toBe(true);
   });
-  it("eine Bild-Endung mitten im Pfad oder in einem längeren Namen ändert nichts", () => {
-    for (const p of ["/ligen/a.png/x", "/ligen/pngs", "/x.pngx", "/api/telegram-link"]) expect(gateRuns(p), p).toBe(true);
+  it("im Zweifel gilt ein Pfad als ungeprüft (Großschreibung bei ausgenommenen Pfaden)", () => {
+    for (const p of ["/Zugang", "/FAVICON.ICO", "/API/ZUGANG/status"]) expect(gateRuns(p), p).toBe(false);
   });
 });

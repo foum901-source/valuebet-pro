@@ -1,5 +1,8 @@
 # Projektstatus ValueBet Pro (Tipster)
 
+## V6.2 (21.12.2026)
+Verbindliche Korrektur in zehn Punkten, Stand und Belege in `docs/V62_STATUS.md`. Wartet auf Noah: Datenbank-Ergänzung für Antworten und Reaktionen auf Kommentare.
+
 ## V6.1 (20.12.2026 abends)
 Persönliche Sportauswahl für die ganze App, Nachrichten zuerst in der App, fremde Seiten nur nach Bestätigung. Stand, Belege und offene Punkte: `docs/V6_STATUS.md`. Die Masterprompt-Datei V6.1 lag nicht vor.
 

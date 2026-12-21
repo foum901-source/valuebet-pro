@@ -1,11 +1,15 @@
-// OpenLigaDB-Provider (freie Community-Quelle ohne Konto) für die 3. Liga, weil ESPN dafür keine Daten liefert.
+// OpenLigaDB-Provider (freie Community-Quelle ohne Konto, Daten unter ODbL) für 3. Liga, DEL und Frauen-Bundesliga, weil ESPN dafür keine Daten liefert.
+// V6.2: DEL ("del") und Frauen-Bundesliga ("ffb1") am 20.12.2026 über WebFetch geprüft: Saison 2026 gepflegt, gleiche Felder. In der DEL ist resultTypeID 2 das Ergebnis
+// nach dem 3. Drittel; Verlängerung ("Overtime", AfterExtraTime) und Penaltyschießen ("Penalty", AfterPenalties) stehen als eigene Ergebnisse daneben.
+// Am 21.12.2026 an echten Daten (DEL 2026, 14. Spieltag) nachgeprüft: resultTypeKind "HalfTime", "After90Minutes", "AfterExtraTime", "AfterPenalties".
+// Die Quelle setzt resultTypeID nicht immer gleich (ein 3. Drittel hatte resultTypeID 1), resultTypeKind ist verlässlicher.
 // STATUS: Felder am 19.12.2026 über WebFetch geprüft (matchID, matchDateTimeUTC, matchIsFinished, matchResults, goals, team1/team2.teamName, teamIconUrl;
 // Tabelle: teamName, matches, goals, opponentGoals, points, won, draw, lost). Live aus der Testumgebung NICHT abrufbar (Shell darf die Quelle nicht erreichen).
 // Lizenz/Nutzungsbedingungen für kommerzielle Nutzung sind NICHT geprüft.
 import type { RawMatch, Standing } from "./espn";
 import { count, tableStats } from "./stats";
 const B = "https://api.openligadb.de";
-export const OPENLIGA_SLUGS: Record<string, string> = { "ger.3": "bl3" };
+export const OPENLIGA_SLUGS: Record<string, string> = { "ger.3": "bl3", "ger.del": "del", "ger.w.1": "ffb1" };
 export const isOpenLiga = (slug: string) => slug in OPENLIGA_SLUGS;
 /** Saison startet im Sommer: ab Juli gilt das aktuelle Jahr, davor das Vorjahr. */
 export const seasonOf = (now: Date = new Date()) => (now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1);
@@ -22,13 +26,19 @@ export function parseOpenLiga(j: unknown, slug: string, now: Date = new Date()):
     if (!id || !Number.isFinite(t) || !home || !away) continue;
     const finished = x?.matchIsFinished === true, age = now.getTime() - t;
     const results: any[] = Array.isArray(x?.matchResults) ? x.matchResults : [], goals: any[] = Array.isArray(x?.goals) ? x.goals : [];
-    const end = results.find((r) => r?.resultTypeID === 2); // nur das Endergebnis, nie die Halbzeit
+    // Endstand: nach Penaltyschießen, sonst nach Verlängerung, sonst das reguläre Endergebnis (resultTypeID 2). Nie die Halbzeit.
+    const kind = (r: any, re: RegExp, k: string) => r?.resultTypeKind === k || re.test(str(r?.resultName));
+    const pen = results.find((r) => kind(r, /penalty|penalt|elfmeter|n\.\s?p\./i, "AfterPenalties")), ot = results.find((r) => kind(r, /overtime|verlängerung|n\.\s?v\./i, "AfterExtraTime"));
+    const reg = results.find((r) => r?.resultTypeKind === "After90Minutes") ?? results.find((r) => r?.resultTypeID === 2 && r?.resultTypeKind !== "HalfTime");
+    const end = pen ?? ot ?? reg, extra = pen ? "n. P." : ot ? "n. V." : undefined;
     const lastGoal = goals.length ? [...goals].sort((a, b) => (num(a?.scoreTeam1) ?? 0) + (num(a?.scoreTeam2) ?? 0) - ((num(b?.scoreTeam1) ?? 0) + (num(b?.scoreTeam2) ?? 0))).pop() : undefined;
     let state: RawMatch["state"], clock: string | undefined, hs: number | undefined, as: number | undefined;
-    if (finished) { state = "post"; hs = num(end?.pointsTeam1); as = num(end?.pointsTeam2); }
+    if (finished) { state = "post"; hs = num(end?.pointsTeam1); as = num(end?.pointsTeam2);
+      // Eishockey endet nie unentschieden: Gleichstand ohne Verlängerung oder Penaltys heißt, die Quelle hat das Ergebnis noch nicht vollständig. Dann kein Endstand.
+      if (slug === "ger.del" && hs !== undefined && hs === as && !extra) { hs = undefined; as = undefined; clock = "Ergebnis noch nicht vollständig gemeldet"; } }
     else if (age >= 0 && age < MAX_OPEN_MS) { state = "in"; clock = age < MAX_LIVE_MS ? "läuft" : "Ergebnis noch nicht gemeldet"; hs = num(lastGoal?.scoreTeam1); as = num(lastGoal?.scoreTeam2); }
     else state = "pre"; // später als 24 h ohne Meldung: kein "beendet" behaupten (verlegt oder Daten fehlen)
-    out.push({ id: `${slug}:${id}`, slug, home, away, kickoff: new Date(t).toISOString(), state, clock, homeScore: hs, awayScore: as, homeLogo: img(x?.team1?.teamIconUrl), awayLogo: img(x?.team2?.teamIconUrl) });
+    out.push({ id: `${slug}:${id}`, slug, home, away, kickoff: new Date(t).toISOString(), state, clock, homeScore: hs, awayScore: as, homeLogo: img(x?.team1?.teamIconUrl), awayLogo: img(x?.team2?.teamIconUrl), ...(finished && extra ? { detail: extra } : {}) });
   }
   return out;
 }

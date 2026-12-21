@@ -75,16 +75,20 @@ export default async function Spiel({ params, searchParams }: { params: Promise<
     {isSoccer && <MatchFacts m={m} part="modell" />}
   </> });
   tabs.push({ key: "community", label: "Community", node: guest ? <GuestNote /> : <>
-    {isSoccer && m.model && <><h2>Tippspiel</h2><TipBox fixture={m.id} home={m.home} away={m.away} open={st === "pre"} /></>}
     {isSoccer && <><h2>Community gegen Modell</h2><VoteBox fixture={m.id} home={m.home} away={m.away} model={md ? (() => { const g = (k: string) => Math.round((md.picks.find((p) => p.pick === k)?.prob ?? 0) * 100); return { H: g("Heimsieg"), D: g("Unentschieden"), A: g("Auswärtssieg") }; })() : undefined} /></>}
     {md && md.kind !== "basketball" && <a className="more" href={`/api/karte?f=${encodeURIComponent(m.id)}`} target="_blank" rel="noopener">Teilen-Karte öffnen (Bild zum Speichern)</a>}
-    <Reactions fixture={m.id} /><h2>Kommentare</h2><Comments fixture={m.id} />
+    <Reactions fixture={m.id} />
   </> });
   const tab = typeof sp.tab === "string" ? sp.tab : undefined;
   return (<>
     <Top />
     <RecentTrack item={{ id: m.id, title: `${m.home} – ${m.away}`, kickoff: m.kickoff }} />
     <MatchLive e={ev} tz={tz} nowIso={nowIso} source={source} hrefA={team(m.homeId)} hrefB={team(m.awayId)} events={m.events?.map((e) => ({ min: e.min, label: e.label, player: e.player, side: e.side, shootout: e.shootout }))} />
+    {/* Tipp direkt unter dem Spielkopf: ein Tipp auf den Ausgang speichert (V6.2, eine Berührung auf dieser Seite). */}
+    {!guest && isSoccer && m.model && st === "pre" && <section className="v-tipnow" aria-label="Tippspiel"><h2 className="v-h2">Dein Tipp</h2><TipBox fixture={m.id} home={m.home} away={m.away} open /></section>}
     <Tabs tabs={tabs} initial={tab} />
+    {/* Kommentarfeld direkt unter jedem Spiel, nicht hinter einem Reiter (V6.2). */}
+    <h2 className="v-h2" id="kommentare">Kommentare</h2>
+    {guest ? <GuestNote what="Kommentare" /> : <Comments fixture={m.id} />}
   </>);
 }

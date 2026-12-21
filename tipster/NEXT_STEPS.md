@@ -1,5 +1,15 @@
 # Naechste Schritte
 
+## Nach V6.2 (Stand 21.12.2026)
+Noah:
+1. Ja oder Nein zur Datenbank-Ergänzung für Antworten und Reaktionen (`docs/V62_DATENBANK.sql`, rein ergänzend).
+2. Kampfsport und Tennis: Konto bei einem Anbieter (zum Beispiel UFCalendar) gewünscht? Erst dann prüfe ich die Bedingungen und binde an.
+3. iPad und iPhone durchtippen: Übersicht, Match Center, Schnelltipp, Kommentare, Modellgüte.
+Claude:
+1. Nach Noahs Ja die Datenbank-Ergänzung einspielen und Antworten und Reaktionen im Zusammenspiel prüfen.
+2. Tabellenveränderungen und Turnierentwicklungen für die Redaktion (braucht gespeicherte Tabellenstände, bisher nicht vorhanden).
+3. Erledigt mit V6.2: Seitensperre ohne Ausnahme für Bild-Endungen, feste Fehlertexte, KI-Entscheidung (eigene Redaktion), kicker abgeschaltet.
+
 ## Nach V6.1 (Stand 20.12.2026 abends)
 Noah:
 0. Masterprompt-Datei V6.1 schicken (sie hing nicht an der Nachricht). Entscheiden, wie es mit der KI-Kurzfassung weitergeht (`docs/V6_STATUS.md`).

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { tableRows, tableColumns } from "../lib/table";
 import { liveCandidates, applyFresh } from "../lib/liveList";
-import { AREAS, MORE, TABS, activeArea, leagueGroups } from "../lib/navtree";
+import { AREAS, MORE, SUB, TABS, activeArea, activeSub, leagueGroups } from "../lib/navtree";
 import { effectiveView, parseView } from "../lib/viewplan";
 import { parseNews, safeImage } from "../lib/providers/espn";
 import { flagOf } from "../lib/flags";
@@ -28,19 +28,26 @@ describe("Live-Liste", () => {
   });
 });
 describe("Navigation (V5)", () => {
-  it("breit acht Bereiche, schmal genau die fünf vereinbarten Ziele", () => { expect(AREAS).toHaveLength(8); expect(new Set(AREAS.map((a) => a.id)).size).toBe(8); expect(TABS.map((t) => t.t)).toEqual(["Heute", "Meine Tipps", "Analysen", "Community", "Profil"]); });
+  it("breit genau neun Bereiche in der vereinbarten Reihenfolge (V6.2), schmal genau die fünf vereinbarten Ziele", () => { expect(AREAS.map((a) => a.t)).toEqual(["Heute", "Live", "Ligen", "News", "Meine Tipps", "Analysen", "Community", "Creator", "Profil"]); expect(new Set(AREAS.map((a) => a.id)).size).toBe(9); expect(TABS.map((t) => t.t)).toEqual(["Heute", "Meine Tipps", "Analysen", "Community", "Profil"]); });
   it("jeder Link führt auf eine vorhandene Seite", () => {
     const links = [...AREAS.map((a) => a.h), ...AREAS.flatMap((a) => a.match), ...MORE.map((m) => m.h), ...leagueGroups().flatMap((g) => [...g.top, ...g.rest].map(() => "/ligen"))];
     for (const h of links) { const seg = h.split("?")[0].split("/").filter(Boolean)[0]; expect(seg === undefined || existsSync(join(__dirname, "..", "app", seg)), h).toBe(true); }
   });
   it("aktiver Bereich: eigene Adresse vor Zuordnung, auch bei Direktlinks", () => {
-    const want: [string, string][] = [["/", "heute"], ["/spiel/eng.1%3A1", "heute"], ["/live", "live"], ["/ligen", "ligen"], ["/ligen/eng.1", "ligen"], ["/team/eng.1/1", "ligen"], ["/nachrichten", "news"], ["/news", "profil"], ["/meine-tipps", "tipps"], ["/analysen", "analysen"], ["/bilanz", "analysen"], ["/tippspiel", "community"], ["/einstellungen", "profil"], ["/demo/e/fb1", "heute"], ["/ganz-anders", "heute"]];
+    const want: [string, string][] = [["/", "heute"], ["/spiel/eng.1%3A1", "heute"], ["/live", "live"], ["/ligen", "ligen"], ["/ligen/eng.1", "ligen"], ["/team/eng.1/1", "ligen"], ["/nachrichten", "news"], ["/news", "profil"], ["/meine-tipps", "tipps"], ["/analysen", "analysen"], ["/bilanz", "analysen"], ["/tippspiel", "community"], ["/creator", "creator"], ["/analysen/mehr", "analysen"], ["/einstellungen", "profil"], ["/demo/e/fb1", "heute"], ["/ganz-anders", "heute"]];
     for (const [p, id] of want) expect(activeArea(p), p).toBe(id);
+  });
+  it("Analysen: genau die fünf Unterpunkte, jeder führt auf eine Seite, Werkzeuge zählen zu „Weitere Werkzeuge“", () => {
+    expect(SUB.analysen.map((s) => s.t)).toEqual(["Spiele", "Modellgüte", "Wochenrückblick", "Modellwerte", "Weitere Werkzeuge"]);
+    for (const s of SUB.analysen) expect(existsSync(join(__dirname, "..", "app", ...s.h.split("/").filter(Boolean), "page.tsx")) || existsSync(join(__dirname, "..", "app", s.h.split("/").filter(Boolean)[0], "page.tsx")), s.h).toBe(true);
+    const want: [string, string | undefined][] = [["/analysen", "spiele"], ["/bilanz", "guete"], ["/rueckblick", "rueckblick"], ["/analysen/werkzeuge", "werte"], ["/analysen/mehr", "mehr"], ["/value", "mehr"], ["/value/x", "mehr"], ["/chat", "mehr"], ["/scheine", "mehr"]];
+    for (const [p, id] of want) expect(activeSub("analysen", p), p).toBe(id);
+    expect(activeSub("heute", "/")).toBeUndefined();
   });
   it("Host-Einträge sind markiert", () => { expect(MORE.filter((m) => m.hostOnly).map((m) => m.h).sort()).toEqual(["/admin", "/host"]); });
   it("Wettbewerbe als Gruppen je Sportart, alle sieben Sportarten bleiben sichtbar", () => {
     const g = leagueGroups(); expect(g.map((x) => x.sport)).toEqual(["fussball", "eishockey", "basketball", "mma", "boxen", "tennis", "esport"]);
-    expect(g[0].top[0].slug).toBe("ger.1"); expect(g[0].top.length + g[0].rest.length).toBeGreaterThan(30); expect(g[1].top.map((l) => l.slug)).toEqual(["nhl"]); expect(g[2].top.map((l) => l.slug)).toEqual(["nba"]); expect(g[3].top).toEqual([]);
+    expect(g[0].top[0].slug).toBe("ger.1"); expect(g[0].top.length + g[0].rest.length).toBeGreaterThan(30); expect(g[1].top.map((l) => l.slug)).toEqual(["nhl", "ger.del"]); expect(g[2].top.map((l) => l.slug)).toEqual(["nba"]); expect(g[3].top).toEqual([]);
   });
 });
 describe("Ansicht als Free oder Premium (nur Host)", () => {

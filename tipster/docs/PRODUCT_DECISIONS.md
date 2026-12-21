@@ -38,3 +38,15 @@ Quelle: Masterprompt des Eigentümers im Chat. Diese Datei ist die dauerhafte Re
 - Eine fremde Webseite öffnet sich nur nach ausdrücklicher Bestätigung.
 - KI-Kurzfassung für Nachrichten gewünscht, aber erst nach Klärung der Rechte. Stand 20.12.2026: nicht geklärt, deshalb nicht gebaut (`docs/V6_STATUS.md`).
 - V6.1 geht direkt nach `main`, ein Push nach grünen Prüfungen.
+
+## Ergänzung V6.2 (von Noah am 2026-12-20, 22:41 Uhr festgelegt)
+- Keine automatisch geöffnete Detailansicht neben einer Übersicht. Die Übersicht hat die ganze Fläche, das Match Center öffnet erst beim Antippen.
+- Genau neun Hauptbereiche: Heute, Live, Ligen, News, Meine Tipps, Analysen, Community, Creator, Profil. Creator ist eigenständig. Analysen hat die Unterpunkte Spiele, Modellgüte, Wochenrückblick, Modellwerte, Weitere Werkzeuge.
+- Modellgüte für Laien: eine große Trefferquote mit Anzahl und Zeitraum, Diagramm erwartet gegen tatsächlich, Serie und Rekord; Fachkennzahlen nur aufgeklappt; ausgeschriebene Wettbewerbe mit Flagge und Sporticon.
+- Sportauswahl strikt: Keine andere Sportart erscheint automatisch, auch nicht ohne Daten. Stattdessen nächste Begegnungen und freiwillig „Alle Sportarten anzeigen“.
+- KI-Kurzfassung vorerst nur auf eigenen und ausdrücklich freigegebenen Daten. Eigene Sportredaktion aus zulässigen strukturierten Daten, jede Aussage belegt, keine fremden Artikel, keine ungeklärten Bild- oder Textrechte, fremde Meldungen nur im erlaubten Umfang, höchstens zehn je Wettbewerb und Tag.
+- Kommentarfeld direkt unter jedem Spiel, Antworten, Reaktionen, Tipp in höchstens zwei bewussten Berührungen; Glocke, Favorit und Tipp unabhängig.
+- Aktualisieren oben rechts, „Vor 3 Minuten aktualisiert“, selbsttätig je nach Live-Stand, Sichtbarkeit und Kontingent.
+- Datenquellen: kostenlose und zulässige Anbieter bevorzugt, keine erfundenen Daten, keine kostenpflichtigen Dienste.
+- Übergabe als Pull Request „ValueBet Review“, danach nach grünen Prüfungen mergen und deployen.
+

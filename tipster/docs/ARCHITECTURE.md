@@ -23,3 +23,14 @@
 - Links: Seiten und Bausteine importieren `Link` aus `@/components/Link`, nicht aus `next/link`. Die Hülle setzt `Pending` in jeden Link (`useLinkStatus`): Fortschritt nach dem Antippen und ein Anstoß, solange der Wechsel aussteht (`useNudge`). Bausteine mit eigenem Wechsel über den Router (`router.push` in einer Transition) setzen `<NudgeWhile on={pending} />` (Beispiel: `components/Today.tsx`). Im Layout läuft `Nudge` als allgemeines Netz (ein Anstoß pro Sekunde, nur bei sichtbarer Seite) und stellt die eine feste Region für Ansagen an Vorlesehilfen.
 - Navigation, Schein-Leiste und Dialoge erscheinen nur, wo die Zugangsprüfung gelaufen ist: `gateRuns` in `lib/publicPreview.ts` spiegelt den matcher aus `middleware.ts` (ein Test hält beide gleich), `components/AppControls.tsx` wendet es an.
 - Nachrichten: `lib/providers/rss.ts` (Feeds je Sportart), `lib/news.ts` (Schlüssel einer Meldung, Reiter je Sportart, Zuordnung zur Partie), `components/NewsReader.tsx` (Leseansicht). Die geöffnete Meldung steht als `m=<Schlüssel>` in der Adresse.
+
+## Ergänzung V6.2 (Stand 2026-12-21)
+- Heute und Live (`components/Today.tsx`): keine rechte Detailansicht mehr. Breit stehen die Blöcke in einem Raster (`.v-rows`, Spalten ab 360 px). Ein Tipp folgt dem Link ins Match Center. „Parallel verfolgen“ (`mv=` in der Adresse) öffnet rechts die Felder nur auf ausdrücklichen Wunsch. `?e=` leitet serverseitig ins Match Center.
+- Navigation: `AREAS` (neun Bereiche) und `SUB` (Unterpunkte, zurzeit Analysen) in `lib/navtree.ts`; `activeSub` ordnet Pfade zu. Leiste und Menü in `components/Shell.tsx`, Reiter auf den Seiten in `components/AnalyseNav.tsx`.
+- Aktualisieren: `components/Refresh.tsx` (Knopf und Anzeige) mit den Regeln aus `lib/refresh.ts`. `Top` nimmt `refresh="off"` für Seiten mit knappen Kontingenten.
+- Eigene Redaktion: `lib/redaktion.ts` (reine Funktionen, jede Zeile mit Belegen), `components/Redaktion.tsx` (lädt heute und gestern, filtert nach Sportart und Reiter).
+- Modellgüte: `lib/guete.ts` (Trefferquote pro Spiel, Flaggen, ausgeschriebene Wettbewerbe), Seite `app/bilanz/page.tsx`.
+- Schnelltipp: `components/QuickTip.tsx` (Dialog, speichert beim Wählen), genutzt in Heute, Live und Meine Tipps.
+- Kommentare: `app/api/kommentar/route.ts` kann Antworten (`parent`) und Reaktionen (`a: "react"`), sobald `docs/V62_DATENBANK.sql` eingespielt ist; vorher Rückfall ohne Fehler.
+- Fehler an Aufrufer nur als feste Texte, Einzelheiten über `logError` (`lib/errors.ts`) ins Server-Log.
+- Seitensperre: Der matcher in `middleware.ts` nimmt nur noch die Zugangsseite, ihre Schnittstelle, die Zeitgeber und echte Dateien aus (`favicon.ico`, `icon-192.png`, `icon-512.png`, `apple-icon.png`, `manifest.webmanifest`). Neue öffentliche Dateien müssen dort und in `GATE_MATCHER` eingetragen werden.

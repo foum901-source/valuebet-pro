@@ -1,6 +1,6 @@
 "use client";
 import Link from "@/components/Link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EventRow } from "@/components/EventRow";
 import { SIcon } from "@/components/SportIcon";
 import { MenuButton } from "@/components/Shell";
@@ -14,11 +14,11 @@ import { ymdIn } from "@/lib/tz";
 type Mine = { f: string; pick: "H" | "D" | "A"; kickoff: string; home: string | null; away: string | null; league: string | null; status: "offen" | "richtig" | "falsch" };
 const FILTERS: [TippFilter, string][] = [["alle", "Alle"], ["getippt", "Getippt"], ["glocke", "Nur Glocke"], ["fav", "Favoriten"]];
 const evOf = (s: Snap, asOf: string): Ev => ({ id: s.id, sport: s.sport, comp: s.comp, a: { name: s.a, score: null }, b: { name: s.b, score: null }, state: "pre", kickoff: s.kickoff, timeKind: s.timeKind, asOf, href: s.href, demo: s.demo });
-const pickLabel = (p: "H" | "D" | "A", a: string, b: string) => (p === "H" ? `Sieg ${a}` : p === "A" ? `Sieg ${b}` : "Unentschieden");
+import QuickTip, { canTip, pickLabel } from "@/components/QuickTip";
 /** Meine Tipps: der persönliche Tagesplan. Stern, Glocke und Tipp sind drei getrennte Zustände; die Glocke allein erzeugt einen Eintrag ohne Tipp. Gespeichert auf diesem Gerät. */
 export default function MyTips({ upcoming, tz, nowIso, initial }: { upcoming: Ev[]; tz: string; nowIso: string; initial?: string }) {
   const { guest } = useViewer(), now = useNow(Date.parse(nowIso)), { track, onBell, onStar, tipp } = useActions();
-  const [f, setF] = useState<TippFilter>(isTippFilter(initial) ? initial : "alle"), [picker, setPicker] = useState(false), [ask, setAsk] = useState<Ev | null>(null), [choice, setChoice] = useState<"H" | "D" | "A" | null>(null), [busy, setBusy] = useState(false), [msg, setMsg] = useState(""), [status, setStatus] = useState<Record<string, Mine["status"]>>({});
+  const [f, setF] = useState<TippFilter>(isTippFilter(initial) ? initial : "alle"), [picker, setPicker] = useState(false), [ask, setAsk] = useState<Ev | null>(null), [status, setStatus] = useState<Record<string, Mine["status"]>>({});
   // Freigegebene Geräte: echte Tipps vom Server übernehmen (sie zählen für Rangliste und Bilanz). Gäste lösen keine Abfrage aus.
   useEffect(() => {
     if (guest || track === null) return;
@@ -38,37 +38,19 @@ export default function MyTips({ upcoming, tz, nowIso, initial }: { upcoming: Ev
   const groups = groupByDay(list, (iso) => ymdIn(new Date(iso), tz));
   const dayName = (k: string) => (k === "offen" ? "Zeit offen" : k === today ? "Heute" : k === tomorrow ? "Morgen" : new Date(Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), 12)).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }));
   const sub = (t: Track) => `${t.snap.demo ? "Demo · Beispieldaten · " : ""}${trackLabel(t)}${t.tipp && status[t.snap.id] ? ` · ${status[t.snap.id] === "offen" ? "noch offen" : status[t.snap.id]}` : t.tipp && t.snap.demo ? " · Demo, zählt nirgends" : ""}${t.bell && !t.tipp ? " · In der App gemerkt" : ""}`;
-  const open = (e: Ev) => { setMsg(""); setChoice(null); setAsk(e); };
-  const dlg = useRef<HTMLElement>(null);
-  useEffect(() => { if (ask) dlg.current?.focus(); }, [ask]);
-  const confirm = async () => {
-    if (!ask || !choice) return;
-    const label = pickLabel(choice, ask.a.name, ask.b.name);
-    if (ask.demo) { tipp(snapOf(ask), label); toast("Demo-Tipp gespeichert. Er zählt für keine Rangliste."); setAsk(null); return; }
-    setBusy(true);
-    try {
-      const r = await fetch("/api/tipp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ f: ask.id, pick: choice }) }), j = await r.json().catch(() => ({}));
-      if (!r.ok) setMsg(j?.text ?? "Der Tipp konnte nicht gespeichert werden."); else { tipp(snapOf(ask), label); setStatus({ ...status, [ask.id]: "offen" }); toast("Tipp abgegeben. Die Glocke bleibt davon unberührt."); setAsk(null); }
-    } catch { setMsg("Keine Verbindung. Der Tipp wurde nicht gespeichert."); }
-    setBusy(false);
-  };
-  // Vorschläge zuerst aus den eigenen Sportarten. Steht dort nichts an, kommen alle (die Auswahl soll nie leer wirken). Demo-Events stehen nie in der echten Auswahl.
-  const { mine: mySports } = useViewer(), cand = upcoming.filter((e) => !e.demo && e.state === "pre" && !track?.[e.id]), candMine = cand.filter((e) => inMine(e.sport, mySports)), next = (candMine.length ? candMine : cand).slice(0, 14);
+  const open = (e: Ev) => setAsk(e);
+  // Vorschläge nur aus den eigenen Sportarten (V6.2 strikt). Andere Sportarten erst, wenn die Person „Alle Sportarten anzeigen“ wählt. Demo-Events stehen nie in der echten Auswahl.
+  const { mine: mySports } = useViewer(), [wideSug, setWideSug] = useState(false), cand = upcoming.filter((e) => !e.demo && e.state === "pre" && !track?.[e.id]), next = (wideSug ? cand : cand.filter((e) => inMine(e.sport, mySports))).slice(0, 14), hiddenSug = !wideSug && mySports ? cand.length - cand.filter((e) => inMine(e.sport, mySports)).length : 0;
   const rowEv = (t: Track) => byId.get(t.snap.id) ?? evOf(t.snap, nowIso);
   // Tipp nur anbieten, wo er auch angenommen wird: Demo-Events (bleiben lokal) und echte Spiele mit auswertbaren Modellwerten. Unbekannt (älterer Eintrag): nur Fußball, der Server prüft ohnehin.
-  const canAsk = (e: Ev) => e.state === "pre" && !e.solo && (e.demo || (e.tipp ?? e.sport === "fussball"));
+  const canAsk = canTip;
   // Leerer Plan: Die Auswahl kommender Events steht sofort da, ohne weiteren Tipp.
   const forced = track !== null && list.length === 0 && f === "alle", showPicker = picker || forced;
   return (<>
     <header className="v-top"><h1>Meine Tipps</h1><span className="d">Auf diesem Gerät</span><span className="r"><MenuButton /></span></header>
     <div className="v-filters"><div className="v-sw" role="group" aria-label="Filter" style={{ flex: 1, overflowX: "auto" }}>{FILTERS.map(([k, l]) => <button key={k} type="button" className={f === k ? "on" : ""} aria-pressed={f === k} onClick={() => setF(k)}>{l} <i>{track ? cnt[k] : ""}</i></button>)}</div></div>
     <p className="v-sum">Stern merkt einen Favoriten. Die Glocke verfolgt ein Event, auch ohne Tipp. Ein Tipp entsteht nur, wenn du ihn ausdrücklich abgibst.</p>
-    {ask && <section ref={dlg} tabIndex={-1} className="v-box an" role="dialog" aria-labelledby="tipp-titel" onKeyDown={(ev) => { if (ev.key === "Escape") setAsk(null); }}><h3 id="tipp-titel">Tipp abgeben: {ask.a.name} gegen {ask.b.name}</h3>
-      {guest && !ask.demo ? <div>Tipps zählen für die Rangliste und brauchen ein freigegebenes Gerät. Merken mit Glocke und Stern geht ohne. <Link href="/zugang" style={{ fontWeight: 600 }}>Zugang anfragen</Link></div> : <>
-        <div className="v-sw" role="group" aria-label="Ausgang wählen" style={{ background: "var(--s1)" }}>{(["H", "D", "A"] as const).map((k) => <button key={k} type="button" className={choice === k ? "on pk" : ""} aria-pressed={choice === k} onClick={() => setChoice(k)}>{pickLabel(k, ask.a.name, ask.b.name)}</button>)}</div>
-        <div className="v-src">Nur Punkte, kein Geld. {ask.demo ? "Demo-Tipps bleiben auf diesem Gerät und zählen nirgends." : "Änderbar bis zum Beginn."}</div></>}
-      {msg && <div role="alert" style={{ color: "var(--bad)", marginTop: 8, fontWeight: 600 }}>{msg}</div>}
-      <div style={{ display: "flex", gap: 8, marginTop: 10 }}>{!(guest && !ask.demo) && <button type="button" className="btn" disabled={!choice || busy} onClick={confirm}>{busy ? "Speichert …" : "Tipp bestätigen"}</button>}<button type="button" className="btn ghost" onClick={() => setAsk(null)}>Abbrechen</button></div></section>}
+    {ask && <QuickTip e={ask} onClose={() => setAsk(null)} onSaved={(id) => setStatus((s) => ({ ...s, [id]: "offen" }))} />}
     {track === null ? <div className="v-blk" aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="v-skel" />)}</div>
       : list.length === 0 ? <div className="v-empty"><b>{f === "alle" ? "Dein Plan ist noch leer" : f === "getippt" ? "Noch kein Tipp abgegeben" : f === "glocke" ? "Kein Event nur mit Glocke" : "Noch kein Favorit mit Stern"}</b>
           {f === "alle" ? "Wähle unten ein kommendes Event. Die Glocke setzt es auf deinen Plan, ohne dass du tippen musst." : <>In dieser Ansicht gibt es noch keinen Eintrag.<br /><button type="button" className="btn" onClick={() => setPicker(true)}>Spiel auswählen</button></>}</div>
@@ -79,7 +61,8 @@ export default function MyTips({ upcoming, tz, nowIso, initial }: { upcoming: Ev
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{demoList.map((t) => { const e = rowEv(t); return <EventRow key={t.snap.id} e={e} tz={tz} now={now} showComp allActions track={t} label={sub(t)} onBell={onBell} onStar={onStar} onTipp={canAsk(e) ? open : undefined} />; })}</ul></section>}
     {track !== null && list.length > 0 && !showPicker && <button type="button" className="btn ghost" style={{ width: "100%", marginBottom: 12 }} onClick={() => setPicker(true)}><SIcon n="plus" size={18} />Weiteres Spiel auswählen</button>}
     {showPicker && <section className="v-blk" aria-label="Spiel auswählen"><div className="v-blk-h">Spiel auswählen{forced ? <span className="n">{next.length}</span> : <button type="button" className="ib" style={{ marginLeft: "auto" }} aria-label="Auswahl schließen" onClick={() => setPicker(false)}><SIcon n="x" /></button>}</div>
-      {next.length ? <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{next.map((e) => <EventRow key={e.id} e={e} tz={tz} now={now} showComp allActions track={track?.[e.id]} onBell={onBell} onStar={onStar} />)}</ul> : <div className="v-newsrow"><small>Für heute und morgen stehen keine weiteren Events in den Daten. Über Heute findest du alle Tage.</small></div>}
+      {next.length ? <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{next.map((e) => <EventRow key={e.id} e={e} tz={tz} now={now} showComp allActions track={track?.[e.id]} onBell={onBell} onStar={onStar} />)}</ul> : <div className="v-newsrow"><small>{mySports && !wideSug ? "In deinen Sportarten stehen heute und morgen keine weiteren Events in den Daten." : "Für heute und morgen stehen keine weiteren Events in den Daten."} Über Heute findest du alle Tage.</small></div>}
+      {hiddenSug > 0 && <button type="button" className="v-newsrow" style={{ fontWeight: 600, width: "100%", background: "none", border: 0, borderTop: "1px solid var(--bd)", cursor: "pointer", color: "var(--pk)" }} onClick={() => setWideSug(true)}>Alle Sportarten anzeigen ({hiddenSug} weitere)</button>}
       <Link href="/" className="v-newsrow" style={{ fontWeight: 600 }}>Alle Events im Sporttag ansehen</Link></section>}
     <div className="note" style={{ fontSize: 13 }}>Stern und Glocke liegen nur auf diesem Gerät. {guest ? "Push-Meldungen gibt es noch nicht: „In der App gemerkt · Push aus“." : <>Pünktliche Erinnerungen gibt es noch nicht: Auch mit verknüpftem Telegram fehlt dafür der Zeitgeber (siehe <Link href="/einstellungen" style={{ fontWeight: 600 }}>Einstellungen</Link>). Sicher ist: in der App gemerkt, Push aus.</>}</div>
   </>);

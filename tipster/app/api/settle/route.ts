@@ -3,6 +3,7 @@ import { rest, type Prediction } from "@/lib/db";
 import { scoreboardDay } from "@/lib/providers/espn";
 import { sameTeam } from "@/lib/value";
 import { won } from "@/lib/settle";
+import { logError } from "@/lib/errors";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 /** Trägt nach Spielende die Ergebnisse ein (täglich per Vercel-Cron, kann auch von Hand aufgerufen werden). */
@@ -31,5 +32,5 @@ export async function GET(req: Request) {
     }
     await Promise.all(updates);
     return Response.json({ geprueft: open.length, eingetragen: done, offen_geblieben: skipped, fehlgeschlagen: failed });
-  } catch (e) { return Response.json({ fehler: (e as Error).message }, { status: 500 }); }
+  } catch (e) { logError("settle", e); return Response.json({ fehler: "Auswertung fehlgeschlagen, Einzelheiten im Server-Log." }, { status: 500 }); }
 }

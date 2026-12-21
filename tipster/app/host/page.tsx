@@ -22,7 +22,7 @@ export default async function Host() {
   const bySport: Record<string, number> = {};
   t?.matches.forEach((m) => { const k = m.slug === "nba" ? "Basketball" : m.slug === "nhl" ? "Eishockey" : "Fußball"; bySport[k] = (bySport[k] ?? 0) + 1; });
   const row = (k: string, v: string | number) => <div className="row" key={k}><span>{k}</span><b>{v}</b></div>;
-  return (<><Top updatedAt={new Date().toISOString()} /><div className="hero"><small>Host</small><h1>Übersicht und Analyse</h1></div>
+  return (<><Top updatedAt={new Date().toISOString()} refresh="off" /><div className="hero"><small>Host</small><h1>Übersicht und Analyse</h1></div>
     <div className="grid2">
       <Link href="/admin" className="card"><b>Geräte und Zugang</b><div className="mu">{fmt(wait)} Anfrage(n) warten · {fmt(dev)} Geräte freigegeben</div></Link>
       <Link href="/funktionen" className="card"><b>Geplante Funktionen</b><div className="mu">{FEATURES.filter((f) => f.status === "aktiv").length} aktiv, {FEATURES.filter((f) => f.status === "demo").length} als Demo, {FEATURES.filter((f) => f.status === "vorbereitet").length} in Vorbereitung</div></Link>

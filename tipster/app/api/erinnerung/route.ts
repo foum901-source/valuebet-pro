@@ -4,6 +4,7 @@ import { tg, tgReady } from "@/lib/tg";
 import { pollUpdates } from "@/lib/tgpoll";
 import { dueReminders, resultCandidates, reminderText, resultText, type Reminder } from "@/lib/remind";
 import { scoreboardDay } from "@/lib/providers/espn";
+import { logError } from "@/lib/errors";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 type State = { chat_id: number | null; update_offset: number };
@@ -37,5 +38,5 @@ export async function GET(req: Request) {
       try { if ((await tg("sendMessage", { chat_id: chat, text: resultText(g.home, g.away, g.homeScore, g.awayScore) })).ok) { await patch(r, { result_sent_at: new Date().toISOString() }); res.ergebnisse++; } else res.fehler++; } catch { res.fehler++; }
     }
     return Response.json({ status: "ok", ...res });
-  } catch (e) { return Response.json({ status: "Fehler", fehler: (e as Error).message }); }
+  } catch (e) { logError("erinnerung", e); return Response.json({ status: "Fehler" }); }
 }

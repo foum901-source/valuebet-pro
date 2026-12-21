@@ -31,7 +31,7 @@ const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const
 const ALL_SRC = [...files("app"), ...files("components")].filter((p) => p !== join("components", "Ext.tsx")).map((p) => ({ p, s: readFileSync(p, "utf8") }));
 const SRC = ALL_SRC.filter((x) => x.p.endsWith(".tsx"));
 // Interne Ziele: fester Pfad oder Sprungmarke, Vorlage mit führendem Schrägstrich, oder ein bekannter Baustein, der nur App-Adressen liefert.
-const INTERNAL = /^(?:"(?:\/(?!\/)|#)|\{`\/(?!\/)|\{`\$\{matchHref\(|\{(?:matchHref\(|href[({}]|url\(|flipHref\(\)|listHref\}|compareHref\}|anchor\}|(?:e|m|f|r|next|nextComp)\.href\}|(?:a|x|m)\.h\}|all \? hrefMine : hrefAll\}|guest \? "\/zugang" : "\/tippspiel"\}|(?:noSrc\[0\]|g\.sport) === "mma" \? "\/demo\/kampfabend" : `\/demo\?s=))/;
+const INTERNAL = /^(?:"(?:\/(?!\/)|#)|\{`\/(?!\/)|\{`\$\{matchHref\(|\{(?:matchHref\(|href[({}]|url\(|flipHref\(\)|listHref\}|compareHref\}|anchor\}|(?:e|m|f|r|s|next|nextComp)\.href\}|q\(m\.id\)\}|(?:a|x|m|s)\.h\}|all \? hrefMine : hrefAll\}|guest \? "\/zugang" : "\/tippspiel"\}|(?:noSrc\[0\]|g\.sport) === "mma" \? "\/demo\/kampfabend" : `\/demo\?s=))/;
 describe("Fremde Webseiten: kein direkter Link im Code", () => {
   it("jeder Link (a und Link) zeigt auf ein Ziel in der App", () => {
     const bad: string[] = [];

@@ -2,6 +2,7 @@ import { cronAllowed, denied } from "@/lib/cron";
 import { rest, dbReady } from "@/lib/db";
 import { getDay, topPicks, timeOf } from "@/lib/data";
 import { pollUpdates } from "@/lib/tgpoll";
+import { logError } from "@/lib/errors";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 type State = { chat_id: number | null; update_offset: number; last_sent: string | null };
@@ -27,5 +28,5 @@ export async function GET(req: Request) {
     }
     await rest("tg_state?id=eq.1", { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ chat_id, update_offset, ...(sent ? { last_sent: today } : {}) }) });
     return Response.json({ status: "ok", verbunden: chat_id != null, gesendet: sent });
-  } catch (e) { return Response.json({ status: "Fehler", fehler: (e as Error).message }); }
+  } catch (e) { logError("telegram", e); return Response.json({ status: "Fehler" }); }
 }

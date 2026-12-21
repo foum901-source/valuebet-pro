@@ -1,6 +1,7 @@
 import { ask, askWeb, SYSTEM, aiReady } from "@/lib/ai";
 import { getToday, topPicks, timeOf, getMatch, describeMatch } from "@/lib/data";
 import { loadCalibration, openTips, recentSettled, dbReady, rest } from "@/lib/db";
+import { logError } from "@/lib/errors";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 const pc = (x: number) => `${(x * 100).toFixed(0)} %`;
@@ -40,5 +41,5 @@ export async function POST(req: Request) {
       : cmd === "/hilfe" ? "Erkläre kurz diese Befehle: /tipps, /bilanz, /risiko, /warum <Team>, /hilfe, und dass man auch frei Fragen stellen kann."
       : `Beantworte diese Frage des Nutzers: ${msg}`;
     return Response.json({ ...(await askWeb(daten, task)) });
-  } catch (e) { return Response.json({ text: `Fehler: ${(e as Error).message}` }, { status: 500 }); }
+  } catch (e) { logError("chat", e); return Response.json({ text: "Die Antwort konnte gerade nicht erstellt werden. Bitte gleich noch einmal fragen." }, { status: 500 }); }
 }

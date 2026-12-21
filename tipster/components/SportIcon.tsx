@@ -34,6 +34,10 @@ const P = {
   krone: '<path d="M4 8.5l4 3.5 4-6 4 6 4-3.5-1.6 10H5.6z"/>',
   schloss: '<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8.3a3.5 3.5 0 0 1 7 0V11"/>',
   zahnrad: '<path d="M4 7h9M17.5 7H20M4 12h3M11.5 12H20M4 17h10M18.5 17H20"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="9.2" cy="12" r="2.2"/><circle cx="16.2" cy="17" r="2.2"/>',
+  refresh: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/>',
+  creator: '<path d="M4 19.5l1.2-4.4L15.5 4.8a2.1 2.1 0 0 1 3 3L8.2 18.1z"/><path d="M13.5 6.8l3 3"/>',
+  kommentar: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/>',
+  redaktion: '<path d="M6 4.5h9l3 3v12H6z"/><path d="M9 11h6M9 14.5h6M9 7.5h3"/>',
   extern: '<path d="M13.5 4.5h6v6M19.5 4.5L11 13"/><path d="M17.5 13.5V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18V8A1.5 1.5 0 0 1 6 6.5h4.5"/>',
 } as const;
 export type IconName = keyof typeof P;

@@ -20,7 +20,7 @@ export default async function ValueMatch({ params }: { params: Promise<{ id: str
   // Tipps mit positivem Value für das spätere Lernen speichern (doppelte werden ignoriert)
   if (an && dbReady()) await saveTips(an.rows.filter((r) => r.ev > 0.03).map((r) => ({ fixture_id: id, league: "eng.1", home: f.home, away: f.away, kickoff: f.start, market: r.market, selection: r.pick, odds: r.odds, model_prob: r.prob, ev: r.ev, stake_pct: null }))).catch(() => {});
   return (<>
-    <Top />
+    <Top refresh="off" />
     <div className="hero"><small>Marktquote · <LocalTime iso={f.start} mode="when" /></small><h1>{f.home} – {f.away}</h1></div>
     {fetchedAt && <div style={{ marginBottom: 8 }}><Age iso={fetchedAt} label="Marktquoten (via OddsPapi) abgerufen" maxMinutes={45} /></div>}
     {err && <div className="note"><Badge t="NICHT VERFÜGBAR" /> {err}</div>}

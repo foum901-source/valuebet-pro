@@ -1,4 +1,5 @@
 import { viewAsFree } from "@/lib/viewServer";
+import { logError } from "@/lib/errors";
 import AnalyseNav from "@/components/AnalyseNav";
 import PremiumLock from "@/components/PremiumLock";
 import Link from "@/components/Link";
@@ -9,9 +10,9 @@ export const revalidate = 3600;
 export default async function Value() {
   if (await viewAsFree()) return <PremiumLock what="Marktquoten im Vergleich" />;
   let list: Awaited<ReturnType<typeof fixtures>> = [], err = "";
-  try { list = await fixtures(); } catch (e) { err = (e as Error).message; }
+  try { list = await fixtures(); } catch (e) { const m = e instanceof Error ? e.message : ""; err = m.includes("KEY fehlt") ? "KEY fehlt" : "Die Marktquoten konnten gerade nicht geladen werden."; if (err !== "KEY fehlt") logError("value", e); }
   return (<>
-    <Top /><AnalyseNav cur="value" />
+    <Top refresh="off" /><AnalyseNav cur="mehr" />
     <div className="hero"><small>Value Scanner · Marktquoten <span className="ptag">Premium</span></small><h1>Premier League</h1></div>
     <div className="note" style={{ marginBottom: 10 }}><Badge t="LIVE" /> Marktquoten über OddsPapi. Gratis-Kontingent: 250 Abrufe im Monat, deshalb werden Quoten erst beim Öffnen eines Spiels geladen (je 3 Stunden zwischengespeichert). Weitere Ligen folgen, sobald ihre Kennungen geprüft sind.</div>
     {err && <div className="note"><Badge t="NICHT VERFÜGBAR" /> {err.includes("KEY fehlt") ? "Der OddsPapi-Schlüssel ist in diesem Vercel-Projekt noch nicht hinterlegt (Settings → Environment Variables → ODDSPAPI_KEY, danach Redeploy)." : err}</div>}

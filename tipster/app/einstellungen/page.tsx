@@ -5,7 +5,7 @@ import SpoilerToggle from "@/components/Spoiler";
 import { MySportsLink } from "@/components/SportPicker";
 /** Einstellungen dieses Geräts. Die Farben sind fester Teil der Marke, eine eigene Akzentfarbe gibt es nicht mehr. */
 export default function Einstellungen() {
-  return (<><Top /><div className="hero"><small>Auf diesem Gerät</small><h1>Einstellungen</h1></div>
+  return (<><Top refresh="off" /><div className="hero"><small>Auf diesem Gerät</small><h1>Einstellungen</h1></div>
     <h2>Meine Sportarten</h2><div className="v-links"><MySportsLink /></div>
     <div className="v-src" style={{ marginBottom: 12 }}>Heute, Live, Ligen und Nachrichten zeigen zuerst nur diese Sportarten. Über „Alle“ bleibt jede Sportart mit einem Tipp erreichbar. Was du selbst gemerkt hast, bleibt immer sichtbar.</div>
     <h2>Erinnerungen und Endstände</h2><TelegramLink />

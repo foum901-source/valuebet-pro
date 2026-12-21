@@ -85,4 +85,12 @@ export const hadShootout = (m: RawStatus & { slug: string }): boolean => { const
 
 /** Ladefehler mit der betroffenen Sportart. Die Texte beginnen mit dem Namen des Wettbewerbs ("3. Liga: Quelle nicht erreichbar"); ohne Zuordnung gilt der Fehler für alle Sportarten. */
 export type LoadError = { text: string; sport?: SportKey };
+/** Fasst Ladefehler mit gleichem Grund zusammen ("3. Liga, DEL und Frauen-Bundesliga: Quelle nicht erreichbar"), damit der Hinweis kurz bleibt. Höchstens max Gruppen, der Rest wird gezählt. */
+export function errorSummary(texts: string[], max = 3): string {
+  const by = new Map<string, string[]>();
+  for (const t of texts) { const i = t.indexOf(": "), who = i > 0 ? t.slice(0, i) : "", why = i > 0 ? t.slice(i + 2) : t; by.set(why, [...(by.get(why) ?? []), ...(who ? [who] : [])]); }
+  const and = (xs: string[]) => xs.join(", ").replace(/, ([^,]*)$/, " und $1");
+  const parts = [...by.entries()].map(([why, who]) => (who.length ? `${and(who)}: ${why}` : why));
+  return parts.slice(0, max).join(" · ") + (parts.length > max ? ` · und ${parts.length - max} weitere` : "");
+}
 export const loadErrors = (errors: string[]): LoadError[] => errors.map((text) => { const l = LEAGUES.find((x) => text.startsWith(`${x.name}:`)); return l ? { text, sport: sportOfSlug(l.slug) } : { text }; });
