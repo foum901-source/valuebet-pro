@@ -6,11 +6,11 @@ const post = async (url: string, body: unknown) => { const r = await fetch(url, 
 const NeedNick = () => <div className="mu">Wähle zuerst einen Namen auf der Seite <Link href="/tippspiel" style={{ color: "var(--gold)", fontWeight: 600 }}>Tippspiel</Link>.</div>;
 
 /** Tippspiel zum Spiel: nur Punkte, kein Geld. Tipp mit kurzer Begründung, Likes und Übernehmen. */
-export function TipBox({ fixture, home, away, open }: { fixture: string; home: string; away: string; open: boolean }) {
-  const [d, setD] = useState<{ aktiv: boolean; nick?: string | null; tips?: Tip[] } | null>(null), [reason, setReason] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+export function TipBox({ fixture, home, away, open, kickoff }: { fixture: string; home: string; away: string; open: boolean; kickoff?: string }) {
+  const [d, setD] = useState<{ aktiv: boolean; nick?: string | null; tips?: Tip[]; privat?: number } | null>(null), [reason, setReason] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const load = useCallback(() => fetch(`/api/tipp?f=${encodeURIComponent(fixture)}`, { cache: "no-store" }).then((r) => r.json()).then(setD).catch(() => setD({ aktiv: false })), [fixture]);
   useEffect(() => { load(); }, [load]);
-  const act = async (body: Record<string, unknown>) => { setBusy(true); setMsg(""); const r = await post("/api/tipp", { f: fixture, ...body }); if (!r.ok) setMsg(r.text); else if (body.a === undefined) setReason(""); await load(); setBusy(false); };
+  const act = async (body: Record<string, unknown>) => { setBusy(true); setMsg(""); const r = await post("/api/tipp", { f: fixture, d: kickoff ? new Date(kickoff).toISOString().slice(0, 10).replaceAll("-", "") : undefined, ...body }); if (!r.ok) setMsg(r.text); else if (body.a === undefined) setReason(""); await load(); setBusy(false); };
   if (!d) return <div className="note">Lade Tippspiel…</div>;
   if (!d.aktiv) return <div className="note">Das Tippspiel ist gerade nicht erreichbar.</div>;
   const mine = d.tips?.find((t) => t.mine), L = { H: home, D: "Remis", A: away } as const;
@@ -28,6 +28,7 @@ export function TipBox({ fixture, home, away, open }: { fixture: string; home: s
         {!t.mine && open && <button type="button" className="pill" disabled={busy} onClick={() => act({ a: "copy", nick: t.nick })} title="Diesen Tipp als eigenen übernehmen">Übernehmen{t.copies ? ` · ${t.copies}` : ""}</button>}
         {(t.mine || !open) && t.copies > 0 && <span className="mu">{t.copies}× übernommen</span>}
       </span></div>)}</div>}
+    {!!d.privat && <p className="mu" style={{ marginTop: 8 }}>{d.privat === 1 ? "Ein weiterer Tipp ist privat." : `${d.privat} weitere Tipps sind privat.`} Ob deine Tipps öffentlich sind, stellst du im Profil ein.</p>}
   </div>);
 }
 const EMO = [["fire", "🔥"], ["shock", "😮"], ["laugh", "😂"], ["sad", "😢"], ["clap", "👏"]] as const;

@@ -1,5 +1,9 @@
 # Naechste Schritte
 
+## Nach V7 (Stand 21.12.2026)
+Noah: die acht Entscheidungen in `docs/V7_STATUS.md` (Erinnerungen zustellen, CRON_SECRET, Datenkonto Kampfsport, Admin-Eingabe für Events, Rechtstexte, KI-Schlüssel, Eigentümer-Rolle, öffentliche Freischaltung bleibt aus).
+Claude: Arbeitsliste in `docs/FEATURE_AUDIT.md`; offene Review-Punkte (Menü per Tastatur, kürzere Beitragsarten, Einführung für Glocke, Stern und Tipp, Tage nach Berliner Zeit, N+1 bei „Gespeichert“).
+
 ## Nach V6.2 (Stand 21.12.2026)
 Noah:
 1. Ja oder Nein zur Datenbank-Ergänzung für Antworten und Reaktionen (`docs/V62_DATENBANK.sql`, rein ergänzend).

@@ -4,6 +4,7 @@ import { scoreboardDay } from "@/lib/providers/espn";
 import { sameTeam } from "@/lib/value";
 import { won } from "@/lib/settle";
 import { logError } from "@/lib/errors";
+import { settleDuels, rewardTips } from "@/lib/social/duels";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 /** Trägt nach Spielende die Ergebnisse ein (täglich per Vercel-Cron, kann auch von Hand aufgerufen werden). */
@@ -31,6 +32,9 @@ export async function GET(req: Request) {
       }
     }
     await Promise.all(updates);
-    return Response.json({ geprueft: open.length, eingetragen: done, offen_geblieben: skipped, fehlgeschlagen: failed });
+    // Danach Fan-Duelle und Credits für richtige Tipps. Ein Fehler hier macht die Auswertung der Vorhersagen nicht ungeschehen.
+    const duelle = await settleDuels().catch((e) => { logError("settle-duelle", e); return null; });
+    const tippCredits = await rewardTips().catch((e) => { logError("settle-tipps", e); return null; });
+    return Response.json({ geprueft: open.length, eingetragen: done, offen_geblieben: skipped, fehlgeschlagen: failed, duelle, tippCredits });
   } catch (e) { logError("settle", e); return Response.json({ fehler: "Auswertung fehlgeschlagen, Einzelheiten im Server-Log." }, { status: 500 }); }
 }

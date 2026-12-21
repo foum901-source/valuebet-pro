@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SIcon } from "@/components/SportIcon";
+import { SportArt } from "@/components/SportArt";
 import { toast, useViewer } from "@/components/Viewer";
 import { useDialog } from "@/components/useDialog";
 import { mineLabel, normMine } from "@/lib/prefs";
@@ -14,9 +15,9 @@ export function SportChoice({ value, onChange }: { value: SportKey[]; onChange: 
   const all = value.length === ALL.length;
   const flip = (k: SportKey) => onChange(all ? [k] : ALL.filter((x) => (x === k ? !value.includes(k) : value.includes(x))));
   return (<div className="v-pick" role="group" aria-label="Sportarten">
-    <button type="button" className={`v-pk all${all ? " on" : ""}`} aria-pressed={all} onClick={() => onChange([...ALL])}><SIcon n="alle" /><span>Alle Sportarten</span><i aria-hidden="true">{all && <SIcon n="check" />}</i></button>
+    <button type="button" className={`v-pk all${all ? " on" : ""}`} aria-pressed={all} onClick={() => onChange([...ALL])}><SportArt s="alle" size={26} /><span>Alle Sportarten</span><i aria-hidden="true">{all && <SIcon n="check" />}</i></button>
     {SPORTS.map((s) => { const on = !all && value.includes(s.key); return (<button key={s.key} type="button" className={`v-pk${on ? " on" : ""}`} aria-pressed={on} data-sport={s.key} onClick={() => flip(s.key)}>
-      <SIcon n={s.key} /><span>{s.label}{!LIVE_SPORTS.includes(s.key) && <small>nur Demo</small>}</span><i aria-hidden="true">{on && <SIcon n="check" />}</i></button>); })}
+      <SportArt s={s.key} size={26} /><span>{s.label}{!LIVE_SPORTS.includes(s.key) && <small>nur Demo</small>}</span><i aria-hidden="true">{on && <SIcon n="check" />}</i></button>); })}
   </div>);
 }
 /** Fragt beim ersten Öffnen einmal nach den Sportarten (überspringbar, vorausgewählt sind alle) und öffnet sich später über "Meine Sportarten".

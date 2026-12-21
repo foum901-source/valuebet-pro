@@ -6,7 +6,7 @@ const ITEMS: { h: string; t: string; d: string; ic: IconName }[] = [
   { h: "/nachrichten", t: "Nachrichten", d: "Bild, Überschrift und Kurztext mit Quelle", ic: "nachrichten" },
   { h: "/bilanz", t: "Modell-Bilanz", d: "Wie gut die Prognosen waren, mit Stichprobe", ic: "analyse" },
   { h: "/tippspiel", t: "Tippspiel", d: "Punkte, Level, Serien und Rangliste", ic: "tipps" },
-  { h: "/funktionen", t: "Bald dabei", d: "Multiview, Fight Alert, Podcast und mehr", ic: "bald" },
+  { h: "/funktionen", t: "Was als Nächstes kommt", d: "Funktionen in Arbeit, mit Stand", ic: "bald" },
   { h: "/news", t: "Datenquellen", d: "Woher die Zahlen kommen", ic: "entdecken" },
 ];
 export default function Entdecken() {

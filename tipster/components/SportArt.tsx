@@ -1,0 +1,20 @@
+// Farbige Sport-Symbole (V6.3/V7): einheitliche Illustrationssprache, gefüllte Formen, 2 px Kontur in Aubergine, funktioniert hell und dunkel.
+// Fußball schwarz-weiß, Eishockey dunkelblauer Schläger mit schwarzem Puck, Basketball orange, MMA dunkelroter Handschuh,
+// Boxen rote Handschuhe, Tennis gelber Ball mit Schläger, E-Sport violetter Controller. Keine Emojis.
+import type { SportKey } from "@/lib/sport";
+const K = "#20152F"; // Kontur
+export function SportArt({ s, size = 30 }: { s: SportKey | "alle"; size?: number }) {
+  const p = { width: size, height: size, viewBox: "0 0 32 32", "aria-hidden": true as const, className: "v-art", focusable: false as const };
+  switch (s) {
+    case "fussball": return <svg {...p}><circle cx="16" cy="16" r="12.5" fill="#fff" stroke={K} strokeWidth="2" /><path d="M16 9.5l5 3.6-1.9 5.9h-6.2L11 13.1z" fill={K} /><path d="M16 9.5V4.2M21 13.1l5.5-1.8M19.1 19l3.3 4.6M12.9 19l-3.3 4.6M11 13.1l-5.5-1.8" stroke={K} strokeWidth="1.8" strokeLinecap="round" /></svg>;
+    case "eishockey": return <svg {...p}><path d="M20.5 3.5L12.6 22.3c-.5 1.2-1.6 1.9-2.9 1.9H4.5v3.3h6.7c2.4 0 4.5-1.4 5.4-3.6l7.4-18z" fill="#1E3A8A" stroke={K} strokeWidth="1.6" strokeLinejoin="round" /><ellipse cx="24.5" cy="25.8" rx="4.6" ry="2.2" fill={K} /><ellipse cx="24.5" cy="24.8" rx="4.6" ry="2.2" fill="#3B3346" /></svg>;
+    case "basketball": return <svg {...p}><circle cx="16" cy="16" r="12.5" fill="#F07B22" stroke={K} strokeWidth="2" /><path d="M3.5 16h25M16 3.5v25M7.2 7.2c3.6 2.6 5.4 5.6 5.4 8.8s-1.8 6.2-5.4 8.8M24.8 7.2c-3.6 2.6-5.4 5.6-5.4 8.8s1.8 6.2 5.4 8.8" fill="none" stroke={K} strokeWidth="1.6" /></svg>;
+    case "mma": return <svg {...p}><path d="M9 6.5h11.5c3 0 5 2.2 5 5v6.2c0 1.6-.9 3-2.3 3.7v4.1H11.4v-3.7C8.2 20.7 6 17.9 6 14.6V9.5c0-1.7 1.3-3 3-3z" fill="#8B1E2D" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path d="M11 11.5h12M11 15h12" stroke="#F3C7CE" strokeWidth="1.5" strokeLinecap="round" /><rect x="11.4" y="22.5" width="11.8" height="3" rx="1" fill="#2B2B2B" /></svg>;
+    case "boxen": return <svg {...p}><path d="M5 9.5c0-3 2.4-5 5.4-5h2.2c3 0 5.4 2.4 5.4 5.4v5.8c0 2-1 3.6-2.6 4.4v3.4H8.3v-3.6C6.3 19 5 16.9 5 14.6z" fill="#D62839" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path d="M14 13.2c3.2-1.6 6.6-.6 7.8 2.4l2 4.8c1 2.4-.1 5.1-2.5 6.1l-4.1 1.7-4.6-11.2z" fill="#B71C2C" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><rect x="8.3" y="23" width="7.1" height="2.6" rx="1" fill="#fff" stroke={K} strokeWidth="1.2" /></svg>;
+    case "tennis": return <svg {...p}><ellipse cx="12.5" cy="12" rx="7.5" ry="8.5" transform="rotate(-35 12.5 12)" fill="#fff" stroke="#1F6B3A" strokeWidth="2" /><path d="M8 8l9 8M10 6l8 8.5M7 11l7.5 7" stroke="#1F6B3A" strokeWidth=".9" /><path d="M17.5 18.5l7.6 7.6" stroke={K} strokeWidth="3" strokeLinecap="round" /><circle cx="24" cy="10" r="5" fill="#E3F23A" stroke={K} strokeWidth="1.8" /><path d="M19.4 8.6c2 .6 3.4 2.2 3.6 4.4M28.6 11.4c-2-.6-3.4-2.2-3.6-4.4" fill="none" stroke="#fff" strokeWidth="1.3" /></svg>;
+    case "esport": return <svg {...p}><path d="M9.5 10h13c3.4 0 5.6 2.6 6 6l.8 6.4c.3 2.4-2.6 3.8-4.3 2.1L21.8 21H10.2L7 24.5c-1.7 1.7-4.6.3-4.3-2.1L3.5 16c.4-3.4 2.6-6 6-6z" fill="#6D3FD6" stroke={K} strokeWidth="1.8" strokeLinejoin="round" /><path d="M10 13.6v4.8M7.6 16h4.8" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" /><circle cx="21.5" cy="14.5" r="1.3" fill="#FF77AC" /><circle cx="24.3" cy="17.3" r="1.3" fill="#E3F23A" /></svg>;
+    default: return <svg {...p}><rect x="4" y="4" width="10.5" height="10.5" rx="3" fill="#B40756" /><rect x="17.5" y="4" width="10.5" height="10.5" rx="3" fill="#F07B22" /><rect x="4" y="17.5" width="10.5" height="10.5" rx="3" fill="#1E3A8A" /><rect x="17.5" y="17.5" width="10.5" height="10.5" rx="3" fill="#6D3FD6" /></svg>;
+  }
+}
+/** Dezente Hintergrundfarbe je Sportart für Chips und Kopfbereiche. */
+export const SPORT_TINT: Record<string, string> = { fussball: "#ECE9E4", eishockey: "#E3E8F5", basketball: "#FBE7D6", mma: "#F3DDE0", boxen: "#F8DEE0", tennis: "#F2F6D2", esport: "#E9E1FA", alle: "#F3E3EA" };

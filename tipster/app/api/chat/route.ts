@@ -10,8 +10,8 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const msg = String(b.message ?? "").trim().slice(0, 500);
   if (!msg) return Response.json({ text: "Bitte eine Frage oder einen Befehl eingeben, zum Beispiel /tipps." });
-  if (!aiReady()) return Response.json({ text: "Die KI ist noch nicht verbunden: In Vercel fehlt OPENAI_API_KEY." }, { status: 503 });
-  if (!dbReady()) return Response.json({ text: "Der Speicher ist noch nicht verbunden: In Vercel fehlt SUPABASE_SECRET_KEY." }, { status: 503 });
+  if (!aiReady()) return Response.json({ text: "Frag Tipster ist gerade nicht eingeschaltet." }, { status: 503 });
+  if (!dbReady()) return Response.json({ text: "Frag Tipster ist gerade nicht erreichbar." }, { status: 503 });
   try {
     const day = new Date(); day.setUTCHours(0, 0, 0, 0);
     const used = await rest<{ id: string }[]>(`chat_log?select=id&created_at=gte.${day.toISOString()}&limit=${DAILY_LIMIT + 1}`);

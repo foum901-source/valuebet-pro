@@ -18,8 +18,9 @@ export async function mutedUntil(id: string): Promise<string | null> {
 }
 /** Neue Verwarnung: 1. Mal 1 Stunde, 2. Mal 3 Stunden, ab dem 3. Mal 6 Stunden. */
 export async function addStrike(id: string): Promise<{ strikes: number; until: string }> {
-  const r = await rest<{ strikes: number }[]>(`penalties?device_id=eq.${id}&select=strikes&limit=1`).catch(() => []);
-  const strikes = (r[0]?.strikes ?? 0) + 1, until = new Date(Date.now() + penaltyHours(strikes) * 3600e3).toISOString();
+  const r = await rest<{ strikes: number; until: string | null }[]>(`penalties?device_id=eq.${id}&select=strikes,until&limit=1`).catch(() => []);
+  const strikes = (r[0]?.strikes ?? 0) + 1, fresh = new Date(Date.now() + penaltyHours(strikes) * 3600e3).toISOString();
+  const until = r[0]?.until && r[0].until > fresh ? r[0].until : fresh; // Verwarnung verkürzt nie eine laufende längere Sperre
   await rest("penalties?on_conflict=device_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: JSON.stringify({ device_id: id, strikes, until, updated_at: new Date().toISOString() }) });
   return { strikes, until };
 }

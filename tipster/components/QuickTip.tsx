@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
-import { snapOf, useActions } from "@/components/useTrack";
+import { dayHint, snapOf, useActions } from "@/components/useTrack";
 import { toast, useViewer } from "@/components/Viewer";
 import { useDialog } from "@/components/useDialog";
 import type { Ev } from "@/lib/sport";
@@ -21,7 +21,7 @@ export default function QuickTip({ e, onClose, onSaved }: { e: Ev; onClose: () =
     if (e.demo) { tipp(snapOf(e), label); toast("Demo-Tipp gespeichert. Er zählt für keine Rangliste."); onClose(); return; }
     setBusy(k); setMsg("");
     try {
-      const r = await fetch("/api/tipp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ f: e.id, pick: k }) }), j = await r.json().catch(() => ({}));
+      const r = await fetch("/api/tipp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ f: e.id, pick: k, d: dayHint(e.kickoff) }) }), j = await r.json().catch(() => ({}));
       if (!r.ok) setMsg(j?.text ?? "Der Tipp konnte nicht gespeichert werden.");
       else { tipp(snapOf(e), label); onSaved?.(e.id); toast(`Tipp gespeichert: ${label}. Änderbar bis zum Beginn.`); onClose(); }
     } catch { setMsg("Keine Verbindung. Der Tipp wurde nicht gespeichert."); }

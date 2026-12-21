@@ -3,24 +3,16 @@ import { Top, Badge } from "@/components/Ui";
 import AnalyseNav from "@/components/AnalyseNav";
 import ScopeBar from "@/components/ScopeBar";
 import { SIcon } from "@/components/SportIcon";
-import { rest, dbReady } from "@/lib/db";
+import Calib from "@/components/Calib";
+import { dbReady } from "@/lib/db";
 import { summarize, buckets, MIN_N, type Obs } from "@/lib/metrics";
 import { streak, byLeague, byMonth, brierCurve, type BRow } from "@/lib/bilanz";
 import { GUESS_RATE, hitRate, leagueInfo } from "@/lib/guete";
 import { readMine } from "@/lib/mine";
 import { allOn, inMine, mineLabel } from "@/lib/prefs";
 import { sportOfSlug } from "@/lib/ev";
-import { memo } from "@/lib/memo";
+import { loadBilanzRows } from "@/lib/bilanzRows";
 export const dynamic = "force-dynamic";
-/** Supabase liefert höchstens 1000 Zeilen pro Abfrage, deshalb seitenweise laden (stabile Sortierung nach id). */
-async function loadRows(): Promise<BRow[]> {
-  const out: BRow[] = [];
-  for (let off = 0; off < 100000; off += 1000) {
-    const page = await rest<BRow[]>(`predictions?select=fixture_id,market,selection,model_prob,status,league,kickoff&source=eq.modell&status=in.(gewonnen,verloren)&order=id&limit=1000&offset=${off}`);
-    out.push(...page); if (page.length < 1000) break;
-  }
-  return out;
-}
 const pc = (x: number | null, d = 0) => (x === null ? "–" : `${(x * 100).toFixed(d).replace(".", ",")} %`);
 const f3 = (x: number | null) => (x === null ? "–" : x.toFixed(3).replace(".", ","));
 const obs = (r: BRow[]): Obs[] => r.map((x) => ({ p: Number(x.model_prob), hit: x.status === "gewonnen" }));
@@ -33,7 +25,7 @@ export default async function Bilanz({ searchParams }: { searchParams: Promise<{
   if (!dbReady()) err = "Datenbank nicht verbunden.";
   else try {
     // Für alle gleich und teuer: höchstens alle 5 Minuten neu laden, der Sportfilter läuft danach pro Person.
-    rows = [...(await memo("bilanz:rows", 5 * 60e3, loadRows))];
+    rows = await loadBilanzRows();
   } catch { err = "Die Auswertung konnte gerade nicht geladen werden."; }
   // Persönliche Sportauswahl (strikt): Ohne Schalter zählen nur Wettbewerbe der eigenen Sportarten.
   const { mine } = await readMine(), all = allOn(mine, (await searchParams).alle === "1"), hidden = all ? 0 : rows.filter((r) => !inMine(sportOfSlug(r.league), mine)).length;
@@ -89,12 +81,4 @@ export default async function Bilanz({ searchParams }: { searchParams: Promise<{
   </>);
 }
 /** Erwartet gegen tatsächlich je Bereich als Balkenpaar (HTML, damit es auf jeder Breite scharf und lesbar bleibt). Zahlen stehen als Text daneben. */
-function Calib({ bs }: { bs: { von: number; bis: number; n: number; erwartet: number; tatsaechlich: number }[] }) {
-  return (<figure className="v-calib" aria-label="Erwartete und tatsächliche Trefferquote je Bereich der Vorhersage">
-    {bs.map((b) => <div key={b.von} className="r">
-      <span className="lb">{(b.von * 100).toFixed(0)}–{(b.bis * 100).toFixed(0)} %</span>
-      <span className="bars"><i className="e" style={{ width: `${b.erwartet * 100}%` }} /><i className="t" style={{ width: `${b.tatsaechlich * 100}%` }} /></span>
-      <span className="v"><b>{Math.round(b.tatsaechlich * 100)} %</b><small>statt {Math.round(b.erwartet * 100)} % · {b.n}×</small></span></div>)}
-    <figcaption className="mu"><span className="k e" />Erwartet (Prozentwert des Modells) <span className="k t" />Tatsächlich eingetreten. Rechts: eingetreten statt erwartet, dahinter die Anzahl.</figcaption>
-  </figure>);
-}
+
