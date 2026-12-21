@@ -13,7 +13,7 @@ export type RawMatch = { id: string; slug: string; home: string; away: string; k
 export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; logo?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
 import { isOpenLiga, openLigaDay, openLigaTable } from "./openliga";
-import { parseFightDay, parseTennisDay } from "./espnSolo";
+import { parseFightDay, parseTennisDay, parseRankings, type RankRow } from "./espnSolo";
 import { isTsdb, tsdbDay } from "./tsdb";
 import { count, espnScore, tableStats } from "./stats";
 const B = process.env.ESPN_BASE ?? "https://site.api.espn.com/apis"; // ESPN_BASE nur für lokale Tests mit tools/mock-espn.mjs
@@ -106,6 +106,9 @@ export function parseNews(j: any, limit = 12): NewsItem[] {
   }
   return out.sort((x, y) => y.published.localeCompare(x.published));
 }
+/** Tennis-Weltrangliste (Top 100), 12 Stunden zwischengespeichert. fetchedAt ist die echte Abrufzeit. */
+export const tennisRanking = unstable_cache(async (slug: "atp" | "wta") => ({ rows: parseRankings(await getJson(`${B}/site/v2/sports/tennis/${slug}/rankings`, 0)), fetchedAt: new Date().toISOString() }), ["espn-tennis-ranking"], { revalidate: 12 * 3600 });
+export type { RankRow };
 export async function news(slug: string, limit = 12): Promise<NewsItem[]> {
   if (isOpenLiga(slug) || isTsdb(slug)) return []; // OpenLigaDB- und TheSportsDB-Wettbewerbe gibt es bei ESPN nicht
   return parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=${Math.min(limit, 25)}`, 600), limit);

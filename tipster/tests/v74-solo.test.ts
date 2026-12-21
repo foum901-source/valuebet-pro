@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseFightDay, parseTennisDay, weightDe, methodDe, setsText, roundDe } from "../lib/providers/espnSolo";
+import { parseFightDay, parseTennisDay, weightDe, methodDe, setsText, roundDe, parseRankings } from "../lib/providers/espnSolo";
 import { toEv, sportOfSlug } from "../lib/ev";
 import { winner } from "../lib/sport";
 
@@ -79,5 +79,13 @@ describe("ESPN Tennis (ATP, WTA)", () => {
       competitors: [{ homeAway: "home", athlete: ath("Eva A") }, { homeAway: "away", athlete: ath("Ida B") }] }] }] }] }, "wta");
     expect(pre[0]).toMatchObject({ timeUnknown: true, homeScore: undefined });
     expect(toEv({ ...pre[0], league: "WTA" }, "2026-12-21T12:00:00Z").timeKind).toBe("anschluss");
+  });
+});
+
+describe("ESPN Tennis-Weltrangliste", () => {
+  it("Platz, Vorplatz, Punkte, Land (Ausschnitt WTA vom 21.12.2026)", () => {
+    const j = { rankings: [{ ranks: [{ current: 2, previous: 2, points: 7806.0, athlete: { displayName: "Mirra Andreeva", citizenshipCountry: "RUS" } }, { current: 1, previous: 1, points: 8099.0, athlete: { displayName: "Elena Rybakina", citizenshipCountry: "KAZ" } }, { current: 0, athlete: { displayName: "Fehler" } }] }] };
+    expect(parseRankings(j)).toEqual([{ rank: 1, prev: 1, points: 8099, name: "Elena Rybakina", country: "KAZ" }, { rank: 2, prev: 2, points: 7806, name: "Mirra Andreeva", country: "RUS" }]);
+    expect(parseRankings({})).toEqual([]);
   });
 });

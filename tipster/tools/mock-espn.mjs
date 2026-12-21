@@ -116,6 +116,7 @@ http.createServer((req, res) => {
   if (u === "/__count") { const n = hits; if (url.searchParams.get("reset") === "1") hits = 0; return res.end(JSON.stringify({ hits: n })); }
   hits++;
   if (u.startsWith("/tsdb/")) return res.end(JSON.stringify(tsdb(u, url.searchParams)));
+  if (u.includes("/tennis/") && u.endsWith("/rankings")) return res.end(JSON.stringify({ rankings: [{ ranks: FIGHTERS.map((n, i) => ({ current: i + 1, previous: i === 1 ? 4 : i + 1, points: 9000 - i * 700, athlete: { displayName: n, citizenshipCountry: "GER" } })) }] }));
   if (u.includes("/scoreboard")) return res.end(JSON.stringify(scoreboard(u, url.searchParams.get("dates") || "20261220")));
   if (u.includes("/standings")) return res.end(JSON.stringify(standings(u)));
   if (u.includes("/schedule")) return res.end(JSON.stringify(schedule(u)));

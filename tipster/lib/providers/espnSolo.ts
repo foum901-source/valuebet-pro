@@ -124,3 +124,18 @@ export function parseTennisDay(j: any, slug: string): SoloMatch[] {
   }
   return out;
 }
+
+/** Weltrangliste (ATP oder WTA). Am 21.12.2026 an der echten Antwort geprüft: rankings[0].ranks[] mit current, previous, points, athlete.displayName, citizenshipCountry. */
+export type RankRow = { rank: number; prev?: number; points?: number; name: string; country?: string };
+export function parseRankings(j: any, max = 100): RankRow[] {
+  const ranks = Array.isArray(j?.rankings?.[0]?.ranks) ? j.rankings[0].ranks : [];
+  const out: RankRow[] = [];
+  for (const r of ranks) {
+    const rank = num(r?.current), name = str(r?.athlete?.displayName);
+    if (!rank || !name || rank > 1000) continue;
+    const cc = str(r?.athlete?.citizenshipCountry, 3);
+    out.push({ rank, prev: num(r?.previous), points: num(r?.points), name, country: cc && /^[A-Z]{3}$/.test(cc) ? cc : undefined });
+    if (out.length >= max) break;
+  }
+  return out.sort((a, b) => a.rank - b.rank);
+}

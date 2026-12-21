@@ -1,0 +1,26 @@
+# Zeitgeber für die Glocke (Telegram-Erinnerungen vor Anpfiff und Endstände), kostenlos über GitHub Actions.
+# Vercel Hobby erlaubt nur tägliche Zeitpläne, die Erinnerungen brauchen etwa alle 10 Minuten einen Lauf.
+# Bleibt ohne Wirkung, bis Noah im Repository unter Settings > Secrets and variables > Actions ein Secret
+# CRON_SECRET mit demselben Wert wie in Vercel anlegt. Ohne Secret wird nichts aufgerufen.
+name: Erinnerungen
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: erinnerungen
+  cancel-in-progress: false
+jobs:
+  lauf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Erinnerungsdienst aufrufen
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "Kein Secret CRON_SECRET hinterlegt: nichts zu tun."; exit 0; fi
+          code=$(curl -sS -o antwort.json -w "%{http_code}" --max-time 90 -H "Authorization: Bearer $CRON_SECRET" https://www.maisonsone.com/api/erinnerung)
+          echo "HTTP $code"; head -c 300 antwort.json; echo
+          [ "$code" = "200" ]

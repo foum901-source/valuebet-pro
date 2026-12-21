@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { LEAGUES, getLeague, why } from "@/lib/data";
-import { standings } from "@/lib/providers/espn";
+import { tennisRanking, type RankRow, standings } from "@/lib/providers/espn";
 import LeagueTable from "@/components/LeagueTable";
 import EventList from "@/components/EventList";
 import { FavStar } from "@/components/Fav";
@@ -34,15 +34,23 @@ export default async function Liga({ params, searchParams }: { params: Promise<{
   const tz = validTz((await cookies()).get(TZ_COOKIE)?.value), { slug } = await params, { tab } = await searchParams, l = LEAGUES.find((x) => x.slug === slug);
   if (!l) notFound();
   // Kampfsport, Tennis und TheSportsDB-Wettbewerbe haben keine Tabelle
-  const solo = ["mma", "boxen", "tennis"].includes(sportOfSlug(slug)) || l.source === "TheSportsDB";
+  const tennis = slug === "atp" || slug === "wta", solo = ["mma", "boxen"].includes(sportOfSlug(slug)) || l.source === "TheSportsDB";
   const showTable = tab === "tabelle" && !solo, guest = await isGuest(), logos = logosOn(guest);
   let st: Awaited<ReturnType<typeof standings>> = [], stErr = "";
-  if (showTable && !l.cup) { try { st = await standings(slug); } catch (e) { stErr = why(e); } }
+  let rk: { rows: RankRow[]; fetchedAt: string } | null = null;
+  if (showTable && tennis) { try { rk = await tennisRanking(slug); } catch (e) { stErr = why(e); } }
+  else if (showTable && !l.cup) { try { st = await standings(slug); } catch (e) { stErr = why(e); } }
   return (<>
     <Top />
     <div className="hero" data-sport={sportOfSlug(slug)}><small style={{ display: "flex", alignItems: "center", gap: 6 }}><SIcon n={sportOfSlug(slug)} size={16} />{l.country}</small><h1>{l.name}</h1>{l.source && <p>Datenquelle: {l.source} ({l.source === "TheSportsDB" ? "freie Community-Datenbank, ohne Live-Stand, Ergebnisse erst nach Eintrag durch Freiwillige" : "freie Community-Quelle, Live-Stand nur grob"})</p>}</div>
-    <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}><div className="v-sw" style={{ flex: 1 }}><Link href={`/ligen/${slug}`} className={showTable ? "" : "on"} aria-current={showTable ? undefined : "page"}>Spiele</Link>{!solo && <Link href={`/ligen/${slug}?tab=tabelle`} className={showTable ? "on" : ""} aria-current={showTable ? "page" : undefined}>Tabelle</Link>}</div><FavStar slug={slug} /></div>
-    {showTable ? (<>
+    <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12 }}><div className="v-sw" style={{ flex: 1 }}><Link href={`/ligen/${slug}`} className={showTable ? "" : "on"} aria-current={showTable ? undefined : "page"}>Spiele</Link>{!solo && <Link href={`/ligen/${slug}?tab=tabelle`} className={showTable ? "on" : ""} aria-current={showTable ? "page" : undefined}>{tennis ? "Weltrangliste" : "Tabelle"}</Link>}</div><FavStar slug={slug} /></div>
+    {showTable && tennis ? (<>
+      {stErr && <div className="note"><b>NICHT VERFÜGBAR:</b> Die Weltrangliste konnte nicht geladen werden ({stErr}).</div>}
+      {rk && (rk.rows.length ? <div className="v-blk"><div className="v-blk-h">Weltrangliste {l.name}<span className="n">Top {rk.rows.length}</span></div>
+        <table className="v-rank"><thead><tr><th>Platz</th><th>Name</th><th>Land</th><th>Punkte</th></tr></thead><tbody>{rk.rows.map((r) => <tr key={r.rank + r.name}><td>{r.rank}{r.prev && r.prev !== r.rank ? <small className={r.prev > r.rank ? "up" : "down"}>{r.prev > r.rank ? ` ▲${r.prev - r.rank}` : ` ▼${r.rank - r.prev}`}</small> : null}</td><td>{r.name}</td><td>{r.country ?? "–"}</td><td>{r.points?.toLocaleString("de-DE") ?? "–"}</td></tr>)}</tbody></table>
+        <div className="v-src">Quelle: ESPN, abgerufen {new Date(rk.fetchedAt).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: tz })} Uhr, alle 12 Stunden erneuert. Pfeile: Veränderung zur vorherigen Wertung.</div></div>
+        : <div className="note">Die Quelle liefert gerade keine Weltrangliste.</div>)}
+    </>) : showTable ? (<>
       {stErr && <div className="note"><b>NICHT VERFÜGBAR:</b> Die Tabelle konnte nicht geladen werden ({stErr}).</div>}
       {l.cup && <div className="note">Pokal und Turnier: kein Tabellenformat.</div>}
       {!stErr && !l.cup && <LeagueTable st={st} slug={l.source ? undefined : slug} logos={logos} stamp={<div className="v-src">Quelle: {l.source ?? "ESPN"}. Die Tabelle kommt aus dem Zwischenspeicher und wird stündlich erneuert. Bei mehreren Gruppen ist die Reihenfolge selbst sortiert und nicht offiziell. Ein Tipp auf den Verein öffnet sein Profil.</div>} />}

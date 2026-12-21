@@ -822,3 +822,7 @@ html[data-theme="dark"] .v-sp .v-art{background:#31233F !important}
 .v-qlinks a,.v-act,.v-react,.v-more-r summary{min-height:44px}
 .v-sort button{min-height:40px;padding-inline:12px}
 .v-post-f{gap:0 2px}.v-post-f .v-act{padding:0 8px}
+/* V7.4 Tennis-Weltrangliste */
+.v-rank{width:100%;border-collapse:collapse;font-size:14px}.v-rank th{text-align:left;font-weight:600;color:var(--mu);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--bd)}
+.v-rank td{padding:8px;border-bottom:1px solid var(--bd)}.v-rank td:first-child{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.v-rank td:last-child,.v-rank th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.v-rank small.up{color:var(--ok,#1f7a4a);font-weight:600}.v-rank small.down{color:var(--warn,#b3261e);font-weight:600}
