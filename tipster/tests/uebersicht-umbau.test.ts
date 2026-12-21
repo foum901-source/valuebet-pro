@@ -47,7 +47,8 @@ describe("Navigation (V5)", () => {
   it("Host-Einträge sind markiert", () => { expect(MORE.filter((m) => m.hostOnly).map((m) => m.h).sort()).toEqual(["/admin", "/admin/moderation", "/betreiber", "/host"]); });
   it("Wettbewerbe als Gruppen je Sportart, alle sieben Sportarten bleiben sichtbar", () => {
     const g = leagueGroups(); expect(g.map((x) => x.sport)).toEqual(["fussball", "eishockey", "basketball", "mma", "boxen", "tennis", "esport"]);
-    expect(g[0].top[0].slug).toBe("ger.1"); expect(g[0].top.length + g[0].rest.length).toBeGreaterThan(30); expect(g[1].top.map((l) => l.slug)).toEqual(["nhl", "ger.del"]); expect(g[2].top.map((l) => l.slug)).toEqual(["nba"]); expect(g[3].top).toEqual([]);
+    expect(g[0].top[0].slug).toBe("ger.1"); expect(g[0].top.length + g[0].rest.length).toBeGreaterThan(30); expect(g[1].top.map((l) => l.slug)).toEqual(["nhl", "ger.del", "ger.del2"]); expect(g[2].top.map((l) => l.slug)).toEqual(["nba"]);
+    expect(g[3].top.map((l) => l.slug)).toEqual(["ufc", "pfl", "oktagon"]); expect(g[4].top.map((l) => l.slug)).toEqual(["boxen"]); expect(g[5].top.map((l) => l.slug)).toEqual(["atp", "wta"]); expect(g[6].top).toEqual([]);
   });
 });
 describe("Ansicht als Free oder Premium (nur Host)", () => {

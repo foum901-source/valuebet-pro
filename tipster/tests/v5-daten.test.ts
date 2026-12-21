@@ -53,7 +53,7 @@ describe("Spielzustand je Sportart (V02)", () => {
     expect(evStatus("basketball", { state: "in", clock: "6:59", period: 2, sname: "STATUS_IN_PROGRESS" })).toEqual({ state: "live", seg: "2. Viertel", clock: "6:59" });
     expect(evStatus("basketball", { state: "in", clock: "0:00", period: 2, sname: "STATUS_HALFTIME" })).toEqual({ state: "pause", seg: "Halbzeit" });
     expect(evStatus("basketball", { state: "in", clock: "0:00", period: 3, sname: "STATUS_END_PERIOD" })).toEqual({ state: "pause", seg: "Ende 3. Viertel" });
-    expect(segment("basketball", 5)).toBe("Verlängerung"); expect(segment("basketball", 6)).toBe("2. Verlängerung"); expect(segment("eishockey", 4)).toBe("Verlängerung"); expect(segment("eishockey", 5)).toBe("2. Verlängerung"); expect(segment("eishockey", 5, true)).toBe("Penaltyschießen"); expect(segment("mma", 2)).toBeUndefined();
+    expect(segment("basketball", 5)).toBe("Verlängerung"); expect(segment("basketball", 6)).toBe("2. Verlängerung"); expect(segment("eishockey", 4)).toBe("Verlängerung"); expect(segment("eishockey", 5)).toBe("2. Verlängerung"); expect(segment("eishockey", 5, true)).toBe("Penaltyschießen"); expect(segment("mma", 2)).toBe("Runde 2"); expect(segment("tennis", 3)).toBe("3. Satz"); expect(segment("esport", 2)).toBeUndefined();
   });
   it("Fußball: Minute, Halbzeit, verlegt, abgesagt, nach Verlängerung und Elfmeterschießen", () => {
     expect(evStatus("fussball", { state: "in", clock: "63'", period: 2, sname: "STATUS_SECOND_HALF" })).toEqual({ state: "live", clock: "63'", seg: undefined });

@@ -51,7 +51,7 @@ Hinweis zu den Bildschirmfotos: Sie stammen aus der lokalen Testumgebung mit erf
 | 20 | Keine Seitenfehler | BESTANDEN |
 Nicht geprüft: echtes iPhone oder iPad (nur Browser-Fenster in diesen Größen), Produktion hinter der Gerätefreigabe.
 
-## Datenquellen-Matrix (Stand 21.12.2026)
+## Datenquellen-Matrix (Stand 21.12.2026, vor V7.4; aktueller Stand in `SPORTS_DATA_SOURCES.md`, Ergänzung V7.4)
 | Sport / Wettbewerb | Anbieter | Abruf | Kosten | Rechte | Status |
 |---|---|---|---|---|---|
 | Fußball (Topligen, Pokale), NBA, NHL | ESPN Site API (inoffiziell) | Tagesübersicht beim Aufruf, zwischengespeichert | 0 € | kommerzielle Nutzung nicht geprüft | in Betrieb |

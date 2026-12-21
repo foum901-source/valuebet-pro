@@ -15,7 +15,7 @@ export function EventRow({ e, tz, now, showComp, sel, flash, fav, track, onOpen,
   const side = (k: "a" | "b") => {
     const s = e[k], st = ld === k ? "up" : ld === "a" || ld === "b" ? "down" : "", word = st === "up" ? "Führt" : "Liegt zurück";
     return (<span className={`er-s${st ? ` ${st}` : ""}${win && win !== k ? " lose" : ""}`}><Crest name={s.name} logo={s.logo} /><span className="nm">{s.name}</span>{st && <span className="tag">{word}</span>}
-      {scored && <b className="sc">{s.score ?? "–"}{st && <span className="sr"> ({word.toLowerCase()})</span>}</b>}</span>);
+      {scored && e.sport !== "mma" && e.sport !== "boxen" && <b className="sc">{s.score ?? "–"}{st && <span className="sr"> ({word.toLowerCase()})</span>}</b>}</span>);
   };
   return (<li className={`er${isLive(e) ? " is-live" : ""}${stale ? " is-stale" : ""}${sel ? " is-sel" : ""}${flash ? " is-flash" : ""}`} data-sport={e.sport} data-id={e.id}>
     <Link className="er-a" href={e.href} prefetch={false} onClick={(ev) => onOpen?.(e, ev)} aria-current={sel ? "true" : undefined}>

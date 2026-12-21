@@ -1,7 +1,7 @@
 // Live-Stand eines Spiels: reine Hilfsfunktionen (ohne Netzwerk), damit sie testbar sind.
 export type LiveState = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; fetchedAt?: string;
   /** Zusatz der Quelle, falls geliefert: Abschnitt (Viertel, Drittel, Halbzeit), Statusname, Kurztext, Abschnittsergebnisse, letzte Änderung */
-  period?: number; sname?: string; detail?: string; lines?: { home: number[]; away: number[] }; last?: string };
+  period?: number; sname?: string; detail?: string; lines?: { home: number[]; away: number[] }; last?: string; won?: "home" | "away" | null };
 type LiveEvent = { min: string; kind: string; label: string; player?: string; shootout?: boolean };
 /** Letzte wichtige Änderung eines Fußballspiels als kurzer Text ("66' Tor · Ouattara"). Karten außer Rot und das Elfmeterschießen zählen nicht. */
 export function lastNote(events: LiveEvent[] | undefined): string | undefined {
@@ -32,9 +32,9 @@ export function shouldPoll(state: LiveState["state"], kickoff: string, nowMs = D
   const t = Date.parse(kickoff);
   return state === "pre" && Number.isFinite(t) && nowMs >= t - 5 * 60e3 && nowMs <= t + 3 * 3600e3;
 }
-type LiveSource = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; period?: number; sname?: string; detail?: string; lines?: { home: number[]; away: number[] }; events?: LiveEvent[] };
+type LiveSource = { id: string; state: "pre" | "in" | "post"; clock?: string; homeScore?: number; awayScore?: number; period?: number; sname?: string; detail?: string; lines?: { home: number[]; away: number[] }; events?: LiveEvent[]; result?: string; won?: "home" | "away" | null };
 export const liveFrom = (m: LiveSource): LiveState =>
-  ({ id: m.id, state: m.state, clock: m.clock, homeScore: m.homeScore, awayScore: m.awayScore, period: m.period, sname: m.sname, detail: m.detail, lines: m.lines, last: lastNote(m.events) });
+  ({ id: m.id, state: m.state, clock: m.clock, homeScore: m.homeScore, awayScore: m.awayScore, period: m.period, sname: m.sname, detail: m.detail, lines: m.lines, last: m.result ?? lastNote(m.events), ...(m.won !== undefined ? { won: m.won } : {}) });
 /** Die Tage, an denen ein Spiel in der Tageslisten-Quelle stehen kann: Anstoßtag und der Tag davor (Zeitzonen-Unterschied). */
 export const liveDates = (kickoff: string): string[] => {
   const t = Date.parse(kickoff), f = (ms: number) => new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");

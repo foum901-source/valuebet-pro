@@ -7,10 +7,14 @@ import { parseEvents, parseLines, parseStats, parseStatus, parseText, type Match
 export type { MatchEvent, TeamStat };
 /** Die Felder ab homeId sind Zusatzangaben der Tagesliste. Fehlen sie in der Quelle, bleiben sie undefined. */
 export type RawMatch = { id: string; slug: string; home: string; away: string; kickoff: string; state: "pre" | "in" | "post"; clock?: string; /** Zeit des tatsächlichen Abrufs bei der Quelle. Fehlt sie, ist das Alter des Stands unbekannt. */ asOf?: string; /** Die Quelle meldet das Spiel ausdrücklich als abgeschlossen (true) oder nicht (false). */ done?: boolean; homeScore?: number; awayScore?: number; homeLogo?: string; awayLogo?: string; homeTop?: Scorer; awayTop?: Scorer;
+  /** Einzelsportarten (MMA, Tennis): siehe espnSolo.ts */
+  sub?: string; won?: "home" | "away" | null; result?: string; timeUnknown?: boolean; kind?: "kampf" | "tennis"; /** Kampfabend ohne einzelne Kämpfe: Titel und Hauptkampf statt zweier Seiten */ solo?: boolean; homeRecord?: string; awayRecord?: string; homeFlag?: string; awayFlag?: string;
   homeId?: string; awayId?: string; period?: number; sname?: string; detail?: string; neutral?: boolean; venue?: string; lines?: { home: number[]; away: number[] }; events?: MatchEvent[]; stats?: TeamStat[] };
 export type Scorer = { name: string; goals: number };
 export type Standing = { team: string; gp: number; gf: number; ga: number; id?: string; logo?: string; rank?: number; pts?: number; w?: number; d?: number; l?: number };
 import { isOpenLiga, openLigaDay, openLigaTable } from "./openliga";
+import { parseFightDay, parseTennisDay } from "./espnSolo";
+import { isTsdb, tsdbDay } from "./tsdb";
 import { count, espnScore, tableStats } from "./stats";
 const B = process.env.ESPN_BASE ?? "https://site.api.espn.com/apis"; // ESPN_BASE nur für lokale Tests mit tools/mock-espn.mjs
 async function getJson(url: string, revalidate: number) {
@@ -28,7 +32,10 @@ const top = (c: any): Scorer | undefined => {
 };
 export async function scoreboardDay(slug: string, date: string, revalidate = 600): Promise<RawMatch[]> {
   if (isOpenLiga(slug)) return openLigaDay(slug, date, revalidate);
+  if (isTsdb(slug)) return tsdbDay(slug, date);
   const j = await getJson(`${B}/site/v2/sports/${sportPath(slug)}/scoreboard?dates=${date}`, revalidate);
+  if (sportPath(slug).startsWith("mma/")) return parseFightDay(j, slug);
+  if (sportPath(slug).startsWith("tennis/")) return parseTennisDay(j, slug);
   const out: RawMatch[] = [], sp = sportPath(slug), kind = sp.startsWith("basketball") ? "basketball" : sp.startsWith("hockey") ? "hockey" : "soccer";
   for (const ev of Array.isArray(j?.events) ? j.events : []) {
     const c = ev?.competitions?.[0];
@@ -50,6 +57,7 @@ export async function scoreboardDay(slug: string, date: string, revalidate = 600
 }
 export async function standings(slug: string): Promise<Standing[]> {
   if (isOpenLiga(slug)) return openLigaTable(slug);
+  if (isTsdb(slug)) return [];
   const j = await getJson(`${B}/v2/sports/${sportPath(slug)}/standings`, 3600);
   const entries = (Array.isArray(j?.children) ? j.children : []).flatMap((c: any) => c?.standings?.entries ?? []);
   const out: Standing[] = [];
@@ -70,7 +78,7 @@ export async function scoreboardRange(slug: string, days = 7, from = 0): Promise
   const ok = res.filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof scoreboardDayStamped>>> => r.status === "fulfilled");
   if (!ok.length) throw new Error((res[0] as PromiseRejectedResult).reason?.message ?? "nicht erreichbar");
   const seen = new Set<string>();
-  return { matches: ok.flatMap((r) => r.value.matches.map((m) => ({ ...m, asOf: r.value.fetchedAt }))).filter((m) => !seen.has(m.id) && !!seen.add(m.id)), failedDays: res.length - ok.length };
+  return { matches: ok.flatMap((r) => r.value.matches.map((m) => ({ ...m, asOf: m.asOf ?? r.value.fetchedAt }))).filter((m) => !seen.has(m.id) && !!seen.add(m.id)), failedDays: res.length - ok.length };
 }
 /** Wie scoreboardRange, ohne die Zahl der ausgefallenen Tage. */
 export async function scoreboard(slug: string, days = 7, from = 0): Promise<RawMatch[]> { return (await scoreboardRange(slug, days, from)).matches; }
@@ -99,7 +107,7 @@ export function parseNews(j: any, limit = 12): NewsItem[] {
   return out.sort((x, y) => y.published.localeCompare(x.published));
 }
 export async function news(slug: string, limit = 12): Promise<NewsItem[]> {
-  if (isOpenLiga(slug)) return []; // OpenLigaDB-Wettbewerbe gibt es bei ESPN nicht
+  if (isOpenLiga(slug) || isTsdb(slug)) return []; // OpenLigaDB- und TheSportsDB-Wettbewerbe gibt es bei ESPN nicht
   return parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=${Math.min(limit, 25)}`, 600), limit);
 }
 export type LineupPlayer = { name: string; pos?: string; no?: string };
@@ -118,16 +126,18 @@ export function parseLineups(j: any): Lineups | null {
   }
   return out.home || out.away ? out : null;
 }
+/** Aufstellungen gibt es nur für Mannschaftssportarten bei ESPN. */
+const noLineups = (slug: string) => isOpenLiga(slug) || isTsdb(slug) || /^(mma|tennis)\//.test(sportPath(slug));
 export async function lineups(slug: string, eventId: string): Promise<Lineups | null> {
   if (!/^\d{4,12}$/.test(eventId)) return null;
-  if (isOpenLiga(slug)) return null;
+  if (noLineups(slug)) return null;
   return parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 300));
 }
 
 // Mit Zeitstempel aus demselben Cache-Eintrag: Die angezeigte Abrufzeit ist die echte Zeit des ESPN-Abrufs, nicht die Renderzeit.
 import { unstable_cache } from "next/cache";
 export const newsStamped = unstable_cache(async (slug: string) => ({ items: parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=12`, 0), 12), fetchedAt: new Date().toISOString() }), ["espn-news-stamped"], { revalidate: 600 });
-export const lineupsStamped = unstable_cache(async (slug: string, eventId: string) => ({ data: /^\d{4,12}$/.test(eventId) ? parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 0)) : null, fetchedAt: new Date().toISOString() }), ["espn-lineups-stamped"], { revalidate: 300 });
+export const lineupsStamped = unstable_cache(async (slug: string, eventId: string) => ({ data: /^\d{4,12}$/.test(eventId) && !noLineups(slug) ? parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 0)) : null, fetchedAt: new Date().toISOString() }), ["espn-lineups-stamped"], { revalidate: 300 });
 
 import { parseSchedule } from "../formh2h";
 /** Spielplan einer Mannschaft (diese Saison), mit echter Abrufzeit. Nur Zahlen-IDs werden angefragt. */

@@ -36,17 +36,17 @@ describe("Nachrichten in der App: Quellen je Sportart", () => {
   it("Reiter: zuerst Deutschland, dann die Wettbewerbe von ESPN; Sportarten ohne Quelle haben keine", () => {
     expect(newsTabs("fussball", DE_SPORTS).map((t) => t.id)).toEqual(["de", "eng.1", "ger.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "ger.2"]);
     expect(newsTabs("eishockey", DE_SPORTS).map((t) => [t.id, t.label, t.kind])).toEqual([["de", "Deutschland", "de"], ["nhl", "NHL", "espn"]]);
-    expect(newsTabs("tennis", DE_SPORTS).map((t) => t.id)).toEqual(["de"]);
-    expect(newsTabs("mma", DE_SPORTS)).toEqual([]);
+    expect(newsTabs("tennis", DE_SPORTS).map((t) => t.id)).toEqual(["de", "atp", "wta"]);
+    expect(newsTabs("mma", DE_SPORTS).map((t) => t.id)).toEqual(["ufc"]);
     expect(newsTabs("esport", DE_SPORTS)).toEqual([]);
-    expect(newsSports(DE_SPORTS)).toEqual(["fussball", "eishockey", "basketball", "boxen", "tennis"]);
+    expect(newsSports(DE_SPORTS)).toEqual(["fussball", "eishockey", "basketball", "mma", "boxen", "tennis"]);
   });
 });
 describe("Nachrichten in der App: welche Sportart und welcher Reiter gelten", () => {
   const all = SPORTS.map((s) => s.key);
   it("ohne Angabe gilt die erste sichtbare Sportart mit Quelle", () => {
     expect(pickNews(undefined, undefined, all, DE_SPORTS)).toMatchObject({ sport: "fussball", tab: { id: "de" } });
-    expect(pickNews(undefined, undefined, ["mma", "eishockey"] as SportKey[], DE_SPORTS)).toMatchObject({ sport: "eishockey", tab: { id: "de" } });
+    expect(pickNews(undefined, undefined, ["esport", "eishockey"] as SportKey[], DE_SPORTS)).toMatchObject({ sport: "eishockey", tab: { id: "de" } });
   });
   it("eine ausdrücklich gewählte Sportart gilt auch außerhalb der eigenen Auswahl", () => {
     expect(pickNews("tennis", undefined, ["fussball"], DE_SPORTS)).toMatchObject({ sport: "tennis" });
@@ -58,11 +58,11 @@ describe("Nachrichten in der App: welche Sportart und welcher Reiter gelten", ()
   });
   it("Ungültiges wird ignoriert", () => {
     expect(pickNews("<script>", "kaputt", all, DE_SPORTS)).toMatchObject({ sport: "fussball", tab: { id: "de" } });
-    expect(pickNews("mma", undefined, all, DE_SPORTS)).toMatchObject({ sport: "fussball" }); // MMA hat keine Quelle
+    expect(pickNews("esport", undefined, all, DE_SPORTS)).toMatchObject({ sport: "fussball" }); // E-Sport hat keine Quelle
     expect(pickNews(["tennis"], { l: 1 }, all, DE_SPORTS)).toMatchObject({ sport: "fussball" });
   });
   it("hat keine sichtbare Sportart eine Quelle, gibt es nichts zu zeigen", () => {
-    expect(pickNews(undefined, undefined, ["mma", "esport"] as SportKey[], DE_SPORTS)).toBeNull();
+    expect(pickNews(undefined, undefined, ["esport"] as SportKey[], DE_SPORTS)).toBeNull();
   });
 });
 describe("Nachrichten in der App: weitere Meldungen zum selben Verein", () => {

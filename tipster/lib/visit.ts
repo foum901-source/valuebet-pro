@@ -1,7 +1,7 @@
 // "Was habe ich verpasst?": vergleicht den Stand beim letzten Besuch mit dem jetzigen. Nur beobachtete Änderungen, keine Deutung.
 import type { EvState } from "./sport";
 export type Seen = { at: string; state: EvState; a: number | null; b: number | null; n: number };
-export type Now = { state: EvState; a: number | null; b: number | null; names: [string, string]; /** Zusatz zum Endstand laut Quelle: "n. V.", "n. E.", "n. P." */ end?: string; events?: { min: string; label: string; player?: string; side?: "home" | "away" | null; shootout?: boolean }[] };
+export type Now = { state: EvState; a: number | null; b: number | null; names: [string, string]; /** Ergebnis in Worten der Quelle (Kämpfe, Tennis) */ note?: string; /** Zusatz zum Endstand laut Quelle: "n. V.", "n. E.", "n. P." */ end?: string; events?: { min: string; label: string; player?: string; side?: "home" | "away" | null; shootout?: boolean }[] };
 export type Change = { t: string; text: string; kind: "ereignis" | "stand" | "status" | "korrektur" };
 export const SEEN_KEY = "tp_seen", MAX_SEEN = 150;
 const sc = (a: number | null, b: number | null) => (a == null || b == null ? "kein Stand" : `${a}:${b}`);
@@ -23,6 +23,7 @@ export function firstSummary(cur: Now): string {
   const [x, y] = cur.names, has = cur.a != null && cur.b != null;
   if (cur.state === "pre") return "Noch nicht begonnen.";
   if (cur.state === "verlegt" || cur.state === "abgesagt") return `Das Event wurde ${STATE[cur.state]}.`;
+  if (!has && cur.note) return `${cur.state === "post" ? "Beendet" : "Läuft"} · ${cur.note}.`;
   if (!has) return `Das Event ${STATE[cur.state] === "beendet" ? "ist beendet" : STATE[cur.state] === "Pause" ? "ist in der Pause" : "läuft"}, die Quelle liefert gerade keinen Stand.`;
   // Ein Gleichstand im Endstand heißt nur dann "unentschieden", wenn die Quelle keine Entscheidung danach meldet (Elfmeter- oder Penaltyschießen).
   const post = cur.state === "post", zus = post && cur.end ? ` ${cur.end}` : "";

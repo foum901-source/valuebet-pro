@@ -11,7 +11,50 @@ function teams(u) {
   return Array.from({ length: n }, (_, i) => ({ id: String(100 + ((off + i) % POOL.length) + (k === "nba" ? 500 : k === "nhl" ? 700 : 0)), name: `${k === "soccer" && ((off + i) % POOL.length) % 3 === 0 ? "FC " : ""}${POOL[(off + i) % POOL.length]}${suffix}` }));
 }
 const stat = (pairs) => pairs.map(([name, displayValue]) => ({ name, displayValue: String(displayValue) }));
+
+// Einzelsportarten (MMA, Tennis) in der Form der echten ESPN-Antworten vom 21.12.2026, mit erfundenen Namen. Nur heute.
+const FIGHTERS = ["Demo Arndt", "Demo Brandl", "Demo Cerny", "Demo Dorn", "Demo Ebner", "Demo Falk", "Demo Gruber", "Demo Hahn"];
+function solo(u, date) {
+  const today = new Date().toISOString().slice(0, 10).replaceAll("-", "") === date, base = Date.now();
+  if (!today) return { events: [] };
+  const st = (state, period = 0, clock = "0:00", completed = state === "post") => ({ clock: 0, displayClock: clock, period, type: { name: state === "post" ? "STATUS_FINAL" : state === "in" ? "STATUS_IN_PROGRESS" : "STATUS_SCHEDULED", state, completed, detail: state === "post" ? "Final" : "Scheduled" } });
+  const ath = (i, extra = {}) => ({ id: String(900 + i), type: "athlete", athlete: { displayName: FIGHTERS[i], fullName: FIGHTERS[i], flag: { href: "https://a.espncdn.com/i/teamlogos/countries/500/ger.png" } }, records: [{ summary: `${10 + i}-${i}-0` }], ...extra });
+  if (u.includes("/mma/")) {
+    const when = (h) => new Date(base + h * 3600e3).toISOString();
+    const bout = (id, i, j, s, extra) => ({ id, date: s.type.state === "pre" ? when(2) : when(-1), type: { abbreviation: id.endsWith("1") ? "W Strawweight" : "Lightweight" }, format: { regulation: { periods: 3 } }, timeValid: true, venue: { fullName: "Demo-Halle" }, status: s, competitors: [ath(i, { order: 1, winner: extra?.w === 1 }), ath(j, { order: 2, winner: extra?.w === 2 })], details: extra?.d ?? [] });
+    return { events: [{ id: "6000001", date: when(-1), name: "Demo Fight Night: Arndt vs. Brandl", shortName: "Demo Fight Night", competitions: [
+      bout("4019001", 2, 3, st("post", 3, "5:00"), { w: 1, d: [{ type: { text: "Unofficial Winner Decision" } }] }),
+      bout("4019002", 4, 5, st("post", 2, "2:20"), { w: 2, d: [{ type: { text: "Unofficial Winner Kotko" } }] }),
+      bout("4019003", 6, 7, st("in", 2, "1:12")),
+      bout("4019004", 0, 1, st("pre")),
+    ] }] };
+  }
+  const set = (v, w, tb) => ({ value: v, winner: w, ...(tb ? { tiebreak: tb } : {}) });
+  const m = (id, i, j, s, la, lb, valid = true) => ({ id, date: new Date(base + (s.type.state === "pre" ? 3 : -2) * 3600e3).toISOString(), timeValid: valid, venue: { fullName: "Demo-Stadt", court: "Centre Court" }, round: { displayName: "Quarterfinal" }, status: s,
+    competitors: [ath(i, { homeAway: "home", order: 1, linescores: la, winner: s.type.completed && la.filter((x) => x.winner).length > lb.filter((x) => x.winner).length }), ath(j, { homeAway: "away", order: 2, linescores: lb, winner: s.type.completed && lb.filter((x) => x.winner).length > la.filter((x) => x.winner).length })] });
+  return { events: [{ id: "900-2026", name: "Demo Open", groupings: [{ grouping: { slug: "mens-singles" }, competitions: [
+    m("190001", 0, 1, st("post", 3), [set(6, true), set(3, false), set(7, true, 7)], [set(4, false), set(6, true), set(6, false, 5)]),
+    m("190002", 2, 3, st("in", 2), [set(6, true), set(2, false)], [set(3, false), set(1, false)]),
+    m("190003", 4, 5, st("pre"), [], [], false),
+  ] }, { grouping: { slug: "mens-doubles" }, competitions: [] }] }] };
+}
+
+// TheSportsDB in der Form der echten Antworten vom 21.12.2026, mit erfundenen Namen (DEL2, OKTAGON, Boxen).
+function tsdb(u, q) {
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), ts = (n, h) => `${day(n)}T${String(h).padStart(2, "0")}:30:00`;
+  const ev = (id, league, name, n, h, extra) => ({ idEvent: id, idLeague: league, strEvent: name, strTimestamp: ts(n, h), strTimeLocal: `${String(h + 1).padStart(2, "0")}:30:00`, strSeason: league === "4936" ? "2026-2027" : "2026", intRound: "10", strStatus: n < 0 ? "FT" : "NS", strPostponed: "no", strVenue: "Demo-Halle", ...extra });
+  const lg = q.get("id") || q.get("l");
+  if (lg === "4936") {
+    const games = [ev("9100001", "4936", "Demo Wölfe vs Demo Bären", -1, 17, { strHomeTeam: "Demo Wölfe", strAwayTeam: "Demo Bären", intHomeScore: "3", intAwayScore: "2", strStatus: "AOT" }),
+      ev("9100002", "4936", "Demo Füchse vs Demo Adler", 0, 22, { strHomeTeam: "Demo Füchse", strAwayTeam: "Demo Adler" }), ev("9100003", "4936", "Demo Luchse vs Demo Haie", 2, 18, { strHomeTeam: "Demo Luchse", strAwayTeam: "Demo Haie" })];
+    return { events: u.includes("eventsnextleague") ? [games[1]] : u.includes("eventsround") && q.get("r") === "10" ? games : [] };
+  }
+  if (lg === "5702") { const card = ev("9200001", "5702", "Demo Arena 7 Kraus vs Lenz", 3, 17, { strCity: "Demo-Stadt" }); return { events: u.includes("eventsnextleague") || (u.includes("eventsround") && q.get("r") === "10") ? [card] : [] }; }
+  if (lg === "4445") return { events: q.get("d") === day(2) ? [ev("9300001", "4445", "Demo Brandt vs Demo Okafor", 2, 20, {})] : [] };
+  return { events: [] };
+}
 function scoreboard(u, date) {
+  if (u.includes("/mma/") || u.includes("/tennis/")) return solo(u, date);
   const k = kind(u), slug = slugOf(u).split("/").pop(), list = teams(u), y = +date.slice(0, 4), m = +date.slice(4, 6) - 1, d = +date.slice(6, 8), events = [];
   const today = new Date().toISOString().slice(0, 10).replaceAll("-", "") === date, nowH = new Date().getUTCHours();
   if (k === "soccer" && !SOCCER_TODAY.includes(slug) && hash(slug + date) % 5 !== 0) return { events };
@@ -72,6 +115,7 @@ http.createServer((req, res) => {
   const url = new URL(req.url, "http://x"), u = url.pathname; res.setHeader("content-type", "application/json");
   if (u === "/__count") { const n = hits; if (url.searchParams.get("reset") === "1") hits = 0; return res.end(JSON.stringify({ hits: n })); }
   hits++;
+  if (u.startsWith("/tsdb/")) return res.end(JSON.stringify(tsdb(u, url.searchParams)));
   if (u.includes("/scoreboard")) return res.end(JSON.stringify(scoreboard(u, url.searchParams.get("dates") || "20261220")));
   if (u.includes("/standings")) return res.end(JSON.stringify(standings(u)));
   if (u.includes("/schedule")) return res.end(JSON.stringify(schedule(u)));

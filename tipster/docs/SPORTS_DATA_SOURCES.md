@@ -30,3 +30,17 @@
 - Weitere Basketballligen: OpenLigaDB führt keine aktuelle Basketballsaison. ESPN nicht geprüft. Nicht angebunden.
 - Nachrichten: kicker seit V6.2 abgeschaltet (Vorbehalt für Text und Data Mining). Von fremden Quellen zeigt die App nur noch Überschrift, Quelle, Zeitpunkt und Link, höchstens zehn je Wettbewerb, keine Kurztexte und keine Bilder.
 - Eigene Redaktion: Texte aus den Spieldaten, die die App ohnehin zeigt (ESPN, OpenLigaDB) und aus der eigenen Modellrechnung. Kein Sprachmodell, keine fremden Artikel.
+
+## Ergänzung V7.4 (Stand 2026-12-21): Kampfsport, Tennis, DEL2
+Alle Abrufe am 21.12.2026 im Browser an echten Antworten geprüft, Felder in `tests/v74-solo.test.ts` und `tests/v74-tsdb.test.ts` nachgebaut.
+| Wettbewerb | Quelle | Was wir zeigen | Grenzen |
+|---|---|---|---|
+| UFC, PFL | ESPN (inoffiziell, ohne Konto), `mma/ufc` und `mma/pfl` | Jeder Kampf eines Abends mit Gewichtsklasse, Rundenzahl, Bilanz, Stand (Runde und Rundenzeit), Sieger und Siegart (KO/TKO, Aufgabe, Punkte) | Siegart steht nur als „inoffiziell“ in den Ereignissen der Quelle. Ohne Sieger heißt: Unentschieden oder kein Ergebnis, die Quelle unterscheidet das hier nicht. Termine nach US-Ostküstendatum. |
+| ATP, WTA | ESPN, `tennis/atp` und `tennis/wta` | Einzel mit Turnier, Runde, Sätzen, Satzergebnissen mit Tiebreak, Platz | Doppel bewusst weggelassen (Menge). Ohne feste Uhrzeit („im Anschluss“) als geschätzt markiert. |
+| OKTAGON | TheSportsDB (Community-Datenbank, öffentlicher Schlüssel „123“, ohne Konto), Liga 5702 | Kampfabende mit Hauptkampf, Ort | Nur der Abend, nicht jeder Kampf. Uhrzeit oft unbekannt. Ergebnisse trägt die Quelle nicht verlässlich ein, deshalb „Ergebnis nicht in der Quelle“. |
+| Boxen | TheSportsDB, Liga 4445 | Große Kämpfe mit Paarung und Ort | Freier Schlüssel: höchstens drei Einträge je Tag. Kein Ergebnis. |
+| DEL2 | TheSportsDB, Liga 4936 | Ganze Spieltage, Endstände mit „n. V.“/„n. P.“, Wappen der Quelle | Kein Live-Stand. Ergebnisse erst, wenn die Gemeinschaft sie einträgt. Vergangene Spiele ohne Ergebnis werden weggelassen, nie als beendet erfunden. |
+| MMA- und Tennis-Nachrichten | ESPN `mma/ufc/news`, `tennis/atp/news`, `tennis/wta/news` | Überschrift, Zeitpunkt, Link (Englisch) | Wie die übrigen ESPN-Meldungen: keine Kurztexte, keine Bilder. |
+
+Weiter ohne Quelle: E-Sport, GMC, Frauen 2. Bundesliga (TheSportsDB-Abdeckung nicht geprüft), Basketball-Bundesliga. UFCalendar hat keinen Gratistarif mehr (eigene Angabe, 21.12.2026), Cito API (OKTAGON, 500 Abrufe im Monat) braucht ein Konto: Das kann nur Noah anlegen.
+Nutzungsbedingungen von ESPN und TheSportsDB für kommerzielle Nutzung sind NICHT geprüft.

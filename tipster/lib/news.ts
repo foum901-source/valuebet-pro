@@ -55,7 +55,7 @@ export const isNewsKey = (v: unknown): v is string => typeof v === "string" && /
 /** Ein Reiter der Nachrichtenseite: deutsche Feeds einer Sportart ("de") oder die Meldungen eines Wettbewerbs von ESPN (Englisch). */
 export type NewsTab = { id: string; label: string; sport: SportKey; kind: "de" | "espn"; slug?: string };
 // Wettbewerbe, deren Meldungen ESPN liefert (Englisch). Der Name kommt aus der Ligenliste der App.
-const ESPN_SLUGS: Record<SportKey, string[]> = { fussball: ["eng.1", "ger.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "ger.2"], eishockey: ["nhl"], basketball: ["nba"], mma: [], boxen: [], tennis: [], esport: [] };
+const ESPN_SLUGS: Record<SportKey, string[]> = { fussball: ["eng.1", "ger.1", "esp.1", "ita.1", "fra.1", "uefa.champions", "ger.2"], eishockey: ["nhl"], basketball: ["nba"], mma: ["ufc"], boxen: [], tennis: ["atp", "wta"], esport: [] };
 /** Reiter je Sportart. deSports: Sportarten mit deutscher Quelle (kommt aus der Feed-Liste). Sportarten ohne jede Quelle haben keine Reiter. */
 export function newsTabs(sport: SportKey, deSports: readonly SportKey[]): NewsTab[] {
   return [...(deSports.includes(sport) ? [{ id: "de", label: "Deutschland", sport, kind: "de" as const }] : []), ...ESPN_SLUGS[sport].map((slug) => ({ id: slug, label: LEAGUES.find((x) => x.slug === slug)?.name ?? slug, sport, kind: "espn" as const, slug }))];

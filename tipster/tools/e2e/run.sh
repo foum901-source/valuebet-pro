@@ -9,6 +9,6 @@ npm run build > /tmp/e2e-build.log 2>&1 || { echo "BUILD FEHLER (siehe /tmp/e2e-
 node tools/mock-espn.mjs > /tmp/e2e-mock-espn.log 2>&1 & echo $! >> "$PIDS"
 # Test-Datenbank: echte Postgres-Instanz im Speicher mit Produktionsschema und Migrationen (tools/pgrest.mjs). Konten A, B, C: Token a×64, b×64, c×64.
 node tools/pgrest.mjs > /tmp/e2e-mock-db.log 2>&1 & echo $! >> "$PIDS"
-ESPN_BASE=http://localhost:4010/apis RSS_BASE=http://localhost:4010/rss PUBLIC_PREVIEW=1 node node_modules/next/dist/bin/next start -p 3100 > /tmp/e2e-gast.log 2>&1 & echo $! >> "$PIDS"
-ESPN_BASE=http://localhost:4010/apis RSS_BASE=http://localhost:4010/rss SUPABASE_URL=http://localhost:4020 SUPABASE_SECRET_KEY=test node node_modules/next/dist/bin/next start -p 3101 > /tmp/e2e-geraet.log 2>&1 & echo $! >> "$PIDS"
+TSDB_BASE=http://localhost:4010/tsdb ESPN_BASE=http://localhost:4010/apis RSS_BASE=http://localhost:4010/rss PUBLIC_PREVIEW=1 node node_modules/next/dist/bin/next start -p 3100 > /tmp/e2e-gast.log 2>&1 & echo $! >> "$PIDS"
+TSDB_BASE=http://localhost:4010/tsdb ESPN_BASE=http://localhost:4010/apis RSS_BASE=http://localhost:4010/rss SUPABASE_URL=http://localhost:4020 SUPABASE_SECRET_KEY=test node node_modules/next/dist/bin/next start -p 3101 > /tmp/e2e-geraet.log 2>&1 & echo $! >> "$PIDS"
 sleep 10; echo "bereit: 3100 Gastvorschau, 3101 freigegebenes Testgerät (Cookie tp_dev mit 64 Hex-Zeichen)"

@@ -29,7 +29,8 @@ Grundlage: zwei Bestandsaufnahmen aller Seiten und Schnittstellen (Agenten, nur 
 | Analysen-Einstieg | fertig | Trefferquote mit Stichprobe und Stand der Auswertung, Vergleich nur ab 30 Spielen je Zeitraum mit Zufallshinweis, Vergleich „immer Heimsieg“ und Raten, Woche, Kalibrierung (nur Ergebnis-Vorhersagen, 95-%-Intervall, kleine Bereiche blass), je Sportart und Wettbewerb, tägliche Fehlerauswertung, Datenquellen je Sportauswahl. |
 | Modell | teilweise | Nicht validiert (kein unberührter Testzeitraum mit genug Spielen). Keine automatische Modelländerung. |
 | Sport-Symbole | fertig | Farbige, einheitliche Symbole in Sportleiste und Sportauswahl. |
-| MMA, Boxen, Tennis, E-Sport, DEL2 | extern | Nur Demo. Anbieter brauchen Konten (siehe Datenmatrix in `V7_STATUS.md`). |
+| UFC, PFL, ATP, WTA (ESPN), OKTAGON, Boxen, DEL2 (TheSportsDB) | teilweise | Seit V7.4 echte Ansetzungen und Ergebnisse ohne Konto; Grenzen je Quelle in `SPORTS_DATA_SOURCES.md` (Ergänzung V7.4). Keine Modellrechnung, keine Tipps. |
+| E-Sport, GMC, Frauen 2. Bundesliga | extern | Keine geprüfte freie Quelle. |
 | Impressum, Datenschutz | extern | Rechtstexte fehlen; Noah oder Anwalt. |
 | Frag-Tipster (Chat) | extern | Braucht einen KI-Schlüssel; kein Dienst gebucht. |
 
