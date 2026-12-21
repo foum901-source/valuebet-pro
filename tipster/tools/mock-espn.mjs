@@ -19,7 +19,9 @@ function scoreboard(u, date) {
     const h = list[i], a = list[i + 1], slot = i / 2;
     // heute: ein beendetes, ein laufendes, eins in der Pause, der Rest kommt noch. Andere Tage: nur Ansetzungen oder Ergebnisse.
     const st = !today ? (date < new Date().toISOString().slice(0, 10).replaceAll("-", "") ? "post" : "pre") : slot === 0 ? "post" : slot === 1 ? "in" : slot === 2 && k === "soccer" ? "half" : "pre";
-    const hour = st === "pre" && today ? Math.min(23, nowH + 1 + slot) : 13 + slot * 2, when = new Date(Date.UTC(y, m, d, hour, slot % 2 ? 30 : 0)).toISOString();
+    // Anstehende Spiele von heute liegen immer nach jetzt und noch am selben Tag (UTC). So laufen die Prüfungen auch kurz vor Mitternacht.
+    const hour = st === "pre" && today ? Math.min(23, nowH + 1 + slot) : 13 + slot * 2, endMs = Date.UTC(y, m, d, 23, 59), soon = Math.min(Date.UTC(y, m, d, hour, slot % 2 ? 30 : 0), endMs - (6 - Math.min(slot, 5)) * 60e3);
+    const when = new Date(st === "pre" && today ? Math.max(soon, Date.now() + 60e3) : Date.UTC(y, m, d, hour, slot % 2 ? 30 : 0)).toISOString();
     const hs = k === "nba" ? [28, 24, 31, 25] : k === "nhl" ? [1, 2, 0] : [1, 1], as = k === "nba" ? [22, 30, 27, 24] : k === "nhl" ? [1, 1, 1] : [0, 1];
     const upto = st === "post" ? hs.length : st === "in" ? (k === "soccer" ? 2 : 2) : st === "half" ? 1 : 0, sum = (x) => x.slice(0, upto).reduce((p, q) => p + q, 0);
     const lines = (x) => (k === "soccer" || !upto ? undefined : x.slice(0, upto).map((v, p) => ({ value: v, displayValue: String(v), period: p + 1 })));

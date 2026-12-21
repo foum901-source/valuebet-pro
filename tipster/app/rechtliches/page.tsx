@@ -2,7 +2,7 @@ import { Top } from "@/components/Ui";
 const OFFEN = (t: string) => <b style={{ color: "var(--bad)" }}>[{t}: vom Betreiber auszufüllen]</b>;
 export default function Rechtliches() {
   return (<>
-    <Top /><div className="hero"><small>Rechtliches</small><h1>Impressum, Datenschutz, Hinweise</h1></div>
+    <Top refresh="off" /><div className="hero"><small>Rechtliches</small><h1>Impressum, Datenschutz, Hinweise</h1></div>
     <div className="note" style={{ marginBottom: 12 }}><b>Entwurf, keine Rechtsberatung.</b> Dieser Text ist ein Gerüst. Vor dem öffentlichen Start muss ihn eine Anwältin oder ein Anwalt (Glücksspiel-, Werbe-, Datenschutz- und Telemedienrecht) prüfen. Rote Felder sind leer, weil sie nur der Betreiber kennt.</div>
     <h2>Impressum (Angaben nach § 5 DDG)</h2>
     <div className="card">Betreiber: {OFFEN("Vor- und Nachname bzw. Firma")}<br />Anschrift: {OFFEN("ladungsfähige Anschrift")}<br />Kontakt: {OFFEN("E-Mail")}, {OFFEN("Telefon oder Kontaktformular")}<br />Falls vorhanden: {OFFEN("Umsatzsteuer-ID")}<div className="mu" style={{ marginTop: 6 }}>Wer eine Anschrift im Ausland angibt oder wohnt, sollte mit der Anwältin klären, was für die Erreichbarkeit nötig ist.</div></div>

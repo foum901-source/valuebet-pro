@@ -6,7 +6,7 @@ import { hiddenCount, mineLabel, type Mine } from "@/lib/prefs";
 export default function ScopeBar({ mine, all, hrefAll, hrefMine }: { mine: Mine; all: boolean; hrefAll: string; hrefMine: string }) {
   return (<div className="v-scope" data-scope={!mine ? "keine" : all ? "alle" : "meine"}>
     <span className="t">{!mine ? "Alle Sportarten" : all ? "Alle Sportarten" : <>Meine Sportarten: <b>{mineLabel(mine)}</b></>}</span>
-    {mine && <Link href={all ? hrefMine : hrefAll} scroll={false} prefetch={false} className="pill">{all ? "Nur meine zeigen" : `Alle Sportarten zeigen (${hiddenCount(mine)} weitere)`}</Link>}
+    {mine && <Link href={all ? hrefMine : hrefAll} scroll={false} prefetch={false} className="pill">{all ? "Nur meine zeigen" : `Alle Sportarten anzeigen (${hiddenCount(mine)} weitere)`}</Link>}
     <EditSportsButton has={!!mine} />
   </div>);
 }

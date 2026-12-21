@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { Top } from "@/components/Ui";
 import Age from "@/components/Age";
 import NewsReader, { type ReadItem } from "@/components/NewsReader";
+import Redaktion from "@/components/Redaktion";
 import ScopeBar from "@/components/ScopeBar";
 import { EditSportsChip } from "@/components/SportPicker";
 import { SIcon } from "@/components/SportIcon";
@@ -41,8 +42,11 @@ export default async function Nachrichten({ searchParams }: { searchParams: Prom
   } catch (e) { err = why(e); }
   const today = await getToday().catch(() => null);
   const refs: TeamRef[] = (today?.matches ?? []).filter((m) => sportOfSlug(m.slug) === sport).map((m) => ({ id: m.id, home: m.home, away: m.away, kickoff: m.kickoff, state: stateOf(m), href: matchHref(m) }));
-  const tokens = teamTokens(refs.flatMap((m) => [m.home, m.away])), items = dedupeNews(raw), { lead, rest } = pickLead(items);
-  const open = isNewsKey(sp.m) ? items.find((n) => n.key === sp.m) : undefined, gone = isNewsKey(sp.m) && !open && !err, cur = open ?? lead;
+  // Fremde Meldungen nur im erlaubten Umfang (V6.2): Überschrift, Quelle, Zeitpunkt und Link. Kurztext und Bild der Quelle zeigen wir nicht, die Rechte daran sind nicht geklärt.
+  // Pro Wettbewerb (Reiter) höchstens zehn, die neuesten zuerst.
+  const tokens = teamTokens(refs.flatMap((m) => [m.home, m.away])), items = dedupeNews(raw.map((n) => ({ ...n, teaser: undefined, image: undefined })).sort((a, b) => b.published.localeCompare(a.published))).slice(0, 10), { lead, rest } = pickLead(items);
+  // Geöffnet ist nur, was die Person antippt. Die Übersicht öffnet nichts von selbst (V6.2).
+  const open = isNewsKey(sp.m) ? items.find((n) => n.key === sp.m) : undefined, gone = isNewsKey(sp.m) && !open && !err, cur = open;
   const when = (n: ReadItem) => `${whenIn(n.published, tz, now)} Uhr`;
   const ev = (n: ReadItem) => { const m = matchFor(n.headline, n.published, refs, tokens); return m ? <Link href={m.href} prefetch={false} className="v-evlink" aria-label={`Automatisch zugeordnete Partie: ${m.home} gegen ${m.away}`} title="Automatisch nach dem Vereinsnamen zugeordnet"><SIcon n={sport} size={16} /><span>{m.home} gegen {m.away}</span><i>{m.state === "live" ? "läuft" : m.state === "pause" ? "Pause" : m.state === "post" ? "beendet" : m.state === "verlegt" ? "verlegt" : m.state === "abgesagt" ? "abgesagt" : whenIn(m.kickoff, tz, now)}</i></Link> : null; };
   const srcNames = tab.kind === "de" ? [...new Set(feedsFor(sport).map((f) => f.name))] : ["ESPN"];
@@ -62,21 +66,23 @@ export default async function Nachrichten({ searchParams }: { searchParams: Prom
     </div>
     {err && <div className="note"><b>NICHT VERFÜGBAR:</b> Die Nachrichten konnten nicht geladen werden ({err}).</div>}
     {errs.map((e) => <div key={e} className="note" style={{ marginBottom: 8 }}><b>NICHT VERFÜGBAR:</b> {e}</div>)}
+    {/* Eigene Redaktion passend zum Reiter: ein Wettbewerb zeigt nur seine Meldungen, „Deutschland“ beim Fußball die deutschen Wettbewerbe. */}
+    {!open && <Redaktion sports={[sport]} tz={tz} nowMs={now.getTime()} slugs={tab.kind === "espn" && tab.slug ? ((s) => s === tab.slug) : sport === "fussball" ? ((s) => s.startsWith("ger.")) : undefined} />}
     {gone && <div className="note" role="status" style={{ marginBottom: 8 }}>Diese Meldung steht nicht mehr im Feed der Quelle. Hier sind die aktuellen Meldungen.</div>}
-    {!err && !lead && <div className="v-empty"><b>Zurzeit keine Meldungen</b>Die Quelle liefert gerade nichts. Spielstände findest du unter Heute und Live.</div>}
+    {!open && (lead || err) && <div className="v-redak-h v-fremd"><SIcon n="news" /><b>Meldungen anderer Quellen</b><span className="n">{items.length}</span></div>}
+    {!open && lead && <p className="mu v-fremd-t">Nur Überschrift, Quelle und Zeitpunkt. Den Artikel gibt es bei der Quelle, erst nach deiner Bestätigung.</p>}
+    {!err && !lead && <div className="v-empty"><b>Zurzeit keine Meldungen anderer Quellen</b>Die Quelle liefert gerade nichts. Spielstände findest du unter Heute und Live.</div>}
     <div className="v-nsplit">
       <div className="v-nlist">
-        {lead && <article className="v-leadwrap"><Link href={href(sport, tab.id, lead.key)} scroll={false} prefetch={false} className={`v-lead${lead.image ? "" : " noimg"}`} aria-current={cur?.key === lead.key ? "true" : undefined}>
-          {lead.image && <img src={lead.image} alt="" referrerPolicy="no-referrer" />}
-          <span className="tx"><b>{lead.headline}</b>{lead.teaser && <span className="ts">{lead.teaser}</span>}<small>{lead.source} · <Age iso={lead.published} label="" /></small></span></Link>{ev(lead)}</article>}
+        {lead && <article className="v-leadwrap"><Link href={href(sport, tab.id, lead.key)} scroll={false} prefetch={false} className="v-lead noimg" aria-current={cur?.key === lead.key ? "true" : undefined}>
+          <span className="tx"><b>{lead.headline}</b><small>{lead.source} · <Age iso={lead.published} label="" /></small></span></Link>{ev(lead)}</article>}
         {rest.length > 0 && <section className="v-blk" aria-label="Weitere Meldungen"><div className="v-blk-h">Weitere Meldungen<span className="n">{rest.length}</span></div>
           {rest.map((n) => <div key={n.id} className="v-nr"><Link href={href(sport, tab.id, n.key)} scroll={false} prefetch={false} className="v-newsrow" aria-current={cur?.key === n.key ? "true" : undefined}>
-            {n.image ? <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" width={96} height={64} /> : <span className="ph" aria-hidden="true"><SIcon n="news" size={22} /></span>}
             <span><b>{n.headline}</b><small>{n.source} · <Age iso={n.published} label="" /></small></span></Link>{ev(n)}</div>)}</section>}
       </div>
       {cur && <aside className="v-nread" aria-label="Geöffnete Meldung"><NewsReader item={cur} explicit={!!open} when={when(cur)} fetchedAt={fetchedAt} listHref={href(sport, tab.id)} match={ev(cur)}
         related={relatedNews(cur, items, tokens).map((r) => ({ href: href(sport, tab.id, r.key), headline: r.headline, source: r.source }))} /></aside>}
     </div>
-    <div className="v-src">Überschrift, Kurztext und Bild kommen von {list(srcNames)}{tab.kind === "espn" ? " (Englisch)" : ""}. Wir entfernen Formatierung, kürzen lange Texte und lassen sehr kurze oder doppelte Kurztexte weg. Sonst ändern wir nichts und schreiben nichts dazu. Jede Meldung öffnet zuerst hier in der App. Zum ganzen Artikel geht es nur auf der Seite der Quelle und erst nach deiner Bestätigung. Oben steht die neueste Meldung mit Bild, das ist keine Wertung der Redaktion. Die Partie unter einer Meldung wird automatisch nach dem Vereinsnamen in der Überschrift gewählt, und nur, wenn ihr Beginn höchstens 36 Stunden von der Meldung entfernt liegt. Im Einzelfall kann eine andere Partie gemeint sein.{!mine && noNews.length > 0 ? ` Für ${list(noNews.map(sportLabel))} gibt es noch keine Nachrichtenquelle.` : ""} {fetchedAt && <Age iso={fetchedAt} label="Abgerufen" maxMinutes={30} />}</div>
+    <div className="v-src">Meldungen anderer Quellen: Überschrift und Zeitpunkt von {list(srcNames)}{tab.kind === "espn" ? " (Englisch)" : ""}, höchstens zehn je Wettbewerb. Kurztexte und Bilder der Quellen zeigen wir nicht. Jede Meldung öffnet zuerst hier in der App. Zum ganzen Artikel geht es nur auf der Seite der Quelle und erst nach deiner Bestätigung. Die neueste Meldung steht oben, das ist keine Wertung der Redaktion. Die Partie unter einer Meldung wird automatisch nach dem Vereinsnamen in der Überschrift gewählt, und nur, wenn ihr Beginn höchstens 36 Stunden von der Meldung entfernt liegt. Im Einzelfall kann eine andere Partie gemeint sein.{!mine && noNews.length > 0 ? ` Für ${list(noNews.map(sportLabel))} gibt es noch keine Nachrichtenquelle.` : ""} {fetchedAt && <Age iso={fetchedAt} label="Abgerufen" maxMinutes={30} />}</div>
   </div>);
 }

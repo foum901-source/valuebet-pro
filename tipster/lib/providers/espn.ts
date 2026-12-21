@@ -99,6 +99,7 @@ export function parseNews(j: any, limit = 12): NewsItem[] {
   return out.sort((x, y) => y.published.localeCompare(x.published));
 }
 export async function news(slug: string, limit = 12): Promise<NewsItem[]> {
+  if (isOpenLiga(slug)) return []; // OpenLigaDB-Wettbewerbe gibt es bei ESPN nicht
   return parseNews(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/news?limit=${Math.min(limit, 25)}`, 600), limit);
 }
 export type LineupPlayer = { name: string; pos?: string; no?: string };
@@ -119,6 +120,7 @@ export function parseLineups(j: any): Lineups | null {
 }
 export async function lineups(slug: string, eventId: string): Promise<Lineups | null> {
   if (!/^\d{4,12}$/.test(eventId)) return null;
+  if (isOpenLiga(slug)) return null;
   return parseLineups(await getJson(`${B}/site/v2/sports/${sportPath(slug)}/summary?event=${eventId}`, 300));
 }
 

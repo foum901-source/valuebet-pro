@@ -1,5 +1,15 @@
 # Naechste Schritte
 
+## Nach V6.2 (Stand 21.12.2026)
+Noah:
+1. Ja oder Nein zur Datenbank-Ergänzung für Antworten und Reaktionen (`docs/V62_DATENBANK.sql`, rein ergänzend).
+2. Kampfsport und Tennis: Konto bei einem Anbieter (zum Beispiel UFCalendar) gewünscht? Erst dann prüfe ich die Bedingungen und binde an.
+3. iPad und iPhone durchtippen: Übersicht, Match Center, Schnelltipp, Kommentare, Modellgüte.
+Claude:
+1. Nach Noahs Ja die Datenbank-Ergänzung einspielen und Antworten und Reaktionen im Zusammenspiel prüfen.
+2. Tabellenveränderungen und Turnierentwicklungen für die Redaktion (braucht gespeicherte Tabellenstände, bisher nicht vorhanden).
+3. Erledigt mit V6.2: Seitensperre ohne Ausnahme für Bild-Endungen, feste Fehlertexte, KI-Entscheidung (eigene Redaktion), kicker abgeschaltet.
+
 ## Nach V6.1 (Stand 20.12.2026 abends)
 Noah:
 0. Masterprompt-Datei V6.1 schicken (sie hing nicht an der Nachricht). Entscheiden, wie es mit der KI-Kurzfassung weitergeht (`docs/V6_STATUS.md`).
@@ -12,6 +22,7 @@ Claude, in dieser Reihenfolge und jeweils erst nach Noahs Ja, wo Kosten oder neu
 2. Etappe 2 aus `docs/V5_STATUS.md`: F09, F10, danach F11 und F13.
 3. Datenquelle für Kampfsport prüfen (Anbieter, Rechte, Kosten) und Noah vorlegen.
 4. V6.1 mit der Masterprompt-Datei abgleichen, sobald sie da ist.
+4b. Mit dem nächsten Paket geht ein kleiner Commit mit sieben neu aufgenommenen Bildschirmfotos raus (`docs/screenshots/v6`, Nachrichten und Bestätigung). Die Fassungen im ersten V6.1-Push zeigen in der Quellenzeile noch einen früheren Wortlaut. An der App ändert das nichts.
 4a. Wechsel ohne Ladezustand auf echten Geräten beobachten (Safari, installierte App). Wenn der erste Aufbau spürbar lange leer bleibt: Dauer messen, dann entscheiden. Keine `loading.tsx` zurückbringen (`tests/v6-navigation.test.ts`).
 5. Härtung, mit dem nächsten Paket: Ausnahme für Adressen mit Bildendung aus der Seitensperre nehmen (`middleware.ts`, mit Test und Sicherheitsprüfung). Seit V6.1 zeigen solche Adressen ohne Freigabe keinen App-Rahmen mehr, die Ausnahme selbst besteht noch. `/api/zugang/status` gibt bei einem Fehler den rohen Fehlertext aus, das durch eine feste Meldung ersetzen.
 Der Rest dieser Datei ist älter (Stand 19.12.2026).

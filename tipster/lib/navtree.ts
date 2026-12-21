@@ -1,6 +1,6 @@
 import { LEAGUES } from "./leagues";
 import { SPORTS, type SportKey } from "./sport";
-// Navigation als reine Daten (testbar). Breit: schmale Leiste links mit allen Bereichen. Schmal: fünf Ziele unten, alles Weitere im Menü.
+// Navigation als reine Daten (testbar). Breit: Leiste links mit allen neun Bereichen, Analysen mit ausklappbaren Unterpunkten. Schmal: fünf Ziele unten, alles Weitere im Menü.
 export type NavItem = { id: string; h: string; t: string; ic: string; match: string[] };
 /** match: Pfadanfänge, bei denen der Bereich als aktiv gilt (Unterseiten, ältere Adressen). */
 export const AREAS: NavItem[] = [
@@ -11,8 +11,27 @@ export const AREAS: NavItem[] = [
   { id: "tipps", h: "/meine-tipps", t: "Meine Tipps", ic: "tipps", match: ["/merkliste"] },
   { id: "analysen", h: "/analysen", t: "Analysen", ic: "analysen", match: ["/bilanz", "/rueckblick", "/value", "/chat", "/scheine"] },
   { id: "community", h: "/community", t: "Community", ic: "community", match: ["/tippspiel"] },
+  { id: "creator", h: "/creator", t: "Creator", ic: "creator", match: [] },
   { id: "profil", h: "/profil", t: "Profil", ic: "profil", match: ["/einstellungen", "/rechtliches", "/news", "/premium", "/funktionen", "/host", "/admin"] },
 ];
+/** Unterpunkte eines Bereichs (ausklappbar in Leiste und Menü, als Reiter auf den Seiten). guest: auch für Gäste der Vorschau. */
+export type SubItem = { id: string; h: string; t: string; guest: boolean };
+export const SUB: Record<string, SubItem[]> = {
+  analysen: [
+    { id: "spiele", h: "/analysen", t: "Spiele", guest: true },
+    { id: "guete", h: "/bilanz", t: "Modellgüte", guest: true },
+    { id: "rueckblick", h: "/rueckblick", t: "Wochenrückblick", guest: false },
+    { id: "werte", h: "/analysen/werkzeuge", t: "Modellwerte", guest: false },
+    { id: "mehr", h: "/analysen/mehr", t: "Weitere Werkzeuge", guest: true },
+  ],
+};
+/** Aktiver Unterpunkt zu einem Pfad. Werkzeuge unter „Weitere Werkzeuge“ (Marktquoten, Frag Tipster, Scheine) zählen dorthin. */
+export function activeSub(area: string, path: string): string | undefined {
+  const list = SUB[area]; if (!list) return undefined;
+  const exact = list.find((s) => s.h === path) ?? [...list].sort((a, b) => b.h.length - a.h.length).find((s) => s.h !== "/analysen" && path.startsWith(s.h + "/"));
+  if (exact) return exact.id;
+  return area === "analysen" && ["/value", "/chat", "/scheine"].some((m) => path === m || path.startsWith(m + "/")) ? "mehr" : undefined;
+}
 /** Die fünf unteren Ziele auf dem Handy. Live, Ligen und News stehen im Menü und in Heute. */
 export const TAB_IDS = ["heute", "tipps", "analysen", "community", "profil"] as const;
 export const TABS = TAB_IDS.map((id) => AREAS.find((a) => a.id === id)!);

@@ -27,7 +27,7 @@ const List = ({ items, lead }: { items: Item[]; lead?: React.ReactNode }) => <di
 export default async function Profil() {
   const guest = await isGuest(), me = await deviceByToken((await cookies()).get(COOKIE)?.value).catch(() => null), ok = active(me), host = ok && !!me?.is_admin;
   return (<>
-    <Top />
+    <Top refresh="off" />
     <div className="hero"><small>{ok && me ? `Gerät: ${me.name}` : "Gastvorschau"}</small><h1>Profil</h1></div>
     <h2>Dein Bereich</h2>
     <List lead={<MySportsLink />} items={MINE.filter((x) => !guest || x.guest)} />

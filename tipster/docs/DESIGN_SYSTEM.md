@@ -90,3 +90,11 @@ Touchziele sind mindestens 44×44 px. Bewegung ist sparsam und wird bei „Beweg
 - Leseansicht (`.v-read`): Bild oben, Zeile mit Sportart, Quelle und Zeit, Überschrift in der Display-Schrift, Kurztext in 16,5 px, darunter „Dazu in der App“ und der Knopf zur Quelle mit dem Zeichen für fremde Seiten.
 - Rückmeldung nach dem Antippen (`.v-pend`, in jedem Link): Der angetippte Eintrag der Navigation nimmt sofort die aktive Farbe an, der bisher aktive wird ruhig. Dauert das Laden länger als 150 ms, läuft ein 3 px hoher Balken in Himbeerpink: oben am Eintrag der unteren Navigation, rechts am Eintrag der Leiste, sonst am unteren Rand des Links. Bei reduzierter Bewegung steht der Balken still. Vorlesehilfen hören „Lädt“ aus einer festen Region im Layout. Einen grauen Platzhalter zwischen zwei Ansichten gibt es nicht mehr.
 - Breit stehen Liste und geöffnete Meldung nebeneinander. Der Aufmacher der Liste ist dann eine Textkarte, damit kein Bild doppelt erscheint.
+
+## Ergänzung V6.2
+- Übersichten nutzen die ganze Fläche. Breit stehen Wettbewerbsblöcke in Spalten (ab 360 px je Spalte), die Zeilen sind breit etwas dichter (54 px statt 60 px).
+- Oben rechts steht „Vor 3 Minuten aktualisiert“ mit einem Kreispfeil; ein Tipp holt die Ansicht neu, während des Ladens dreht sich der Pfeil. Auf dem Handy steht der Text in der Zusammenfassung unter den Filtern, oben nur der Pfeil.
+- Modellgüte: eine große Zahl in Himbeerpink, darunter ein Satz mit Anzahl, Zeitraum und Vergleich mit Raten. Balkenpaare erwartet (hell, umrandet) gegen tatsächlich (pink). Fachkennzahlen in einem aufklappbaren Kasten.
+- Redaktion: Karten mit Art und Wettbewerb (mit Flagge) über der Überschrift in der Display-Schrift; aufgeklappt jeder Satz mit kleinen Belegen darunter.
+- Schnelltipp: Dialog mit drei großen Knöpfen untereinander; der aktuelle Tipp ist gefüllt.
+- Kommentare: Kasten unter dem Match Center, Antworten eingerückt mit Linie links, Reaktionen als runde Knöpfe (mindestens 44 × 44).

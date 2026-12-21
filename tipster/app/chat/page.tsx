@@ -26,7 +26,7 @@ export default function Chat() {
     setBusy(false);
   }
   return (<>
-    <Top /><AnalyseNav cur="chat" />
+    <Top refresh="off" /><AnalyseNav cur="mehr" />
     <div className="bothead"><div className="botav"><Mark /></div><div><b>Assistent</b><div className="mu">Antwortet aus App-Daten und bei Bedarf mit Websuche. Unter jeder Antwort steht, ob wirklich gesucht wurde.</div></div></div>
     <div className="cmdgrid">{cmds.map((x) => <button key={x.c} onClick={() => send(x.c)} className="cmd"><SIcon n={x.i} size={22} /><b>{x.t}</b><span className="mu">{x.d}</span></button>)}</div>
     <div className="msgs">{msgs.map((m, i) => <div key={i} className={`bub ${m.who}`}>{m.text}{m.sicherheit != null && <div className="conf"><span>Selbsteinschätzung der KI, keine gemessene Trefferquote: {m.sicherheit} von 100. {m.quelle ? `Quelle laut KI: ${m.quelle}.` : "Die KI nennt keine Quelle."}</span></div>}

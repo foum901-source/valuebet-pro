@@ -1,5 +1,7 @@
 # V6.1: Personalisierung und Nachrichten
 
+> Teilweise überholt durch V6.2 (`docs/V62_STATUS.md`): keine Detailansicht mehr neben der Übersicht, Sportauswahl strikt ohne Rückfall auf andere Sportarten, fremde Meldungen nur mit Überschrift, kicker abgeschaltet.
+
 Stand 20.12.2026. Auftrag: Nachricht von Noah vom 20.12.2026, 18:55 Uhr („UPDATE V6.1 – PERSONALISIERUNG UND NEWS“).
 
 Die dort genannte Masterprompt-Datei V6.1 lag nicht vor, an der Nachricht hing kein Anhang. Umgesetzt ist deshalb, was in der Nachricht steht, mit den vier Entscheidungen, die Noah danach getroffen hat. Die Kennungen R13 und R09 stammen aus seiner Nachricht, ihr genauer Wortlaut ist hier nicht bekannt. Sobald die Datei da ist, wird alles damit abgeglichen.

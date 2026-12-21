@@ -1,9 +1,10 @@
 import { matchHref } from "@/lib/matchLink";
 import Link from "@/components/Link";
+import Refresh from "@/components/Refresh";
+import type { RefreshMode } from "@/lib/refresh";
 import { LEAGUES } from "@/lib/leagues";
 import { LiveClock, LiveScoreNum } from "@/components/LiveScore";
 import { liveFrom, shouldPoll } from "@/lib/live";
-import Age from "@/components/Age";
 import Back from "@/components/Back";
 import { BRAND } from "@/lib/brand";
 import { Mark } from "@/components/SportIcon";
@@ -18,8 +19,8 @@ import { scoreMatrix, markets } from "@/lib/engine/poisson";
 export const pct = (p: number) => `${(p * 100).toFixed(0)} %`;
 export const LogoMark = () => <Mark className="v-mark" />;
 /** Kopfzeile der Unterseiten: Zurück, Marke (nur schmal, breit steht sie in der Leiste), Datenstand und Menü. */
-export function Top({ updatedAt }: { updatedAt?: string }) {
-  return <header className="v-bar"><Back /><Link href="/" className="brand" aria-label={`${BRAND.name}: zur Startseite`}><Mark className="" />{BRAND.name}</Link><span className="r">{updatedAt && <Age iso={updatedAt} label="Seite erstellt" maxMinutes={30} />}<MenuButton /></span></header>;
+export function Top({ updatedAt, refresh = "normal" }: { updatedAt?: string; refresh?: RefreshMode }) {
+  return <header className="v-bar"><Back /><Link href="/" className="brand" aria-label={`${BRAND.name}: zur Startseite`}><Mark className="" />{BRAND.name}</Link><span className="r"><Refresh at={updatedAt} mode={refresh} /><MenuButton /></span></header>;
 }
 export const Badge = ({ t }: { t: "LIVE" | "BERECHNET" | "GESCHÄTZT" | "NICHT VERFÜGBAR" | "ABGESCHLOSSEN" }) => <span className={`chip ${t === "LIVE" ? "hoch" : ""}`}>{t}</span>;
 export function PickCard({ p, m }: { p: Pick; m: Match }) {

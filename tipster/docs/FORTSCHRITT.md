@@ -1,6 +1,6 @@
 # Fortschritt
 
-Kurzer Stand für den Wiedereinstieg. Bei einem Kontextwechsel zuerst diese Datei, dann `docs/V6_STATUS.md`, `docs/V5_STATUS.md` und den Git-Diff lesen.
+Kurzer Stand für den Wiedereinstieg. Bei einem Kontextwechsel zuerst diese Datei, dann `docs/V62_STATUS.md`, `docs/V6_STATUS.md`, `docs/V5_STATUS.md` und den Git-Diff lesen.
 
 | | |
 |---|---|
@@ -15,6 +15,7 @@ Kurzer Stand für den Wiedereinstieg. Bei einem Kontextwechsel zuerst diese Date
 | Builds | Jeder Push baut bei Vercel zwei Projekte (`valuebet-pro-u1wo` und `valuebet-pro-g8x8`), auch Branches. Das alte Projekt `valuebet-pro` überspringt den Build. Deshalb weiter gebündelt pushen. |
 | Kosten | Keine neuen Dienste, Abos oder bezahlten Aufrufe. Der Assistent nutzt weiter den vorhandenen Schlüssel und nur auf freigegebenen Geräten. |
 | Öffentliche Vorschau | Aus. `PUBLIC_PREVIEW` wurde nicht angefasst. |
+| V6.2 (20./21.12.2026) | Verbindliche Korrektur in zehn Punkten: Übersicht ohne Detailansicht, neun Bereiche, Modellgüte neu, Sportauswahl strikt, eigene Redaktion, Kommentare und Schnelltipp, Aktualisieren, DEL und Frauen-Bundesliga, Sicherheitspunkte. Einzelheiten in `docs/V62_STATUS.md`. Offen: Datenbank-Ergänzung für Antworten und Reaktionen (`docs/V62_DATENBANK.sql`, wartet auf Noahs Ja). |
 | Nächster Schritt | Masterprompt-Datei V6.1 von Noah, Abgleich damit. Rückmeldung von Noah am echten Gerät. Danach Etappe 2 (F09, F10, dann F11 und F13). |
 
 Offene Entscheidungen von Noah: sichtbarer Name, Bezahlkanäle für Creator (F17), ob die „Selbsteinschätzung der KI“ im Assistenten bleibt, Datenquelle und Budget für Kampfsport. Neu: Weg für die KI-Kurzfassung (Erlaubnis der Quellen, lizenzierter Dienst oder nur eigene Daten) und Umgang mit kicker vor einer Veröffentlichung.

@@ -15,7 +15,8 @@ export const DE_FEEDS: RssFeed[] = TEST ? [
   { id: "t3", name: "Testquelle 3 (lokal)", sport: "eishockey", url: `${TEST}/t3`, linkHosts: ["quelle-drei.example"], imageHosts: ["bilder.quelle-drei.example"] },
 ] : [
   ard("fussball", "fussball"),
-  { id: "kicker", name: "kicker", sport: "fussball", url: "https://newsfeed.kicker.de/news/fussball", linkHosts: ["kicker.de"], imageHosts: [] },
+  // kicker ist seit V6.2 (20.12.2026) abgeschaltet: kicker behält sich Text und Data Mining ausdrücklich vor und untersagt automatisierten Zugriff ohne Erlaubnis (robots.txt).
+  // Wieder einschalten nur mit schriftlicher Erlaubnis von kicker.
   // Feeds der übrigen Sportarten: Adressen am 20.12.2026 als RSS 2.0 abgerufen (Eishockey, Basketball, Tennis, Boxen). Für MMA und E-Sport bietet die Sportschau keinen Feed.
   ard("eishockey", "eishockey"), ard("basketball", "basketball"), ard("tennis", "tennis"), ard("boxen", "boxen"),
 ];

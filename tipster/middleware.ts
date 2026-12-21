@@ -18,4 +18,4 @@ export async function middleware(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.json({ text: "Kein Zugang. Bitte zuerst auf der Seite Zugang anfragen." }, { status: 401 });
   return NextResponse.redirect(new URL("/zugang", req.url));
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|zugang|api/zugang|api/settle|api/snapshot|api/telegram$|api/erinnerung|manifest.webmanifest|.*\\.(?:png|jpg|svg|ico|webp)$).*)"] };
+export const config = { matcher: ["/((?!_next/static/|_next/image|favicon\\.ico$|icon-(?:192|512)\\.png$|apple-icon\\.png$|manifest\\.webmanifest$|zugang(?:$|/)|api/zugang(?:$|/)|api/settle$|api/snapshot$|api/telegram$|api/erinnerung$).*)"] };

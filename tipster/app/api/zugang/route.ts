@@ -1,6 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { rest } from "@/lib/db";
 import { COOKIE, hash, newToken } from "@/lib/auth";
+import { logError } from "@/lib/errors";
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
@@ -13,5 +14,5 @@ export async function POST(req: Request) {
     await rest("devices", { method: "POST", prefer: "return=minimal", body: JSON.stringify({ name, token_hash: await hash(token), user_agent: ((await headers()).get("user-agent") ?? "").slice(0, 200) }) });
     (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 31536000, path: "/" });
     return Response.json({ ok: true });
-  } catch (e) { return Response.json({ text: `Fehler: ${(e as Error).message}` }, { status: 500 }); }
+  } catch (e) { logError("zugang", e); return Response.json({ text: "Die Anfrage konnte gerade nicht gespeichert werden. Bitte gleich noch einmal versuchen." }, { status: 500 }); }
 }

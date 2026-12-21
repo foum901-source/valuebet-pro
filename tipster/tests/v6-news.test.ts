@@ -25,7 +25,7 @@ describe("Nachrichten in der App: Quellen je Sportart", () => {
   });
   it("deutsche Quellen gibt es für Fußball, Eishockey, Basketball, Tennis und Boxen, nicht für MMA und E-Sport", () => {
     expect([...DE_SPORTS].sort()).toEqual(["basketball", "boxen", "eishockey", "fussball", "tennis"]);
-    expect(feedsFor("fussball").map((f) => f.id)).toEqual(["sportschau", "kicker"]);
+    expect(feedsFor("fussball").map((f) => f.id)).toEqual(["sportschau"]); // kicker seit V6.2 abgeschaltet (Vorbehalt Text und Data Mining)
     expect(feedsFor("mma")).toEqual([]);
   });
   it("eine Meldung trägt die Sportart ihres Feeds", () => {
